@@ -30,6 +30,7 @@ dependencies {
     testRuntimeOnly("org.junit.platform:junit-platform-launcher")
     testImplementation("org.hibernate.validator:hibernate-validator:8.0.2.Final")
     testImplementation("org.glassfish:jakarta.el:4.0.2")
+    implementation("org.primefaces:primefaces:16.0.0")
 }
 
 tasks.test {

@@ -15,7 +15,7 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @NoArgsConstructor
-public class AuthBean implements Serializable {
+public class EditorBean implements Serializable {
 
     @NotNull(message = "offsetX обязателен для заполнения")
     private BigDecimal offsetX;
