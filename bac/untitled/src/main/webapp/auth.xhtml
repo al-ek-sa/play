@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:pt="jakarta.faces.passthrough" lang="ru">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:pt="jakarta.faces.passthrough" xmlns:p="primefaces" lang="ru">
 
 <h:head>
     <meta charset="UTF-8"/>
@@ -29,27 +29,26 @@
             <h2>Настройки области</h2>
 
             <h:form id="areaForm" prependId="false" styleClass="settings-form">
-                <h:messages id="messages" styleClass="messages" globalOnly="true"/>
-
+                <p:messages id="messages" globalOnly="true"/>
                 <div class="settings-field">
                     <h:outputLabel for="offsetY" value="Смещение по Y" styleClass="settings-label"/>
-                    <h:inputText id="offsetY" value="#{editorBean.offsetY}" required="true" requiredMessage="Введите смещение по Y" pt:type="number" pt:step="any" styleClass="settings-input"/>
-                    <h:message for="offsetY" styleClass="field-message"/>
+                    <p:inputText id="offsetY" value="#{editorBean.offsetY}" required="true" label="Смещение по Y" styleClass="settings-input"/>
+                    <p:message for="offsetY" styleClass="field-message"/>
                 </div>
 
                 <div class="settings-field">
                     <h:outputLabel for="offsetX" value="Смещение по X" styleClass="settings-label"/>
-                    <h:inputText id="offsetX" value="#{editorBean.offsetX}" required="true" requiredMessage="Введите смещение по X" pt:type="number" pt:step="any" styleClass="settings-input"/>
-                    <h:message for="offsetX" styleClass="field-message"/>
+                    <p:inputText id="offsetX" value="#{editorBean.offsetX}" required="true" label="Смещение по X" styleClass="settings-input"/>
+                    <p:message for="offsetX" styleClass="field-message"/>
                 </div>
 
                 <div class="settings-field">
                     <h:outputLabel for="rotation" value="Угол поворота (градусы)" styleClass="settings-label"/>
-                    <h:inputText id="rotation" value="#{editorBean.rotation}" required="true" requiredMessage="Введите угол поворота" pt:type="number" pt:step="any" styleClass="settings-input"/>
-                    <h:message for="rotation" styleClass="field-message"/>
+                    <p:inputText id="rotation" value="#{editorBean.rotation}" required="true" label="Угол поворота" styleClass="settings-input"/>
+                    <p:message for="rotation" styleClass="field-message"/>
                 </div>
 
-                <h:commandButton id="saveArea" value="Сохранить изменения" action="#{editorBean.saveArea}" styleClass="save-button"/>
+                <p:commandButton id="saveArea" value="Сохранить изменения" action="#{editorBean.saveArea}" ajax="false" validateClient="true" styleClass="save-button"/>
             </h:form>
         </section>
     </main>
