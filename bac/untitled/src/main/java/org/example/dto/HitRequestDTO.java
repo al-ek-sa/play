@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
 
-public record HitRequestDto(
+public record HitRequestDTO(
 
         @NotNull(message = "X обязателен к заполнению")
         @DecimalMax(value = "100", message = "X должен быть не больше 100")

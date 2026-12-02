@@ -5,7 +5,7 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
-import org.example.dto.HitRequestDto;
+import org.example.dto.HitRequestDTO;
 import org.example.entity.AreaVersionEntity;
 import org.example.entity.HitEntity;
 import org.example.entity.UserEntity;
@@ -44,7 +44,7 @@ public class HitPackageService {
 
     @Transactional
     public void save(
-            List<HitRequestDto> list,
+            List<HitRequestDTO> list,
             UUID userId,
             UUID idempotencyKey,
             int batchIndex
@@ -74,7 +74,7 @@ public class HitPackageService {
         validateAll(list);
 
         for (int i = 0; i < list.size(); i++) {
-            HitRequestDto hit = list.get(i);
+            HitRequestDTO hit = list.get(i);
 
             int currentBatchIndex = batchIndex + i;
 
@@ -92,7 +92,7 @@ public class HitPackageService {
         historyNotificationService.notifyHistoryUpdated(userId);
     }
 
-    private void validateBatchSize(List<HitRequestDto> list) {
+    private void validateBatchSize(List<HitRequestDTO> list) {
         if (list == null || list.isEmpty()) {
             throw new IllegalArgumentException(
                     "Batch не может быть пустым"
@@ -107,15 +107,15 @@ public class HitPackageService {
         }
     }
 
-    private void validateAll(List<HitRequestDto> list) {
-        for (HitRequestDto hit : list) {
+    private void validateAll(List<HitRequestDTO> list) {
+        for (HitRequestDTO hit : list) {
             if (hit == null) {
                 throw new IllegalArgumentException(
                         "Batch содержит пустую точку"
                 );
             }
 
-            Set<ConstraintViolation<HitRequestDto>> violations =
+            Set<ConstraintViolation<HitRequestDTO>> violations =
                     validator.validate(hit);
 
             if (!violations.isEmpty()) {
@@ -128,7 +128,7 @@ public class HitPackageService {
     }
 
     private HitEntity createHit(
-            HitRequestDto hit,
+            HitRequestDTO hit,
             UserEntity user,
             AreaVersionEntity areaVersion,
             UUID idempotencyKey,

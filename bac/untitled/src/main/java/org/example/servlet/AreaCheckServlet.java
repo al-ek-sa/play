@@ -8,7 +8,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
-import org.example.dto.HitRequestDto;
+import org.example.dto.HitRequestDTO;
 import org.example.service.HitPackageService;
 import org.example.service.HitService;
 
@@ -87,10 +87,10 @@ public class AreaCheckServlet extends HttpServlet {
             UUID userId
     ) throws IOException {
 
-        HitRequestDto dto;
+        HitRequestDTO dto;
 
         try {
-            dto = OBJECT_MAPPER.readValue(request.getReader(), HitRequestDto.class);
+            dto = OBJECT_MAPPER.readValue(request.getReader(), HitRequestDTO.class);
         } catch (Exception e) {
             sendError(response, HttpServletResponse.SC_BAD_REQUEST,
                     "Некорректный JSON");
@@ -103,7 +103,7 @@ public class AreaCheckServlet extends HttpServlet {
             return;
         }
 
-        Set<ConstraintViolation<HitRequestDto>> violations = validator.validate(dto);
+        Set<ConstraintViolation<HitRequestDTO>> violations = validator.validate(dto);
 
         if (!violations.isEmpty()) {
             sendValidationErrors(response, violations);
@@ -138,13 +138,13 @@ public class AreaCheckServlet extends HttpServlet {
             UUID userId
     ) throws IOException {
 
-        List<HitRequestDto> requests;
+        List<HitRequestDTO> requests;
 
         try {
             requests = OBJECT_MAPPER.readValue(
                     request.getReader(),
                     OBJECT_MAPPER.getTypeFactory().constructCollectionType(
-                            List.class, HitRequestDto.class
+                            List.class, HitRequestDTO.class
                     )
             );
         } catch (Exception e) {
@@ -166,7 +166,7 @@ public class AreaCheckServlet extends HttpServlet {
         }
 
         for (int i = 0; i < requests.size(); i++) {
-            HitRequestDto dto = requests.get(i);
+            HitRequestDTO dto = requests.get(i);
 
             if (dto == null) {
                 sendError(response, HttpServletResponse.SC_BAD_REQUEST,
@@ -174,7 +174,7 @@ public class AreaCheckServlet extends HttpServlet {
                 return;
             }
 
-            Set<ConstraintViolation<HitRequestDto>> violations = validator.validate(dto);
+            Set<ConstraintViolation<HitRequestDTO>> violations = validator.validate(dto);
 
             if (!violations.isEmpty()) {
                 sendValidationErrors(response, violations);
