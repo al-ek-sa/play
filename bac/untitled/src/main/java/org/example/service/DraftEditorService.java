@@ -4,7 +4,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.persistence.OptimisticLockException;
 import jakarta.transaction.Transactional;
-import org.example.dto.DraftDTO;
+import org.example.dto.DraftEditorDTO;
 import org.example.entity.DraftAuthorEntity;
 import org.example.entity.UserEntity;
 import org.example.repository.DraftRepository;
@@ -15,7 +15,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 @ApplicationScoped
-public class DraftService {
+public class DraftEditorService {
 
     @Inject
     private DraftRepository draftRepository;
@@ -25,7 +25,7 @@ public class DraftService {
 
     @Transactional
     public long saveOrUpdate(
-            DraftDTO draftDTO,
+            DraftEditorDTO draftDTO,
             UUID userId,
             Long expectedVersion
     ) {

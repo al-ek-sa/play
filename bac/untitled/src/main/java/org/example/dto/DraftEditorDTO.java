@@ -6,7 +6,7 @@ import jakarta.validation.constraints.NotNull;
 
 import java.math.BigDecimal;
 
-public record DraftDTO(
+public record DraftEditorDTO(
         @NotNull
         BigDecimal offsetX,
 
