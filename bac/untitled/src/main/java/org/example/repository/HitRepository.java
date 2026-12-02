@@ -25,7 +25,7 @@ public class HitRepository {
         return entityManager.find(HitEntity.class, id);
     }
 
-    public List<HitEntity> findAllByUser(UserEntity user) {
+    public Stream<HitEntity> findAllByUser(UserEntity user) {
         return entityManager.createQuery(
                         """
                         SELECT h
@@ -36,7 +36,7 @@ public class HitRepository {
                         HitEntity.class
                 )
                 .setParameter("user", user)
-                .getResultList();
+                .getResultStream();
     }
 
     public long countByUser(UserEntity user) {
