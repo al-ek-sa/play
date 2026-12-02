@@ -7,7 +7,7 @@ import jakarta.transaction.Transactional;
 import org.example.dto.DraftEditorDTO;
 import org.example.entity.DraftEditorEntity;
 import org.example.entity.UserEntity;
-import org.example.repository.DraftRepository;
+import org.example.repository.DraftEditorRepository;
 import org.example.repository.UserRepository;
 import org.example.status.UserStatus;
 
@@ -18,7 +18,7 @@ import java.util.UUID;
 public class DraftEditorService {
 
     @Inject
-    private DraftRepository draftRepository;
+    private DraftEditorRepository draftRepository;
 
     @Inject
     private UserRepository userRepository;

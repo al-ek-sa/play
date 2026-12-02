@@ -9,7 +9,7 @@ import org.example.entity.UserEntity;
 import java.util.Optional;
 
 @ApplicationScoped
-public class DraftRepository {
+public class DraftEditorRepository {
 
     @PersistenceContext
     private EntityManager entityManager;
@@ -20,11 +20,11 @@ public class DraftRepository {
 
     public Optional<DraftEditorEntity> getLastVersionByUser(UserEntity user) {
         return entityManager.createQuery(
-                        "SELECT d FROM DraftAuthorEntity d " +
-                                "WHERE d.author = :author",
+                        "SELECT d FROM DraftEditorEntity d " +
+                                "WHERE d.editor = :editor",
                         DraftEditorEntity.class
                 )
-                .setParameter("author", user)
+                .setParameter("editor", user)
                 .getResultStream()
                 .findFirst();
     }

@@ -58,17 +58,17 @@ public class DraftEditorEntity {
 
     @OneToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "author_id", nullable = false, unique = true)
-    private UserEntity author;
+    private UserEntity editor;
 
     public DraftEditorEntity(
             BigDecimal offsetX,
             BigDecimal offsetY,
             BigDecimal rotation,
-            UserEntity author
+            UserEntity editor
     ) {
         this.offsetX = offsetX;
         this.offsetY = offsetY;
         this.rotation = rotation;
-        this.author = author;
+        this.editor = editor;
     }
 }
