@@ -177,4 +177,15 @@ public class HitRepository {
                 .setParameter("to", to)
                 .getSingleResult();
     }
+
+    public int clear(UserEntity user) {
+        return entityManager.createQuery(
+                        """
+                        DELETE FROM HitEntity h
+                        WHERE h.user = :user
+                        """
+                )
+                .setParameter("user", user)
+                .executeUpdate();
+    }
 }

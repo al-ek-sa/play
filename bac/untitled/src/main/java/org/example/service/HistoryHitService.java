@@ -21,7 +21,7 @@ import java.util.UUID;
 import java.util.stream.Stream;
 
 @ApplicationScoped
-public class HistoryService {
+public class HistoryHitService {
 
     @Inject
     private HitRepository hitRepository;
@@ -131,6 +131,38 @@ public class HistoryService {
                 fromInstant,
                 toInstant
         );
+    }
+
+    @Transactional
+    public void clear(UUID userId) {
+
+        if (userId == null) {
+            throw new IllegalArgumentException(
+                    "User ID must not be null"
+            );
+        }
+
+        UserEntity user = userRepository.findById(userId);
+
+        if (user == null) {
+            throw new IllegalArgumentException(
+                    "Пользователь не найден"
+            );
+        }
+
+        if (user.getRole() != UserStatus.USER) {
+            throw new SecurityException(
+                    "Недостаточно прав для просмотра истории"
+            );
+        }
+
+        if (!user.isEnabled()) {
+            throw new SecurityException(
+                    "Пользователь заблокирован"
+            );
+        }
+
+        hitRepository.clear(user);
     }
 
     /**

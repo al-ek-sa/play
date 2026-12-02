@@ -6,7 +6,7 @@ import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import org.example.service.HistoryService;
+import org.example.service.HistoryHitService;
 
 import java.io.IOException;
 import java.io.StringWriter;
@@ -15,14 +15,14 @@ import java.time.format.DateTimeParseException;
 import java.util.UUID;
 
 @WebServlet("/internal/history/*")
-public class HistoryServlet extends HttpServlet {
+public class HistoryHitServlet extends HttpServlet {
 
     private static final int DEFAULT_PAGE = 1;
     private static final int DEFAULT_LIMIT = 5;
     private static final int MAX_LIMIT = 100;
 
     @Inject
-    private HistoryService historyService;
+    private HistoryHitService historyService;
 
     @Override
     protected void doPost(HttpServletRequest request, HttpServletResponse response) throws ServletException, IOException {

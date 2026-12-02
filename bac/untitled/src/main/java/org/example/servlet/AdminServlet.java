@@ -16,7 +16,7 @@ import java.util.Set;
 import java.util.UUID;
 
 /**
- * сервлет только для действий администраторов (добавить новую область)
+ * сервлет только для действий администраторов (добавить новую область, удалить версию какую-то и просмотреть все свои версии)
  */
 @WebServlet("/api/admin/area")
 public class AdminServlet extends HttpServlet {
