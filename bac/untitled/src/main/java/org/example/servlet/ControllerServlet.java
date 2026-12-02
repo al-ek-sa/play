@@ -20,6 +20,7 @@ public class ControllerServlet extends HttpServlet {
     private static final String POINTS_SERVLET = "/internal/area-check";
     private static final String HISTORY_EXPORT_SERVLET = "/internal/history-export";
     private static final String DRAFT_AUTH = "/internal/draft";
+    private static final String USER_DRAFT = "internal/user/draft";
 
     @Override
     protected void service(
@@ -37,6 +38,15 @@ public class ControllerServlet extends HttpServlet {
         String method = request.getMethod();
 
         switch (path) {
+
+            case "/user/draft" -> {
+                if (!method.equals("POST")) {
+                    sendMethodNotAllowed(response, "POST");
+                    return;
+                }
+
+                forward(request, response, USER_DRAFT + path);
+            }
 
             case "/auth/register", "/auth/login", "/auth/logout" -> {
                 if (!method.equals("POST")) {

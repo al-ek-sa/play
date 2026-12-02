@@ -1,7 +1,11 @@
 package org.example.websocket;
 
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import jakarta.websocket.Session;
+import org.example.entity.UserEntity;
+import org.example.repository.UserRepository;
+import org.example.status.UserStatus;
 
 import java.util.Set;
 import java.util.UUID;
@@ -9,6 +13,9 @@ import java.util.concurrent.ConcurrentHashMap;
 
 @ApplicationScoped
 public class WebSocketSessionRegistry {
+
+    @Inject
+    private UserRepository userRepository;
 
     private final ConcurrentHashMap<UUID, Set<Session>> sessions =
             new ConcurrentHashMap<>();
@@ -39,6 +46,12 @@ public class WebSocketSessionRegistry {
 
         if (userSessions == null || userSessions.isEmpty()) {
             return;
+        }
+
+        UserEntity user = userRepository.findById(userId);
+
+        if (user.getRole() == UserStatus.USER) {
+            throw new IllegalArgumentException("1235469");
         }
 
         for (Session session : userSessions) {

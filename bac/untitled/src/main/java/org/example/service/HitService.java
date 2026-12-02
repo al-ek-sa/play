@@ -4,7 +4,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
-import org.example.dto.HitRequestDto;
+import org.example.dto.HitRequestDTO;
 import org.example.entity.AreaVersionEntity;
 import org.example.entity.HitEntity;
 import org.example.entity.UserEntity;
@@ -35,7 +35,7 @@ public class HitService {
 
     @Transactional
     public HitResult hit(
-            HitRequestDto hitDto,
+            HitRequestDTO hitDto,
             UUID userId,
             UUID idempotencyKey,
             int batchIndex

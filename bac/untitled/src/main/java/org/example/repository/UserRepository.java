@@ -41,4 +41,13 @@ public class UserRepository {
                 .getResultList()
                 .isEmpty();
     }
+
+    public void delete(UserEntity userEntity) {
+        entityManager.remove(userEntity);
+    }
+
+    public void exit(UserEntity userEntity) {
+        userEntity.setEnabled(false);
+        entityManager.merge(userEntity);
+    }
 }
