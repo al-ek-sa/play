@@ -30,14 +30,30 @@ public class HistoryService {
     private UserRepository userRepository;
 
     /**
-     * Получение истории по версии области
+     * Получение всей истории пользователя.
+     */
+    public Stream<HitEntity> findAll(UUID userId) {
+        UserEntity user = checkUser(userId);
+
+        return hitRepository.findAllByUser(user);
+    }
+
+    /**
+     * Получение истории по версии области.
      */
     @Transactional
-    public long findByVersion(int version, int offset, int limit, UUID userId, Writer writer) throws IOException {
+    public long findByVersion(
+            int version,
+            int offset,
+            int limit,
+            UUID userId,
+            Writer writer
+    ) throws IOException {
 
         checkUser(userId);
 
-        try (Stream<HitEntity> hits = hitRepository.findByVersion(userId, version, offset, limit)) {
+        try (Stream<HitEntity> hits =
+                     hitRepository.findByVersion(userId, version, offset, limit)) {
             parseCsv(hits, writer);
         }
 
@@ -48,11 +64,18 @@ public class HistoryService {
      * Получение истории по результату с пагинацией.
      */
     @Transactional
-    public long findByResult(boolean hit, int offset, int limit, UUID userId, Writer writer) throws IOException {
+    public long findByResult(
+            boolean hit,
+            int offset,
+            int limit,
+            UUID userId,
+            Writer writer
+    ) throws IOException {
 
         checkUser(userId);
 
-        try (Stream<HitEntity> hits = hitRepository.findByResult(userId, hit, offset, limit)) {
+        try (Stream<HitEntity> hits =
+                     hitRepository.findByResult(userId, hit, offset, limit)) {
             parseCsv(hits, writer);
         }
 
@@ -63,19 +86,26 @@ public class HistoryService {
      * Получение истории за временной интервал с пагинацией.
      */
     @Transactional
-    public long findByTime(LocalDateTime from, LocalDateTime to, int offset, int limit, UUID userId, Writer writer) throws IOException {
+    public long findByTime(
+            LocalDateTime from,
+            LocalDateTime to,
+            int offset,
+            int limit,
+            UUID userId,
+            Writer writer
+    ) throws IOException {
 
         checkUser(userId);
 
         if (from == null || to == null) {
             throw new IllegalArgumentException(
-                    "Time range must not be null"
+                    "Временной интервал не может быть пустым"
             );
         }
 
         if (from.isAfter(to)) {
             throw new IllegalArgumentException(
-                    "Start date must not be after end date"
+                    "Начало интервала не может быть позже его окончания"
             );
         }
 
@@ -106,7 +136,7 @@ public class HistoryService {
     /**
      * Проверка пользователя и его роли.
      */
-    private void checkUser(UUID userId) {
+    private UserEntity checkUser(UUID userId) {
 
         if (userId == null) {
             throw new IllegalArgumentException(
@@ -117,16 +147,28 @@ public class HistoryService {
         UserEntity user = userRepository.findById(userId);
 
         if (user == null) {
-            throw new IllegalArgumentException("User not found");
+            throw new IllegalArgumentException(
+                    "Пользователь не найден"
+            );
         }
 
-        if (user.getRole() == UserStatus.ADMIN) {
-            throw new IllegalArgumentException("Invalid role");
+        if (user.getRole() != UserStatus.USER) {
+            throw new SecurityException(
+                    "Недостаточно прав для просмотра истории"
+            );
         }
+
+        if (!user.isEnabled()) {
+            throw new SecurityException(
+                    "Пользователь заблокирован"
+            );
+        }
+
+        return user;
     }
 
     /**
-     * CSV
+     * Формирование CSV
      */
     private void parseCsv(
             Stream<HitEntity> hits,
@@ -135,35 +177,35 @@ public class HistoryService {
 
         CSVPrinter csvPrinter = new CSVPrinter(writer, CSVFormat.DEFAULT);
 
-            csvPrinter.printRecord(
-                    "X",
-                    "Y",
-                    "R",
-                    "Result",
-                    "Created At",
-                    "Area Version"
-            );
+        csvPrinter.printRecord(
+                "X",
+                "Y",
+                "R",
+                "Result",
+                "Created At",
+                "Area Version"
+        );
 
-            try {
-                hits.forEach(hit -> {
-                    try {
-                        csvPrinter.printRecord(
-                                hit.getX(),
-                                hit.getY(),
-                                hit.getR(),
-                                hit.isHit() ? "HIT" : "MISS",
-                                hit.getCreatedAt(),
-                                hit.getAreaVersion().getVersion()
-                        );
-                    } catch (IOException e) {
-                        throw new UncheckedIOException(e);
-                    }
-                });
+        try {
+            hits.forEach(hit -> {
+                try {
+                    csvPrinter.printRecord(
+                            hit.getX(),
+                            hit.getY(),
+                            hit.getR(),
+                            hit.isHit() ? "HIT" : "MISS",
+                            hit.getCreatedAt(),
+                            hit.getAreaVersion().getVersion()
+                    );
+                } catch (IOException e) {
+                    throw new UncheckedIOException(e);
+                }
+            });
 
-            } catch (UncheckedIOException e) {
-                throw e.getCause();
-            }
-
-            csvPrinter.flush();
+        } catch (UncheckedIOException e) {
+            throw e.getCause();
         }
+
+        csvPrinter.flush();
+    }
 }
