@@ -5,7 +5,7 @@ import jakarta.inject.Inject;
 import jakarta.persistence.OptimisticLockException;
 import jakarta.transaction.Transactional;
 import org.example.dto.DraftEditorDTO;
-import org.example.entity.DraftAuthorEntity;
+import org.example.entity.DraftEditorEntity;
 import org.example.entity.UserEntity;
 import org.example.repository.DraftRepository;
 import org.example.repository.UserRepository;
@@ -31,7 +31,7 @@ public class DraftEditorService {
     ) {
         UserEntity user = findAuthor(userId);
 
-        Optional<DraftAuthorEntity> existing =
+        Optional<DraftEditorEntity> existing =
                 draftRepository.getLastVersionByUser(user);
 
         if (existing.isEmpty()) {
@@ -42,7 +42,7 @@ public class DraftEditorService {
                 );
             }
 
-            DraftAuthorEntity draft = new DraftAuthorEntity(
+            DraftEditorEntity draft = new DraftEditorEntity(
                     draftDTO.offsetX(),
                     draftDTO.offsetY(),
                     draftDTO.rotation(),
@@ -54,7 +54,7 @@ public class DraftEditorService {
             return draft.getVersion();
         }
 
-        DraftAuthorEntity draft = existing.get();
+        DraftEditorEntity draft = existing.get();
 
         if (expectedVersion == null ||
                 draft.getVersion() != expectedVersion) {
@@ -75,7 +75,7 @@ public class DraftEditorService {
     }
 
     @Transactional
-    public Optional<DraftAuthorEntity> getDraft(UUID userId) {
+    public Optional<DraftEditorEntity> getDraft(UUID userId) {
         UserEntity user = findAuthor(userId);
 
         return draftRepository.getLastVersionByUser(user);

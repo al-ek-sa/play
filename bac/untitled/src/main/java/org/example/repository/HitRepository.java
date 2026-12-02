@@ -39,52 +39,6 @@ public class HitRepository {
                 .getResultList();
     }
 
-    public List<HitEntity> findAll() {
-        return entityManager.createQuery(
-                        """
-                        SELECT h
-                        FROM HitEntity h
-                        ORDER BY h.createdAt DESC
-                        """,
-                        HitEntity.class
-                )
-                .getResultList();
-    }
-
-    public List<HitEntity> findByUser(
-            UUID userId,
-            int offset,
-            int limit
-    ) {
-        return entityManager.createQuery(
-                        """
-                        SELECT h
-                        FROM HitEntity h
-                        WHERE h.user.id = :userId
-                        ORDER BY h.createdAt DESC
-                        """,
-                        HitEntity.class
-                )
-                .setParameter("userId", userId)
-                .setFirstResult(offset)
-                .setMaxResults(limit)
-                .getResultList();
-    }
-
-    public List<HitEntity> findAll(int offset, int limit) {
-        return entityManager.createQuery(
-                        """
-                        SELECT h
-                        FROM HitEntity h
-                        ORDER BY h.createdAt DESC
-                        """,
-                        HitEntity.class
-                )
-                .setFirstResult(offset)
-                .setMaxResults(limit)
-                .getResultList();
-    }
-
     public long countByUser(UserEntity user) {
         return entityManager.createQuery(
                         """
@@ -95,17 +49,6 @@ public class HitRepository {
                         Long.class
                 )
                 .setParameter("user", user)
-                .getSingleResult();
-    }
-
-    public long countAll() {
-        return entityManager.createQuery(
-                        """
-                        SELECT COUNT(h)
-                        FROM HitEntity h
-                        """,
-                        Long.class
-                )
                 .getSingleResult();
     }
 

@@ -13,7 +13,7 @@ import jakarta.validation.Validator;
 import jakarta.persistence.OptimisticLockException;
 
 import org.example.dto.DraftEditorDTO;
-import org.example.entity.DraftAuthorEntity;
+import org.example.entity.DraftEditorEntity;
 import org.example.service.DraftEditorService;
 
 import java.io.IOException;
@@ -47,7 +47,7 @@ public class DraftEditorServlet extends HttpServlet {
         try {
             UUID userId = getUserId(request);
 
-            DraftAuthorEntity draft = draftService.getDraft(userId)
+            DraftEditorEntity draft = draftService.getDraft(userId)
                     .orElse(null);
 
             if (draft == null) {

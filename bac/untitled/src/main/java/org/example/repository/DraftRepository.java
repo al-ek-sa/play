@@ -3,7 +3,7 @@ package org.example.repository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
-import org.example.entity.DraftAuthorEntity;
+import org.example.entity.DraftEditorEntity;
 import org.example.entity.UserEntity;
 
 import java.util.Optional;
@@ -14,22 +14,22 @@ public class DraftRepository {
     @PersistenceContext
     private EntityManager entityManager;
 
-    public void save(DraftAuthorEntity draftAuthor) {
+    public void save(DraftEditorEntity draftAuthor) {
         entityManager.persist(draftAuthor);
     }
 
-    public Optional<DraftAuthorEntity> getLastVersionByUser(UserEntity user) {
+    public Optional<DraftEditorEntity> getLastVersionByUser(UserEntity user) {
         return entityManager.createQuery(
                         "SELECT d FROM DraftAuthorEntity d " +
                                 "WHERE d.author = :author",
-                        DraftAuthorEntity.class
+                        DraftEditorEntity.class
                 )
                 .setParameter("author", user)
                 .getResultStream()
                 .findFirst();
     }
 
-    public void update(DraftAuthorEntity draftAuthor) {
+    public void update(DraftEditorEntity draftAuthor) {
         entityManager.merge(draftAuthor);
         entityManager.flush();
     }
