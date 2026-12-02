@@ -39,9 +39,21 @@ public class AuthService {
             throw new IllegalArgumentException("Invalid username or password");
         }
 
+        if (user.isEnabled()) {
+            throw new IllegalArgumentException("пользователь уже вошел в аккаунт");
+        }
+
+        entrance(user);
+
         return user;
     }
 
+    /**
+     * !!!в конструкторе автоматически помечается что пользователь вошел в аккаунт
+     * @param userName
+     * @param password
+     * @return
+     */
     @Transactional
     public UserEntity register(String userName, String password) {
         if (userName == null || userName.isBlank()) {
@@ -65,6 +77,36 @@ public class AuthService {
         );
 
         userRepository.save(user);
+
+        return user;
+    }
+
+    @Transactional
+    public void delete(UUID userId) {
+        UserEntity user = findUser(userId);
+
+        userRepository.delete(user);
+    }
+
+    public void exit(UUID userId) {
+        UserEntity user = userRepository.findById(userId);
+
+        userRepository.exit(user);
+    }
+
+    private void entrance(UserEntity userEntity) {
+        userRepository.entrance(userEntity);
+    }
+
+    private UserEntity findUser(UUID userId) {
+
+        UserEntity user = userRepository.findById(userId);
+
+        if (user == null || !user.isEnabled()) {
+            throw new IllegalStateException(
+                    "Пользователь не найден или отключён"
+            );
+        }
 
         return user;
     }

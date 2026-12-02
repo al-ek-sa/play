@@ -50,4 +50,9 @@ public class UserRepository {
         userEntity.setEnabled(false);
         entityManager.merge(userEntity);
     }
+
+    public void entrance(UserEntity userEntity) {
+        userEntity.setEnabled(true);
+        entityManager.merge(userEntity);
+    }
 }
