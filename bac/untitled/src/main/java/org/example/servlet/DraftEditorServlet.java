@@ -12,9 +12,9 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import jakarta.persistence.OptimisticLockException;
 
-import org.example.dto.DraftDTO;
+import org.example.dto.DraftEditorDTO;
 import org.example.entity.DraftAuthorEntity;
-import org.example.service.DraftService;
+import org.example.service.DraftEditorService;
 
 import java.io.IOException;
 import java.util.Map;
@@ -23,10 +23,10 @@ import java.util.UUID;
 import java.util.stream.Collectors;
 
 @WebServlet("/internal/draft/*")
-public class DraftServlet extends HttpServlet {
+public class DraftEditorServlet extends HttpServlet {
 
     @Inject
-    private DraftService draftService;
+    private DraftEditorService draftService;
 
     @Inject
     private Validator validator;
@@ -129,14 +129,14 @@ public class DraftServlet extends HttpServlet {
                 return;
             }
 
-            DraftDTO draftDTO = new DraftDTO(
+            DraftEditorDTO draftDTO = new DraftEditorDTO(
                     draftRequest.offsetX,
                     draftRequest.offsetY,
                     draftRequest.rotation,
                     draftRequest.version
             );
 
-            Set<ConstraintViolation<DraftDTO>> violations =
+            Set<ConstraintViolation<DraftEditorDTO>> violations =
                     validator.validate(draftDTO);
 
             if (!violations.isEmpty()) {
