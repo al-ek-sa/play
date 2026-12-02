@@ -12,6 +12,8 @@ import java.util.UUID;
 
 /**
  * Сервис для регистрации пользователя и входа в систему.
+ * При входе И регистрации статус активности меняется на true. Аккаунт можно удалить и выйти из акккаунта
+ * (активность меняется на false)
  */
 //todo удаление аккаунта
 @ApplicationScoped
@@ -23,7 +25,12 @@ public class AuthService {
     @Inject
     private PasswordHasher hasher;
 
-    //todo сравнение по имени пользователя -
+    /**
+     * Вход пользователя (активность помечается флагом true)
+     * @param userName
+     * @param password
+     * @return
+     */
     public UserEntity login(String userName, String password){
         UserEntity user = userRepository.findByUserName(userName);
 
@@ -81,6 +88,10 @@ public class AuthService {
         return user;
     }
 
+    /**
+     * Удаление аккаунта пользователя без возможности восстановления
+     * @param userId
+     */
     @Transactional
     public void delete(UUID userId) {
         UserEntity user = findUser(userId);
@@ -88,16 +99,30 @@ public class AuthService {
         userRepository.delete(user);
     }
 
+    /**
+     * при выходе из аккаунта меняет статус активности пользователя на false
+     * @param userId id пользователя
+     */
     public void exit(UUID userId) {
         UserEntity user = userRepository.findById(userId);
 
         userRepository.exit(user);
     }
 
+    /**
+     * меняет статус активности пользователя на true в базе данных
+     * @param userEntity объект пользователя
+     */
     private void entrance(UserEntity userEntity) {
         userRepository.entrance(userEntity);
     }
 
+    /**
+     * Приватный метод для получения в базе данных
+     * пользователя, если пользователя в базе данных нет, метод падает с исключением
+     * @param userId id пользователя
+     * @return возвращается объект пользователя
+     */
     private UserEntity findUser(UUID userId) {
 
         UserEntity user = userRepository.findById(userId);
