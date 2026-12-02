@@ -27,15 +27,7 @@ public class AdminService {
     @Transactional
     public void saveArea(AreaDTO areaDTO, UUID userId) {
 
-        UserEntity userEntity = userRepository.findById(userId);
-
-        if (userEntity == null) {
-            throw new IllegalArgumentException("Пользователь не найден");
-        }
-
-        if (userEntity.getRole() != UserStatus.ADMIN) {
-            throw new SecurityException("Недостаточно прав");
-        }
+        UserEntity userEntity = findUser(userId);
 
         int version = areaVersionRepository.getLastVersion() + 1;
 
@@ -48,5 +40,34 @@ public class AdminService {
         );
 
         areaVersionRepository.save(areaVersion);
+    }
+
+    /**
+     * удаление версии определенного редактора с заданной версией
+     * @param version
+     * @param userId
+     */
+    public void deleteArea(int version, UUID userId) {
+        UserEntity user = findUser(userId);
+
+        areaVersionRepository.deleteByVersion(version, user);
+    }
+
+    private UserEntity findUser(UUID userId) {
+        UserEntity userEntity = userRepository.findById(userId);
+
+        if (userEntity == null) {
+            throw new IllegalArgumentException("Пользователь не найден");
+        }
+
+        if (userEntity.getRole() != UserStatus.ADMIN) {
+            throw new SecurityException("Недостаточно прав");
+        }
+
+        if (!userEntity.isEnabled()) {
+            throw new IllegalArgumentException("Пользователь не авторизовался");
+        }
+
+        return userEntity;
     }
 }

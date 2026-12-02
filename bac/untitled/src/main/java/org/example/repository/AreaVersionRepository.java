@@ -4,6 +4,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
 import org.example.entity.AreaVersionEntity;
+import org.example.entity.UserEntity;
 
 @ApplicationScoped
 public class AreaVersionRepository {
@@ -41,13 +42,16 @@ public class AreaVersionRepository {
                 .orElse(null);
     }
 
-    public int countArea() {
+    public int deleteByVersion(int version, UserEntity user) {
         return entityManager.createQuery(
-                """
-                        SELECT COUNT(a)
-                        FROM AreaVersionEntity a
-                        """,
-                Integer.class
-        ).getSingleResult();
+                        """
+                        DELETE FROM AreaVersionEntity a
+                        WHERE a.version = :version
+                          AND a.createdBy = :user
+                        """
+                )
+                .setParameter("version", version)
+                .setParameter("user", user)
+                .executeUpdate();
     }
 }

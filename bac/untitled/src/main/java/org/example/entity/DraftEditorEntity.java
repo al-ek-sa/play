@@ -13,7 +13,7 @@ import java.util.UUID;
 @NoArgsConstructor
 @Entity
 @Table(
-        name = "draft_author",
+        name = "draft_editor",
         uniqueConstraints = {
                 @UniqueConstraint(
                         name = "uk_draft_author_author",
@@ -21,7 +21,7 @@ import java.util.UUID;
                 )
         }
 )
-public class DraftAuthorEntity {
+public class DraftEditorEntity {
 
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -60,7 +60,7 @@ public class DraftAuthorEntity {
     @JoinColumn(name = "author_id", nullable = false, unique = true)
     private UserEntity author;
 
-    public DraftAuthorEntity(
+    public DraftEditorEntity(
             BigDecimal offsetX,
             BigDecimal offsetY,
             BigDecimal rotation,
