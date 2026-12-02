@@ -19,85 +19,87 @@ import java.util.UUID;
 public class DraftUserService {
 
     @Inject
-    private DraftUserRepository draftUserRepository;
+    private DraftUserRepository draftRepository;
 
     @Inject
     private UserRepository userRepository;
 
-    /**
-     * Создаёт черновик при первом вводе данных пользователя.
-     */
     @Transactional
-    public Long saveUserDraft(DraftUserDTO draftUserDTO, UUID userId) {
-
+    public long saveOrUpdate(
+            DraftUserDTO draftDTO,
+            UUID userId,
+            Long expectedVersion
+    ) {
         UserEntity user = findUser(userId);
 
-        Optional<DraftUserEntity> existingDraft =
-                draftUserRepository.getLastVersionByUser(user);
+        Optional<DraftUserEntity> existing =
+                draftRepository.getLastVersionByUser(user);
 
-        if (existingDraft.isPresent()) {
-            throw new IllegalStateException(
-                    "Черновик пользователя уже существует"
+        if (existing.isEmpty()) {
+
+            if (expectedVersion != null) {
+                throw new OptimisticLockException(
+                        "Черновик больше не существует"
+                );
+            }
+
+            DraftUserEntity draft = new DraftUserEntity(
+                    draftDTO.x(),
+                    draftDTO.y(),
+                    draftDTO.r(),
+                    user
             );
+
+            draftRepository.save(draft);
+
+            return draft.getVersion();
         }
 
-        DraftUserEntity draftUser = new DraftUserEntity(
-                draftUserDTO.x(),
-                draftUserDTO.y(),
-                draftUserDTO.r(),
-                user
-        );
+        DraftUserEntity draft = existing.get();
 
-        draftUserRepository.save(draftUser);
-
-        return draftUser.getVersion();
-    }
-
-    /**
-     * Обновляет существующий черновик.
-     * Проверяет версию, полученную от клиента.
-     */
-    @Transactional
-    public Long updateUserDraft(DraftUserDTO draftUserDTO, UUID userId) {
-
-        UserEntity user = findUser(userId);
-
-        DraftUserEntity draftUser = draftUserRepository
-                .getLastVersionByUser(user)
-                .orElseThrow(() -> new IllegalStateException(
-                        "Черновик пользователя не найден"
-                ));
-
-        if ((draftUserDTO.lastVersion() == null) || (draftUser.getVersion() != draftUserDTO.lastVersion())) {
+        if (expectedVersion == null ||
+                draft.getVersion() != expectedVersion) {
 
             throw new OptimisticLockException(
-                    "Черновик был изменён в другой вкладке. "
-                            + "Обновите данные перед сохранением."
+                    "Черновик был изменён в другой вкладке. " +
+                            "Ваши изменения не сохранены."
             );
         }
 
-        draftUser.setX(draftUserDTO.x());
-        draftUser.setY(draftUserDTO.y());
-        draftUser.setR(draftUserDTO.r());
+        draft.setX(draftDTO.x());
+        draft.setY(draftDTO.y());
+        draft.setR(draftDTO.r());
 
-        draftUserRepository.flush();
+        draftRepository.update(draft);
 
-        return draftUser.getVersion();
+        return draft.getVersion();
+    }
+
+    @Transactional
+    public Optional<DraftUserEntity> getDraft(UUID userId) {
+        UserEntity user = findUser(userId);
+
+        return draftRepository.getLastVersionByUser(user);
     }
 
     private UserEntity findUser(UUID userId) {
-
         UserEntity user = userRepository.findById(userId);
 
-        if (user == null || !user.isEnabled()) {
-            throw new IllegalStateException(
-                    "Пользователь не найден или отключён"
+        if (user == null) {
+            throw new IllegalArgumentException(
+                    "Пользователь не найден"
             );
         }
 
         if (user.getRole() != UserStatus.USER) {
             throw new SecurityException(
-                    "У пользователя нет прав на редактирование этого черновика"
+                    "Только пользователь может редактировать свой черновик"
+            );
+        }
+
+        if (!user.isEnabled()) {
+            throw new SecurityException(
+                    "Пользователь заблокирован"
             );
         }
 

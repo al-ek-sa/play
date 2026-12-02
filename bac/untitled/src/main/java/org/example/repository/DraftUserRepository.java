@@ -3,6 +3,7 @@ package org.example.repository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
+import org.example.entity.DraftEditorEntity;
 import org.example.entity.DraftUserEntity;
 import org.example.entity.UserEntity;
 
@@ -33,7 +34,8 @@ public class DraftUserRepository {
                 .findFirst();
     }
 
-    public void flush() {
+    public void update(DraftUserEntity draftUser) {
+        entityManager.merge(draftUser);
         entityManager.flush();
     }
 }
