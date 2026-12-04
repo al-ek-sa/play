@@ -1,4 +1,4 @@
-import { canvas as drawCanvas } from './canvas.js';
+import { canvas as drawCanvas } from '../canvas/canvas.js';
 
 export function auth() {
   const form = document.getElementById("areaForm");
