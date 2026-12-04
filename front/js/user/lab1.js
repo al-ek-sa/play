@@ -1,7 +1,7 @@
-import { canvas } from './canvas.js';
-import { history } from './history.js';
+import { canvas } from '../canvas/canvas.js';
+import { history } from '../history/history.js';
 import { getData, clearHistory } from './net.js';
-import { HistoryWebSocket } from './history-websocket.js';
+import { HistoryWebSocket } from '../history/history-websocket.js';
 
 const ENDPOINT = "/api/points/check";
 

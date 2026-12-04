@@ -1,22 +1,20 @@
-import { color, ld } from './background.js';
-import { lab } from './location.js';
-import { lab1, historyLv } from './lab1.js';
-import { auth } from './auth.js';
-import { login } from './login.js';
-import { register } from './register.js';
-import { batch } from './file.js';
-import { HistoryWebSocket } from './history-websocket.js';
+// import { color, ld } from './background.js';
+// import { lab } from './location.js';
+import { lab1, historyLv } from './user/lab1.js';
+import { auth } from './editor/auth.js';
+// import { login } from './login.js';
+// import { register } from './register.js';
+import { batch } from './user/file.js';
+import { HistoryWebSocket } from './history/history-websocket.js';
 
 document.addEventListener("DOMContentLoaded", () => {
-  restore();
-
-  initIfExists("login", login);
-  initIfExists("register", register);
-  initIfExists("confirmPassword", register);
-  initIfExists("lab1", lab);
+  // initIfExists("login", login);
+  // initIfExists("register", register);
+  // initIfExists("confirmPassword", register);
+  // initIfExists("lab1", lab);
   initIfExists("areaForm", auth);
-  initIfExists("color", ld);
-  initIfExists("palette-toggle", color);
+  // initIfExists("color", ld);
+  // initIfExists("palette-toggle", color);
   initIfExists("form-lab1", lab1);
   initIfExists("history", historyLv);
   initIfExists("file", batch);
@@ -30,9 +28,4 @@ function initIfExists(id, callback) {
   if (document.getElementById(id)) {
     callback();
   }
-}
-
-function restore() {
-  document.body.classList = localStorage.getItem("LD");
-  document.body.dataset.theme = localStorage.getItem("COLOR");
 }
