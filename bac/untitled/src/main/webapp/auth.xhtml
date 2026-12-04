@@ -10,37 +10,28 @@
 
     <title>Редактор области</title>
 
-    <link rel="stylesheet" href="/css/editor.css"/>
-    <script type="module" src="/js/main.js"></script>
+    <link rel="stylesheet" href="#{facesContext.externalContext.requestContextPath}/css/editor.css"/>
+    <script type="module" src="#{facesContext.externalContext.requestContextPath}/js/main.js"></script>
 </h:head>
 
 <h:body>
 
     <header class="header">
-        <h1>Аккаунт главного редактора</h1>
-
-        <header class="page__header">
-            <div>
-                <h:form id="logoutForm">
-                    <h:commandButton
-                            id="logout"
-                            value="Выйти из аккаунта"
-                            action="#{loginBean.logout}"
-                            styleClass="history__page-button"/>
-                </h:form>
-
-                <h1 class="page__title">
-                    Координатная плоскость
-                </h1>
-            </div>
-        </header>
+        <h1 class="header__title">Аккаунт главного редактора</h1>
+        <div class="header__actions">
+            <h:form id="logoutForm">
+                <h:commandButton
+                        id="logout"
+                        value="Выйти из аккаунта"
+                        action="#{loginBean.logout}"
+                        styleClass="logout-button"/>
+            </h:form>
+        </div>
     </header>
 
     <main class="editor">
-
         <section class="graph-section">
             <h2>Область попаданий</h2>
-
             <canvas
                     id="areaCanvas"
                     width="600"
@@ -50,28 +41,23 @@
         </section>
 
         <section class="settings-section">
-
             <h2>Настройки области</h2>
-
             <h:form id="areaForm"
                     prependId="false"
                     styleClass="settings-form">
 
                 <p:messages id="messages" globalOnly="true"/>
-
                 <div class="settings-field">
                     <h:outputLabel
                             for="offsetY"
                             value="Смещение по Y"
                             styleClass="settings-label"/>
-
                     <p:inputText
                             id="offsetY"
                             value="#{editorBean.offsetY}"
                             required="true"
                             label="Смещение по Y"
                             styleClass="settings-input"/>
-
                     <p:message
                             for="offsetY"
                             styleClass="field-message"/>
@@ -82,14 +68,12 @@
                             for="offsetX"
                             value="Смещение по X"
                             styleClass="settings-label"/>
-
                     <p:inputText
                             id="offsetX"
                             value="#{editorBean.offsetX}"
                             required="true"
                             label="Смещение по X"
                             styleClass="settings-input"/>
-
                     <p:message
                             for="offsetX"
                             styleClass="field-message"/>
@@ -123,72 +107,75 @@
 
             </h:form>
 
-            <section class="card">
+        <section class="card">
+            <div class="history__head">
+                <h2 class="history__title">
+                    История проверок
+                </h2>
 
-                <h:form id="historyForm" prependId="false">
+                <div class="history__pager">
+                    <button
+                            id="history-prev"
+                            class="history__page-button"
+                            type="button"
+                            aria-label="Предыдущая страница">
+                                    <span
+                                            class="icon icon--m"
+                                            aria-hidden="true">
+                                        ‹
+                                    </span>
+                    </button>
 
-                    <p:messages id="historyMessages" globalOnly="true"/>
+                    <span id="history-page" class="history__page-info" aria-live="polite">
+                                    1 / 1
+                                </span>
 
-                    <div class="history__head">
+                    <button
+                            id="history-next"
+                            class="history__page-button"
+                            type="button"
+                            aria-label="Следующая страница">
+                                    <span
+                                            class="icon icon--m"
+                                            aria-hidden="true">
+                                        ›
+                                    </span>
+                    </button>
 
-                        <h2 class="history__title">
-                            История версий областей
-                        </h2>
+                    <button
+                            id="history-clear"
+                            class="history__clear"
+                            type="button"
+                            aria-label="Очистить историю проверок">
+                        Очистить
+                    </button>
+                </div>
+            </div>
 
-                        <p:commandButton
-                                id="clearHistory"
-                                value="Очистить историю"
-                                action="#{editorBean.clearHistory}"
-                                process="@this"
-                                update="historyTable historyMessages"
-                                styleClass="history__clear-button"
-                                onclick="return confirm('Вы действительно хотите очистить историю?');"/>
 
-                    </div>
+            <div class="history__scroll">
+                <table id="history" class="history">
+                    <thead>
+                    <tr>
+                        <th scope="col">X</th>
+                        <th scope="col">Y</th>
+                        <th scope="col">R</th>
+                        <th scope="col">Итог</th>
+                        <th scope="col">Время</th>
+                    </tr>
+                    </thead>
 
-                    <p:dataTable
-                            id="historyTable"
-                            value="#{editorBean.historyModel}"
-                            var="version"
-                            lazy="true"
-                            paginator="true"
-                            rows="5"
-                            rowsPerPageTemplate="5,10,20,50"
-                            paginatorPosition="bottom"
-                            paginatorAlwaysVisible="false"
-                            emptyMessage="История версий пока пуста"
-                            styleClass="history">
-
-                        <p:column headerText="OffsetX">
-                            <h:outputText value="#{version.offsetX}"/>
-                        </p:column>
-
-                        <p:column headerText="OffsetY">
-                            <h:outputText value="#{version.offsetY}"/>
-                        </p:column>
-
-                        <p:column headerText="Угол">
-                            <h:outputText value="#{version.rotation}"/>
-                        </p:column>
-
-                        <p:column headerText="Номер версии">
-                            <h:outputText value="#{version.version}"/>
-                        </p:column>
-
-                        <p:column headerText="Время">
-                            <h:outputText
-                                    value="#{editorBean.formatDate(version.createdAt)}"/>
-                        </p:column>
-
-                    </p:dataTable>
-
-                </h:form>
-
-            </section>
-
+                    <tbody id="history-body">
+                    <tr class="history__empty">
+                        <td colspan="5">
+                            Пока нет проверок
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
         </section>
-
+        </section>
     </main>
-
 </h:body>
 </html>

@@ -1,80 +1,86 @@
 .history-filter {
   width: 100%;
-  max-width: none;
-  padding: 20px;
-  background: #ffffff;
-  border: 1px solid #e5e7eb;
-  border-radius: 12px;
-  color: #1f2937;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.03);
+  padding: 18px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  color: var(--text);
+  box-shadow: var(--shadow);
 }
 
 .filter-header {
   display: flex;
   flex-direction: column;
-  gap: 4px;
-  margin-bottom: 18px;
+  gap: 3px;
+  margin-bottom: 14px;
 }
 
 .filter-title {
+  color: var(--text);
   font-size: 16px;
-  font-weight: 600;
-  color: #111827;
+  font-weight: 800;
 }
 
 .filter-subtitle {
+  color: var(--muted);
   font-size: 12px;
-  color: #9ca3af;
 }
 
 .filter-tabs {
   display: flex;
   gap: 4px;
   padding: 4px;
-  background: #f5f5f5;
-  border-radius: 8px;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
+  border-radius: 9px;
+  background: var(--surface-2);
 }
 
 .filter-tab {
   flex: 1;
+  min-width: 0;
   cursor: pointer;
 }
 
 .filter-tab input {
-  display: none;
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
 }
 
 .filter-tab span {
   display: block;
+  padding: 8px 9px;
+  border-radius: 7px;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
   text-align: center;
-  padding: 9px 12px;
-  font-size: 13px;
-  color: #737373;
-  border-radius: 6px;
-  transition: 0.2s;
 }
 
 .filter-tab input:checked + span {
-  background: #ffffff;
-  color: #262626;
+  background: var(--surface);
+  color: var(--text);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
-  font-weight: 500;
+}
+
+.filter-tab input:focus-visible + span {
+  outline: 2px solid #777;
+  outline-offset: 2px;
 }
 
 .filter-tab:hover span {
-  color: #262626;
+  color: var(--text);
 }
 
 .filter-content {
   display: flex;
-  gap: 10px;
   align-items: center;
+  gap: 9px;
 }
 
 .filter-fields {
-  flex: 1;
   display: flex;
+  flex: 1;
   align-items: center;
   gap: 8px;
   min-width: 0;
@@ -84,65 +90,67 @@
 .filter-fields select {
   width: 100%;
   min-width: 0;
-  padding: 10px 12px;
-  background: #ffffff;
-  border: 1px solid #d4d4d4;
-  border-radius: 7px;
-  color: #404040;
-  font-size: 13px;
+  min-height: 40px;
+  padding: 8px 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 12px;
   outline: none;
-  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .filter-fields input:focus,
 .filter-fields select:focus {
-  border-color: #a3a3a3;
-  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.04);
+  border-color: #111;
+  box-shadow: 0 0 0 3px var(--focus);
 }
 
 .filter-fields input::placeholder {
-  color: #a3a3a3;
+  color: #999;
 }
 
 .filter-fields select {
   cursor: pointer;
 }
 
-.filter-fields input:hover,
-.filter-fields select:hover {
-  border-color: #b5b5b5;
-}
-
 .date-separator {
-  color: #a3a3a3;
+  color: var(--muted);
 }
 
 .filter-apply {
-  padding: 10px 16px;
-  border: 1px solid #d4d4d4;
-  border-radius: 7px;
-  font-size: 13px;
-  font-weight: 500;
-  cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
+  min-height: 40px;
+  padding: 0 14px;
+  border: 1px solid #111;
+  border-radius: 8px;
+  background: #111;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
   white-space: nowrap;
-  background: #ffffff;
-  color: #404040;
 }
 
 .filter-apply:hover {
-  background: #f4f3f2;
-  border-color: #b5b5b5;
-}
-
-.filter-apply:active {
-  background: #eaeaea;
-}
-
-[hidden] {
-  display: none !important;
+  background: #3a3a3a;
 }
 
 .but-his {
-  width: 15%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 88px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid #111;
+  border-radius: 9px;
+  background: #111;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 750;
+  white-space: nowrap;
+}
+
+.but-his:hover {
+  background: #3a3a3a;
 }

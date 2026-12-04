@@ -1,0 +1,857 @@
+/* =========================================================
+   MathQuest — Editor page
+   Monochrome responsive theme
+   ========================================================= */
+
+:root {
+  color-scheme: light;
+  --editor-bg: #f2f2f2;
+  --editor-surface: #ffffff;
+  --editor-surface-soft: #f7f7f7;
+  --editor-border: #dedede;
+  --editor-border-strong: #bdbdbd;
+  --editor-text: #111111;
+  --editor-muted: #666666;
+  --editor-black: #111111;
+  --editor-white: #ffffff;
+  --editor-radius: 18px;
+  --editor-shadow: 0 8px 28px rgba(0, 0, 0, 0.045);
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  min-height: 100%;
+  background: var(--editor-bg);
+}
+
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: var(--editor-bg);
+  color: var(--editor-text);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+/* Верхняя панель */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  min-height: 76px;
+  padding: 16px clamp(20px, 4vw, 64px);
+  background: var(--editor-surface);
+  border-bottom: 1px solid var(--editor-border);
+}
+
+.header > h1 {
+  margin: 0;
+  font-size: clamp(20px, 2vw, 26px);
+  line-height: 1.2;
+  font-weight: 750;
+  letter-spacing: -0.035em;
+}
+
+/* В XHTML внутри .header находится ещё один header.
+   CSS выравнивает его как компактную область действий. */
+.header > .page__header {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  flex: 0 0 auto;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.header > .page__header > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.header .page__title {
+  display: none;
+}
+
+.header form {
+  margin: 0;
+}
+
+/* Кнопки — единый чёрно-белый стиль */
+button,
+input,
+select {
+  font: inherit;
+}
+
+button,
+.ui-button,
+.save-button,
+.history__clear-button,
+.header .history__page-button {
+  min-height: 42px;
+  padding: 10px 17px;
+  border: 1px solid var(--editor-black) !important;
+  border-radius: 9px !important;
+  background: var(--editor-black) !important;
+  color: var(--editor-white) !important;
+  font-weight: 650;
+  cursor: pointer;
+  box-shadow: none !important;
+  text-decoration: none;
+  transition: background-color 140ms ease, color 140ms ease,
+  border-color 140ms ease, transform 140ms ease;
+}
+
+button:hover,
+.ui-button:hover,
+.save-button:hover,
+.history__clear-button:hover,
+.header .history__page-button:hover {
+  border-color: #3d3d3d !important;
+  background: #3d3d3d !important;
+  color: var(--editor-white) !important;
+}
+
+button:active,
+.ui-button:active,
+.save-button:active,
+.history__clear-button:active {
+  transform: translateY(1px);
+}
+
+button:focus-visible,
+.ui-button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #a3a3a3;
+  outline-offset: 3px;
+}
+
+/* Основная рабочая область */
+.editor {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(340px, 0.8fr);
+  align-items: start;
+  gap: clamp(24px, 3vw, 44px);
+  width: min(1500px, calc(100% - 64px));
+  max-width: none;
+  margin: 32px auto;
+  padding: clamp(24px, 3vw, 40px);
+  background: var(--editor-surface);
+  border: 1px solid rgba(0, 0, 0, 0.035);
+  border-radius: 22px;
+  box-shadow: var(--editor-shadow);
+}
+
+.graph-section,
+.settings-section {
+  min-width: 0;
+}
+
+.graph-section h2,
+.settings-section > h2 {
+  margin: 0 0 18px;
+  color: var(--editor-text);
+  font-size: 19px;
+  line-height: 1.3;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+
+/* Поле Canvas */
+.graph-section {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.graph-section canvas {
+  display: block;
+  width: min(100%, 680px);
+  height: auto;
+  aspect-ratio: 1 / 1;
+  margin: 0 auto;
+  border: 1px solid var(--editor-border);
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+/* Правая колонка */
+.settings-section {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+}
+
+.settings-section > h2 {
+  margin-bottom: 0;
+}
+
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 19px;
+  min-width: 0;
+  margin: 0;
+}
+
+.settings-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.settings-label {
+  display: block;
+  color: var(--editor-muted);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.settings-input,
+.settings-form input[type="text"],
+.settings-form input[type="number"] {
+  display: block;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 13px;
+  border: 1px solid var(--editor-border);
+  border-radius: 9px;
+  outline: none;
+  background: var(--editor-surface);
+  color: var(--editor-text);
+  font-size: 15px;
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+.settings-input:hover,
+.settings-form input:hover {
+  border-color: var(--editor-border-strong);
+}
+
+.settings-input:focus,
+.settings-form input:focus {
+  border-color: var(--editor-black);
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+}
+
+.settings-form .save-button {
+  width: 100%;
+  min-height: 48px;
+  margin-top: 2px;
+  font-size: 14px;
+}
+
+.field-message,
+.settings-form .ui-message,
+.settings-form .ui-message-error {
+  color: var(--editor-muted);
+  font-size: 13px;
+}
+
+/* История версий */
+.settings-section > .card {
+  min-width: 0;
+  padding: 20px;
+  border: 1px solid var(--editor-border);
+  border-radius: 16px;
+  background: var(--editor-surface);
+  box-shadow: none;
+}
+
+.card .history__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.history__title {
+  margin: 0;
+  color: var(--editor-text);
+  font-size: 17px;
+  font-weight: 750;
+  line-height: 1.35;
+}
+
+.history__clear-button {
+  min-height: 40px;
+  padding: 8px 14px;
+  font-size: 13px;
+}
+
+/* PrimeFaces DataTable */
+.history.ui-datatable,
+.ui-datatable.history {
+  width: 100%;
+  min-width: 0;
+  border: 0;
+  background: transparent;
+}
+
+.history .ui-datatable-tablewrapper,
+.history .ui-datatable-scrollable-body,
+.history .ui-datatable-scrollable-header-box {
+  overflow-x: auto;
+}
+
+.history table,
+.history .ui-datatable-table {
+  width: 100%;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-size: 13px;
+}
+
+.history thead th,
+.history .ui-datatable-thead > tr > th {
+  padding: 13px 10px;
+  border: 0;
+  border-bottom: 1px solid var(--editor-border) !important;
+  background: var(--editor-surface-soft) !important;
+  color: #454545 !important;
+  font-size: 12px;
+  font-weight: 750;
+  text-align: left;
+  white-space: normal;
+}
+
+.history tbody td,
+.history .ui-datatable-data > tr > td {
+  padding: 13px 10px;
+  border: 0;
+  border-bottom: 1px solid #eeeeee !important;
+  background: var(--editor-surface) !important;
+  color: #333333 !important;
+  vertical-align: middle;
+}
+
+.history .ui-datatable-empty-message td {
+  padding: 18px 10px;
+  color: var(--editor-muted) !important;
+  text-align: center;
+}
+
+/* Пагинация PrimeFaces */
+.history .ui-paginator {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 0 0;
+  border: 0;
+  background: transparent;
+}
+
+.history .ui-paginator .ui-paginator-element,
+.history .ui-paginator a,
+.history .ui-paginator button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 5px 9px;
+  border: 1px solid var(--editor-border) !important;
+  border-radius: 7px !important;
+  background: #ffffff !important;
+  color: var(--editor-text) !important;
+}
+
+.history .ui-paginator .ui-state-active {
+  border-color: var(--editor-black) !important;
+  background: var(--editor-black) !important;
+  color: #ffffff !important;
+}
+
+/* Сообщения PrimeFaces */
+.ui-messages,
+.ui-message {
+  color: var(--editor-muted);
+  font-size: 13px;
+}
+
+.ui-messages {
+  margin: 0 0 12px;
+}
+
+/* Узкие экраны */
+@media (max-width: 900px) {
+  .editor {
+    grid-template-columns: minmax(0, 1fr);
+    width: min(760px, calc(100% - 32px));
+    margin: 20px auto;
+  }
+
+  .graph-section canvas {
+    width: min(100%, 600px);
+  }
+
+  .settings-section {
+    gap: 18px;
+  }
+}
+
+@media (max-width: 560px) {
+  .header {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+    padding: 18px 20px;
+  }
+
+  .header > .page__header {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .header > .page__header > div {
+    width: 100%;
+  }
+
+  .header .history__page-button {
+    width: 100%;
+  }
+
+  .editor {
+    width: calc(100% - 20px);
+    gap: 24px;
+    margin: 10px auto;
+    padding: 18px;
+    border-radius: 15px;
+  }
+
+  .graph-section h2,
+  .settings-section > h2 {
+    font-size: 17px;
+  }
+
+  .settings-section > .card {
+    padding: 15px;
+  }
+
+  .card .history__head {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .history__clear-button {
+    width: 100%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}
+
+
+/* =========================================================
+   PrimeFaces overrides — exact selectors for editor.xhtml
+   These rules intentionally override the default blue theme.
+   ========================================================= */
+
+/* PrimeFaces buttons: save, clear history and logout */
+.settings-form .ui-button.save-button,
+#historyForm .ui-button.history__clear-button,
+#logoutForm .ui-button.history__page-button,
+.ui-button.ui-state-default,
+.ui-button.ui-widget.ui-state-default {
+  border: 1px solid #111111 !important;
+  background: #111111 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+.settings-form .ui-button.save-button:hover,
+#historyForm .ui-button.history__clear-button:hover,
+#logoutForm .ui-button.history__page-button:hover,
+.ui-button.ui-state-hover,
+.ui-button.ui-state-focus {
+  border-color: #3d3d3d !important;
+  background: #3d3d3d !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+.settings-form .ui-button.save-button:active,
+#historyForm .ui-button.history__clear-button:active,
+#logoutForm .ui-button.history__page-button:active,
+.ui-button.ui-state-active {
+  border-color: #000000 !important;
+  background: #000000 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+}
+
+.ui-button .ui-button-text {
+  color: inherit !important;
+  text-shadow: none !important;
+}
+
+/* DataTable wrapper and header cells */
+.history.ui-datatable,
+.history.ui-datatable .ui-datatable-tablewrapper,
+.history.ui-datatable .ui-datatable-header,
+.history.ui-datatable .ui-datatable-footer {
+  border-color: #dedede !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #111111 !important;
+  box-shadow: none !important;
+}
+
+.history.ui-datatable thead th,
+.history.ui-datatable .ui-datatable-thead > tr > th,
+.history.ui-datatable .ui-state-default {
+  border-color: #dedede !important;
+  background: #f4f4f4 !important;
+  background-image: none !important;
+  color: #333333 !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+
+.history.ui-datatable tbody tr,
+.history.ui-datatable .ui-datatable-data > tr,
+.history.ui-datatable .ui-datatable-data > tr.ui-widget-content {
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #222222 !important;
+}
+
+.history.ui-datatable tbody td,
+.history.ui-datatable .ui-datatable-data > tr > td {
+  border-color: #e8e8e8 !important;
+  background: #ffffff !important;
+  color: #333333 !important;
+}
+
+.history.ui-datatable .ui-datatable-data > tr.ui-state-hover,
+.history.ui-datatable .ui-datatable-data > tr:hover,
+.history.ui-datatable .ui-datatable-data > tr.ui-state-highlight {
+  background: #f3f3f3 !important;
+  color: #111111 !important;
+}
+
+/* PrimeFaces paginator uses ui-paginator-page, not only
+   ui-paginator-element. Override all states explicitly. */
+.history.ui-datatable .ui-paginator,
+.history.ui-datatable .ui-paginator.ui-widget-header {
+  border: 0 !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #333333 !important;
+  box-shadow: none !important;
+}
+
+.history.ui-datatable .ui-paginator .ui-paginator-first,
+.history.ui-datatable .ui-paginator .ui-paginator-prev,
+.history.ui-datatable .ui-paginator .ui-paginator-next,
+.history.ui-datatable .ui-paginator .ui-paginator-last,
+.history.ui-datatable .ui-paginator .ui-paginator-page {
+  border: 1px solid #dedede !important;
+  border-radius: 7px !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #222222 !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+
+.history.ui-datatable .ui-paginator .ui-paginator-page.ui-state-active,
+.history.ui-datatable .ui-paginator .ui-state-active {
+  border-color: #111111 !important;
+  background: #111111 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+
+.history.ui-datatable .ui-paginator .ui-state-hover {
+  border-color: #888888 !important;
+  background: #eeeeee !important;
+  background-image: none !important;
+  color: #111111 !important;
+}
+
+/* Messages: no blue info/success panels from the PrimeFaces theme */
+#areaForm .ui-messages,
+#historyForm .ui-messages,
+#areaForm .ui-message,
+#historyForm .ui-message {
+  border-color: #dedede !important;
+  background: #f5f5f5 !important;
+  background-image: none !important;
+  color: #333333 !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+
+#areaForm .ui-messages-info,
+#historyForm .ui-messages-info,
+#areaForm .ui-message-info,
+#historyForm .ui-message-info,
+#areaForm .ui-messages-success,
+#historyForm .ui-messages-success {
+  border-color: #d5d5d5 !important;
+  background: #f4f4f4 !important;
+  color: #222222 !important;
+}
+
+#areaForm .ui-messages-error,
+#historyForm .ui-messages-error,
+#areaForm .ui-message-error,
+#historyForm .ui-message-error,
+#areaForm .ui-messages-warn,
+#historyForm .ui-messages-warn {
+  border-color: #999999 !important;
+  background: #eeeeee !important;
+  color: #111111 !important;
+}
+
+/* Prevent PrimeFaces theme gradients and blue focus shadows
+   on all controls within the editor forms. */
+#areaForm .ui-inputfield,
+#historyForm .ui-inputfield {
+  border: 1px solid #dedede !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #111111 !important;
+  box-shadow: none !important;
+}
+
+#areaForm .ui-inputfield:focus,
+#historyForm .ui-inputfield:focus {
+  border-color: #111111 !important;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08) !important;
+}
+
+/* Logout button should remain compact in the top bar. */
+#logoutForm .ui-button.history__page-button {
+  width: auto;
+  min-height: 42px;
+  white-space: nowrap;
+}
+
+/* The editor page does not use a blue PrimeFaces accent. */
+.ui-widget-content,
+.ui-widget-header {
+  color: inherit;
+}
+
+
+/* Final override: PrimeFaces clear-history button.
+   Target by component ID as well as style class. */
+#clearHistory,
+#clearHistory.ui-button,
+#historyForm #clearHistory,
+#historyForm button[id$="clearHistory"],
+#historyForm input[id$="clearHistory"] {
+  border: 1px solid #111111 !important;
+  background: #111111 !important;
+  background-color: #111111 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+#clearHistory:hover,
+#clearHistory.ui-button:hover,
+#historyForm button[id$="clearHistory"]:hover,
+#historyForm input[id$="clearHistory"]:hover,
+#clearHistory.ui-state-hover {
+  border-color: #3d3d3d !important;
+  background: #3d3d3d !important;
+  background-color: #3d3d3d !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+
+#clearHistory:active,
+#clearHistory.ui-state-active,
+#historyForm button[id$="clearHistory"]:active,
+#historyForm input[id$="clearHistory"]:active {
+  border-color: #000000 !important;
+  background: #000000 !important;
+  background-color: #000000 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+
+#clearHistory .ui-button-text,
+#historyForm #clearHistory .ui-button-text {
+  color: #ffffff !important;
+  text-shadow: none !important;
+}
+
+
+/* =========================================================
+   Editor: polished version-history table
+   Only affects the version table on editor.xhtml.
+   ========================================================= */
+
+#historyTable,
+#historyTable.ui-datatable {
+  width: 100% !important;
+  min-width: 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+
+#historyTable .ui-datatable-tablewrapper,
+#historyTable .ui-datatable-scrollable,
+#historyTable .ui-datatable-scrollable-header,
+#historyTable .ui-datatable-scrollable-body {
+  width: 100% !important;
+  overflow-x: auto !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+
+#historyTable table,
+#historyTable .ui-datatable-table {
+  width: 100% !important;
+  min-width: 520px;
+  table-layout: fixed;
+  border-collapse: separate !important;
+  border-spacing: 0 !important;
+  border: 1px solid #e5e5e5 !important;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffffff !important;
+}
+
+/* Column proportions: X / Y / angle / version / date */
+#historyTable thead th:nth-child(1),
+#historyTable tbody td:nth-child(1) { width: 14%; }
+
+#historyTable thead th:nth-child(2),
+#historyTable tbody td:nth-child(2) { width: 14%; }
+
+#historyTable thead th:nth-child(3),
+#historyTable tbody td:nth-child(3) { width: 13%; }
+
+#historyTable thead th:nth-child(4),
+#historyTable tbody td:nth-child(4) { width: 20%; }
+
+#historyTable thead th:nth-child(5),
+#historyTable tbody td:nth-child(5) { width: 39%; }
+
+#historyTable thead th,
+#historyTable .ui-datatable-thead > tr > th {
+  padding: 13px 10px !important;
+  border: 0 !important;
+  border-bottom: 1px solid #dedede !important;
+  background: #f3f3f3 !important;
+  background-image: none !important;
+  color: #333333 !important;
+  font-size: 12px !important;
+  font-weight: 750 !important;
+  line-height: 1.35;
+  text-align: left !important;
+  white-space: normal !important;
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+
+#historyTable tbody td,
+#historyTable .ui-datatable-data > tr > td {
+  padding: 13px 10px !important;
+  border: 0 !important;
+  border-bottom: 1px solid #ededed !important;
+  background: #ffffff !important;
+  color: #292929 !important;
+  font-size: 13px !important;
+  line-height: 1.4;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+}
+
+#historyTable tbody tr:last-child td,
+#historyTable .ui-datatable-data > tr:last-child > td {
+  border-bottom: 0 !important;
+}
+
+#historyTable tbody tr:hover td,
+#historyTable .ui-datatable-data > tr.ui-state-hover > td {
+  background: #f7f7f7 !important;
+}
+
+/* Empty-state row */
+#historyTable .ui-datatable-empty-message td,
+#historyTable .ui-datatable-data > tr.ui-datatable-empty-message > td {
+  padding: 22px 14px !important;
+  border: 0 !important;
+  background: #ffffff !important;
+  color: #777777 !important;
+  font-size: 13px !important;
+  text-align: center !important;
+}
+
+/* Pagination aligned neatly under the table */
+#historyTable .ui-paginator {
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 14px 0 0 !important;
+  border: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+}
+
+#historyTable .ui-paginator .ui-paginator-first,
+#historyTable .ui-paginator .ui-paginator-prev,
+#historyTable .ui-paginator .ui-paginator-next,
+#historyTable .ui-paginator .ui-paginator-last,
+#historyTable .ui-paginator .ui-paginator-page {
+  display: inline-flex !important;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  min-height: 32px;
+  padding: 5px 9px !important;
+  border: 1px solid #dedede !important;
+  border-radius: 7px !important;
+  background: #ffffff !important;
+  background-image: none !important;
+  color: #222222 !important;
+  box-shadow: none !important;
+  text-shadow: none !important;
+}
+
+#historyTable .ui-paginator .ui-paginator-page.ui-state-active {
+  border-color: #111111 !important;
+  background: #111111 !important;
+  color: #ffffff !important;
+}
+
+@media (max-width: 600px) {
+  #historyTable table,
+  #historyTable .ui-datatable-table {
+    min-width: 520px;
+  }
+}

@@ -1,47 +1,46 @@
 .batch-upload {
-  box-sizing: border-box;
-  width: 100%;
-  padding: 24px;
-  background: #ffffff;
-  border: 1px solid #e5e9e7;
-  border-radius: 22px;
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
+  width: 100%;
+  padding: 20px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-m);
+  background: var(--surface);
+  box-shadow: var(--shadow);
 }
 
 .batch-upload__heading h2 {
   margin: 0;
-  font-size: 22px;
-  font-weight: 600;
-  color: #26313f;
+  color: var(--text);
+  font-size: 17px;
+  font-weight: 800;
 }
 
 .batch-upload__heading p {
-  margin: 6px 0 0;
-  font-size: 14px;
-  color: #98a2b3;
+  margin: 4px 0 0;
+  color: var(--muted);
+  font-size: 12px;
 }
 
 .batch-upload__zone {
-  box-sizing: border-box;
-  min-height: 100px;
-  padding: 18px;
-  background: #f8f9fa;
-  border: 1px dashed #d8dfe3;
-  border-radius: 14px;
-
   display: flex;
   align-items: center;
-  gap: 14px;
-
+  gap: 12px;
+  min-height: 88px;
+  padding: 15px;
+  border: 1px dashed #bdbdbd;
+  border-radius: 12px;
+  background: var(--surface-2);
   cursor: pointer;
-  transition: background 0.2s, border-color 0.2s;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease;
 }
 
 .batch-upload__zone:hover {
-  background: #f3f5f6;
-  border-color: #bfc8ce;
+  border-color: #777;
+  background: #eeeeee;
 }
 
 .batch-upload__zone input {
@@ -49,77 +48,73 @@
 }
 
 .batch-upload__upload-icon {
-  flex-shrink: 0;
-  width: 42px;
-  height: 42px;
-  border-radius: 11px;
-  border: 1px solid #e2e7ea;
-  background: #ffffff;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  color: #657383;
-  font-size: 22px;
+  display: grid;
+  place-items: center;
+  flex: 0 0 40px;
+  height: 40px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 21px;
 }
 
 .batch-upload__description {
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 3px;
+  min-width: 0;
 }
 
 .batch-upload__main-text {
-  font-size: 14px;
-  font-weight: 500;
-  color: #344054;
+  color: var(--text);
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .batch-upload__sub-text {
-  font-size: 12px;
-  color: #98a2b3;
+  color: var(--muted);
+  font-size: 11px;
 }
 
 .batch-upload__filename {
-  margin-left: auto;
   max-width: 40%;
+  margin-left: auto;
   overflow: hidden;
+  color: var(--muted);
+  font-size: 11px;
   text-overflow: ellipsis;
   white-space: nowrap;
-  font-size: 12px;
-  color: #667085;
 }
 
 .batch-upload__button {
   width: 100%;
-  height: 44px;
-  border: 1px solid #e0e5e9;
-  border-radius: 11px;
-  background: #ffffff;
-
-  color: #344054;
-  font-size: 14px;
-  font-weight: 500;
-
-  cursor: pointer;
-  transition: 0.2s;
+  min-height: 42px;
+  border: 1px solid #111;
+  border-radius: 9px;
+  background: #111;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
 }
 
 .batch-upload__button:hover {
-  background: #f7f8f9;
+  background: #3a3a3a;
 }
 
 .batch-upload__button:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: wait;
 }
 
 .batch-upload__status {
   display: none;
-  padding: 11px 13px;
-  border-radius: 10px;
-  font-size: 13px;
+  padding: 10px 12px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 12px;
   line-height: 1.5;
 }
 
@@ -127,20 +122,10 @@
   display: block;
 }
 
-.batch-upload__status--success {
-  color: #536b57;
-  background: #f3f6f3;
-  border: 1px solid #e0e9e0;
-}
-
-.batch-upload__status--error {
-  color: #956060;
-  background: #f8f3f3;
-  border: 1px solid #eadede;
-}
-
+.batch-upload__status--success,
+.batch-upload__status--error,
 .batch-upload__status--loading {
-  color: #687586;
-  background: #f5f6f7;
-  border: 1px solid #e5e7eb;
+  border-color: #d7d7d7;
+  background: #f1f1f1;
+  color: #333;
 }
