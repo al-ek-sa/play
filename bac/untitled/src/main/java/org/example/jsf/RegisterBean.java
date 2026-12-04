@@ -36,25 +36,42 @@ public class RegisterBean implements Serializable {
     @NotBlank(message = "Подтверждение пароля обязательно")
     private String confirmPassword;
 
-    public void validateConfirmPassword() {
-        if (password == null || !password.equals(confirmPassword)) {
+    public String register() {
+        if (!Objects.equals(password, confirmPassword)) {
+            addErrorMessage("Пароли не совпадают");
+            FacesContext.getCurrentInstance().validationFailed();
+            return null;
+        }
+
+        try {
+            authService.register(login, password);
+
             FacesContext.getCurrentInstance().addMessage(
-                    "registerForm:confirmPassword",
+                    null,
                     new FacesMessage(
-                            FacesMessage.SEVERITY_ERROR,
-                            "Пароли не совпадают",
+                            FacesMessage.SEVERITY_INFO,
+                            "Регистрация успешно завершена",
                             null
                     )
             );
+
+            return "/user.xhtml?faces-redirect=true";
+
+        } catch (IllegalArgumentException exception) {
+            addErrorMessage(exception.getMessage());
             FacesContext.getCurrentInstance().validationFailed();
+            return null;
         }
     }
 
-    public void register() {
-        if (!Objects.equals(password, confirmPassword)) {
-            throw new IllegalArgumentException("Пароли не совпадают");
-        }
-
-        authService.register(login, password);
+    private void addErrorMessage(String message) {
+        FacesContext.getCurrentInstance().addMessage(
+                null,
+                new FacesMessage(
+                        FacesMessage.SEVERITY_ERROR,
+                        message,
+                        null
+                )
+        );
     }
 }

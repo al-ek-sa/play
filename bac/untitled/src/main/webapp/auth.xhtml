@@ -1,8 +1,6 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml"
       xmlns:h="jakarta.faces.html"
-      xmlns:f="jakarta.faces.core"
-      xmlns:pt="jakarta.faces.passthrough"
       xmlns:p="primefaces"
       lang="ru">
 
@@ -21,13 +19,21 @@
     <header class="header">
         <h1>Аккаунт главного редактора</h1>
 
-        <h:form id="logoutForm" prependId="false">
-            <h:commandButton
-                    id="logout"
-                    value="Выйти из аккаунта"
-                    action="#{editorBean.logout}"
-                    styleClass="logout-button"/>
-        </h:form>
+        <header class="page__header">
+            <div>
+                <h:form id="logoutForm">
+                    <h:commandButton
+                            id="logout"
+                            value="Выйти из аккаунта"
+                            action="#{loginBean.logout}"
+                            styleClass="history__page-button"/>
+                </h:form>
+
+                <h1 class="page__title">
+                    Координатная плоскость
+                </h1>
+            </div>
+        </header>
     </header>
 
     <main class="editor">

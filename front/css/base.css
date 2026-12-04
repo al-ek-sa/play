@@ -55,3 +55,7 @@ button {
   height: 0;
   overflow: hidden;
 }
+
+.exit {
+  width: 10%;
+}

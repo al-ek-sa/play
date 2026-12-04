@@ -14,7 +14,6 @@
 <h:body>
     <main>
         <h:form id="login" prependId="false">
-            <f:validateBean/>
             <h1>Вход</h1>
             <label for="username">Логин</label>
             <h:inputText id="username"
@@ -32,9 +31,11 @@
                 <f:validateBean/>
             </h:inputSecret>
             <h:message for="password"/>
+
             <h:commandButton id="submit"
                              value="Войти"
                              action="#{loginBean.authenticate}"/>
+
             <h:messages globalOnly="true"/>
 
             <p>

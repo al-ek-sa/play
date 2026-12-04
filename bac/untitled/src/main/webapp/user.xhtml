@@ -23,14 +23,21 @@
         <main id="main" class="page">
             <header class="page__header">
                 <div>
-                    <button id="history-next" class="history__page-button" type="button" aria-label="Следующая страница">
-                                    <span class="icon icon--m" aria-hidden="true">
-                                        выйти из аккаунта
-                                    </span>
-                    </button>
-                    <h1 class="page__title">
-                        Координатная плоскость
-                    </h1>
+                    <header class="page__header">
+                        <div>
+                            <h:form id="logoutForm">
+                                <h:commandButton
+                                        id="logout"
+                                        value="Выйти из аккаунта"
+                                        action="#{loginBean.logout}"
+                                        styleClass="exit"/>
+                            </h:form>
+
+                            <h1 class="page__title">
+                                Координатная плоскость
+                            </h1>
+                        </div>
+                    </header>
                 </div>
             </header>
 
@@ -216,7 +223,7 @@
                                     </span>
                                 </button>
 
-                                <button id="history-next" class="history__page-button" type="button" aria-label="Следующая страница">
+                                <button id="history-next" class="history__page-button but-his" type="button" aria-label="Следующая страница">
                                     <span class="icon icon--m" aria-hidden="true">
                                         очистить
                                     </span>
