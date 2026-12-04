@@ -1,59 +1,141 @@
-* {
+:root {
+  --auth-bg: #f3f3f3;
+  --auth-surface: #fff;
+  --auth-text: #111;
+  --auth-muted: #737373;
+  --auth-line: #e2e2e2;
+  --auth-black: #111;
+}
+
+*,
+*::before,
+*::after {
   box-sizing: border-box;
 }
 
+html,
 body {
-  font-family: Arial, sans-serif;
+  min-height: 100%;
   margin: 0;
-  background: #f4f4f4;
+}
+
+body {
+  background: var(--auth-bg);
+  color: var(--auth-text);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 main {
   display: flex;
-  justify-content: center;
   align-items: center;
+  justify-content: center;
   min-height: 100vh;
+  padding: 28px 16px;
 }
 
-form {
+form[id="login"],
+form[id="register"] {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  width: 320px;
-  padding: 24px;
-  background: white;
-  border-radius: 8px;
+  gap: 10px;
+  width: min(100%, 410px);
+  padding: 34px;
+  border: 1px solid var(--auth-line);
+  border-radius: 20px;
+  background: var(--auth-surface);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
 }
 
-h1 {
-  margin: 0 0 10px;
-  text-align: center;
+form[id="login"] h1,
+form[id="register"] h1 {
+  margin: 0 0 12px;
+  color: var(--auth-text);
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-align: left;
 }
 
-input {
-  padding: 10px;
-  border: 1px solid #ccc;
-  border-radius: 4px;
+form[id="login"] label,
+form[id="register"] label,
+form[id="login"] .ui-outputlabel,
+form[id="register"] .ui-outputlabel {
+  margin-top: 5px;
+  color: #555;
+  font-size: 12px;
+  font-weight: 700;
 }
 
-button {
-  padding: 10px;
-  border: none;
-  border-radius: 4px;
-  background: grey;
-  color: white;
+form[id="login"] input,
+form[id="register"] input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid var(--auth-line);
+  border-radius: 9px;
+  background: #fff;
+  color: var(--auth-text);
+  font-size: 14px;
+  outline: none;
+  transition:
+    border-color 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+form[id="login"] input:focus,
+form[id="register"] input:focus {
+  border-color: #111;
+  box-shadow: 0 0 0 3px rgba(0, 0, 0, 0.08);
+}
+
+form[id="login"] button,
+form[id="register"] button,
+form[id="login"] input[type="submit"],
+form[id="register"] input[type="submit"] {
+  width: 100%;
+  min-height: 45px;
+  margin-top: 10px;
+  padding: 10px 16px;
+  border: 1px solid #111;
+  border-radius: 9px;
+  background: #111;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 750;
   cursor: pointer;
 }
 
-button:hover {
-  background: dimgrey;
+form[id="login"] button:hover,
+form[id="register"] button:hover,
+form[id="login"] input[type="submit"]:hover,
+form[id="register"] input[type="submit"]:hover {
+  background: #3a3a3a;
 }
 
-p {
+form[id="login"] p,
+form[id="register"] p {
+  margin: 12px 0 0;
+  color: var(--auth-muted);
+  font-size: 12px;
   text-align: center;
-  margin-bottom: 0;
 }
 
-a {
-  color: dimgrey;
+form[id="login"] a,
+form[id="register"] a {
+  color: #111;
+  font-weight: 750;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+form[id="login"] .ui-message,
+form[id="register"] .ui-message,
+form[id="login"] .ui-messages,
+form[id="register"] .ui-messages,
+form[id="login"] .ui-message-error,
+form[id="register"] .ui-message-error {
+  color: #333;
+  font-size: 12px;
 }
