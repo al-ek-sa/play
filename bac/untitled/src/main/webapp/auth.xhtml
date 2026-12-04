@@ -1,10 +1,17 @@
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:h="jakarta.faces.html" xmlns:pt="jakarta.faces.passthrough" xmlns:p="primefaces" lang="ru">
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      xmlns:f="jakarta.faces.core"
+      xmlns:pt="jakarta.faces.passthrough"
+      xmlns:p="primefaces"
+      lang="ru">
 
 <h:head>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
     <title>Редактор области</title>
+
     <link rel="stylesheet" href="/css/editor.css"/>
     <script type="module" src="/js/main.js"></script>
 </h:head>
@@ -13,8 +20,13 @@
 
     <header class="header">
         <h1>Аккаунт главного редактора</h1>
+
         <h:form id="logoutForm" prependId="false">
-            <h:commandButton id="logout" value="Выйти из аккаунта" action="#{editorBean.logout}" styleClass="logout-button"/>
+            <h:commandButton
+                    id="logout"
+                    value="Выйти из аккаунта"
+                    action="#{editorBean.logout}"
+                    styleClass="logout-button"/>
         </h:form>
     </header>
 
@@ -22,35 +34,155 @@
 
         <section class="graph-section">
             <h2>Область попаданий</h2>
-            <canvas id="areaCanvas" width="600" height="600" aria-label="Графическое отображение области попаданий"></canvas>
+
+            <canvas
+                    id="areaCanvas"
+                    width="600"
+                    height="600"
+                    aria-label="Графическое отображение области попаданий">
+            </canvas>
         </section>
 
         <section class="settings-section">
+
             <h2>Настройки области</h2>
 
-            <h:form id="areaForm" prependId="false" styleClass="settings-form">
+            <h:form id="areaForm"
+                    prependId="false"
+                    styleClass="settings-form">
+
                 <p:messages id="messages" globalOnly="true"/>
+
                 <div class="settings-field">
-                    <h:outputLabel for="offsetY" value="Смещение по Y" styleClass="settings-label"/>
-                    <p:inputText id="offsetY" value="#{editorBean.offsetY}" required="true" label="Смещение по Y" styleClass="settings-input"/>
-                    <p:message for="offsetY" styleClass="field-message"/>
+                    <h:outputLabel
+                            for="offsetY"
+                            value="Смещение по Y"
+                            styleClass="settings-label"/>
+
+                    <p:inputText
+                            id="offsetY"
+                            value="#{editorBean.offsetY}"
+                            required="true"
+                            label="Смещение по Y"
+                            styleClass="settings-input"/>
+
+                    <p:message
+                            for="offsetY"
+                            styleClass="field-message"/>
                 </div>
 
                 <div class="settings-field">
-                    <h:outputLabel for="offsetX" value="Смещение по X" styleClass="settings-label"/>
-                    <p:inputText id="offsetX" value="#{editorBean.offsetX}" required="true" label="Смещение по X" styleClass="settings-input"/>
-                    <p:message for="offsetX" styleClass="field-message"/>
+                    <h:outputLabel
+                            for="offsetX"
+                            value="Смещение по X"
+                            styleClass="settings-label"/>
+
+                    <p:inputText
+                            id="offsetX"
+                            value="#{editorBean.offsetX}"
+                            required="true"
+                            label="Смещение по X"
+                            styleClass="settings-input"/>
+
+                    <p:message
+                            for="offsetX"
+                            styleClass="field-message"/>
                 </div>
 
                 <div class="settings-field">
-                    <h:outputLabel for="rotation" value="Угол поворота (градусы)" styleClass="settings-label"/>
-                    <p:inputText id="rotation" value="#{editorBean.rotation}" required="true" label="Угол поворота" styleClass="settings-input"/>
-                    <p:message for="rotation" styleClass="field-message"/>
+                    <h:outputLabel
+                            for="rotation"
+                            value="Угол поворота (градусы)"
+                            styleClass="settings-label"/>
+
+                    <p:inputText
+                            id="rotation"
+                            value="#{editorBean.rotation}"
+                            required="true"
+                            label="Угол поворота"
+                            styleClass="settings-input"/>
+
+                    <p:message
+                            for="rotation"
+                            styleClass="field-message"/>
                 </div>
 
-                <p:commandButton id="saveArea" value="Сохранить изменения" action="#{editorBean.saveArea}" ajax="false" validateClient="true" styleClass="save-button"/>
+                <p:commandButton
+                        id="saveArea"
+                        value="Сохранить изменения"
+                        action="#{editorBean.saveArea}"
+                        ajax="false"
+                        validateClient="true"
+                        styleClass="save-button"/>
+
             </h:form>
+
+            <section class="card">
+
+                <h:form id="historyForm" prependId="false">
+
+                    <p:messages id="historyMessages" globalOnly="true"/>
+
+                    <div class="history__head">
+
+                        <h2 class="history__title">
+                            История версий областей
+                        </h2>
+
+                        <p:commandButton
+                                id="clearHistory"
+                                value="Очистить историю"
+                                action="#{editorBean.clearHistory}"
+                                process="@this"
+                                update="historyTable historyMessages"
+                                styleClass="history__clear-button"
+                                onclick="return confirm('Вы действительно хотите очистить историю?');"/>
+
+                    </div>
+
+                    <p:dataTable
+                            id="historyTable"
+                            value="#{editorBean.historyModel}"
+                            var="version"
+                            lazy="true"
+                            paginator="true"
+                            rows="5"
+                            rowsPerPageTemplate="5,10,20,50"
+                            paginatorPosition="bottom"
+                            paginatorAlwaysVisible="false"
+                            emptyMessage="История версий пока пуста"
+                            styleClass="history">
+
+                        <p:column headerText="OffsetX">
+                            <h:outputText value="#{version.offsetX}"/>
+                        </p:column>
+
+                        <p:column headerText="OffsetY">
+                            <h:outputText value="#{version.offsetY}"/>
+                        </p:column>
+
+                        <p:column headerText="Угол">
+                            <h:outputText value="#{version.rotation}"/>
+                        </p:column>
+
+                        <p:column headerText="Номер версии">
+                            <h:outputText value="#{version.version}"/>
+                        </p:column>
+
+                        <p:column headerText="Время">
+                            <h:outputText
+                                    value="#{editorBean.formatDate(version.createdAt)}"/>
+                        </p:column>
+
+                    </p:dataTable>
+
+                </h:form>
+
+            </section>
+
         </section>
+
     </main>
+
 </h:body>
 </html>

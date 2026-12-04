@@ -3,14 +3,17 @@ package org.example.jsf;
 import jakarta.faces.application.FacesMessage;
 import jakarta.faces.context.FacesContext;
 import jakarta.faces.view.ViewScoped;
+import jakarta.inject.Inject;
 import jakarta.inject.Named;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.example.service.AuthService;
 
 import java.io.Serializable;
+import java.util.Objects;
 
 @Named
 @ViewScoped
@@ -18,6 +21,9 @@ import java.io.Serializable;
 @Setter
 @NoArgsConstructor
 public class RegisterBean implements Serializable {
+
+    @Inject
+    private AuthService authService;
 
     @NotBlank(message = "Логин обязателен")
     @Size(min = 3, max = 32, message = "Логин должен содержать от 3 до 32 символов")
@@ -42,5 +48,13 @@ public class RegisterBean implements Serializable {
             );
             FacesContext.getCurrentInstance().validationFailed();
         }
+    }
+
+    public void register() {
+        if (!Objects.equals(password, confirmPassword)) {
+            throw new IllegalArgumentException("Пароли не совпадают");
+        }
+
+        authService.register(login, password);
     }
 }

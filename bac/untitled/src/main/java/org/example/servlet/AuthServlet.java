@@ -18,6 +18,7 @@ import java.io.IOException;
 
 /**
  * сервлет для аутентификации
+ * УСТАРЕВШИЙ КОД
  */
 @WebServlet("/internal/auth/*")
 public class AuthServlet extends HttpServlet {
