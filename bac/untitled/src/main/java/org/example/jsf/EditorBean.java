@@ -97,15 +97,4 @@ public class EditorBean implements Serializable {
                 "Пользователь не авторизован"
         );
     }
-
-    public void saveArea() {
-    }
-
-    public String logout() {
-        FacesContext.getCurrentInstance()
-                .getExternalContext()
-                .invalidateSession();
-
-        return "/login.xhtml?faces-redirect=true";
-    }
 }
