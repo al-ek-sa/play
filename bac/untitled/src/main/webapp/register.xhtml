@@ -22,7 +22,11 @@
             <h:outputLabel for="confirmPassword" value="Повторите пароль"/>
             <h:inputSecret id="confirmPassword" value="#{registerBean.confirmPassword}" required="true" requiredMessage="Повторите пароль"/>
             <h:message for="confirmPassword"/>
-            <button type="submit">Зарегистрироваться</button>
+            <h:message for="password"/>
+            <h:commandButton id="submit"
+                             value="Зарегистрироваться"
+                             action="#{registerBean.register}"/>
+            <h:messages globalOnly="true"/>
             <p>
                 Уже есть аккаунт?
                 <h:outputLink value="/login.xhtml">

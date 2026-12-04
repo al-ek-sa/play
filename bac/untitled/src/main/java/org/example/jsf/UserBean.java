@@ -17,7 +17,7 @@ import java.math.BigDecimal;
 @Getter
 @Setter
 @NoArgsConstructor
-public class Lab1Bean implements Serializable {
+public class UserBean implements Serializable {
 
     @NotNull(message = "R обязателен")
     @DecimalMin(value = "0", message = "R должен быть положительным")

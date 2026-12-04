@@ -11,11 +11,8 @@ import org.example.status.UserStatus;
 import java.util.UUID;
 
 /**
- * Сервис для регистрации пользователя и входа в систему.
- * При входе И регистрации статус активности меняется на true. Аккаунт можно удалить и выйти из акккаунта
- * (активность меняется на false)
+ * Сервис для регистрации пользователя и управления его авторизацией
  */
-//todo удаление аккаунта
 @ApplicationScoped
 public class AuthService {
 
@@ -26,28 +23,30 @@ public class AuthService {
     private PasswordHasher hasher;
 
     /**
-     * Вход пользователя (активность помечается флагом true)
-     * @param userName
-     * @param password
-     * @return
+     * Вход пользователя.
+     * При успешном входе активность пользователя устанавливается в true
      */
-    public UserEntity login(String userName, String password){
+    @Transactional
+    public UserEntity login(String userName, String password) {
+
         UserEntity user = userRepository.findByUserName(userName);
 
         if (user == null) {
-            throw new IllegalArgumentException("Invalid username or password");
-        }
-
-        if (!user.isEnabled()) {
-            throw new IllegalArgumentException("Account is disabled");
+            throw new IllegalArgumentException(
+                    "Invalid username or password"
+            );
         }
 
         if (!hasher.matches(password, user.getPasswordHash())) {
-            throw new IllegalArgumentException("Invalid username or password");
+            throw new IllegalArgumentException(
+                    "Invalid username or password"
+            );
         }
 
         if (user.isEnabled()) {
-            throw new IllegalArgumentException("пользователь уже вошел в аккаунт");
+            throw new IllegalArgumentException(
+                    "Пользователь уже вошел в аккаунт"
+            );
         }
 
         entrance(user);
@@ -56,25 +55,40 @@ public class AuthService {
     }
 
     /**
-     * !!!в конструкторе автоматически помечается что пользователь вошел в аккаунт
-     * @param userName
-     * @param password
-     * @return
+     * Регистрация пользователя
      */
     @Transactional
     public UserEntity register(String userName, String password) {
         if (userName == null || userName.isBlank()) {
-            throw new IllegalArgumentException("Username is required");
+            throw new IllegalArgumentException(
+                    "Username is required"
+            );
         }
 
         if (password == null || password.isBlank()) {
-            throw new IllegalArgumentException("Password is required");
+            throw new IllegalArgumentException(
+                    "Password is required"
+            );
         }
 
         userName = userName.trim();
 
+        if (userName.length() > 50) {
+            throw new IllegalArgumentException(
+                    "Username is too long"
+            );
+        }
+
+        if (password.length() < 8) {
+            throw new IllegalArgumentException(
+                    "Password must contain at least 8 characters"
+            );
+        }
+
         if (userRepository.existsByUserName(userName)) {
-            throw new IllegalArgumentException("Username already exists");
+            throw new IllegalArgumentException(
+                    "Username already exists"
+            );
         }
 
         UserEntity user = new UserEntity(
@@ -89,41 +103,48 @@ public class AuthService {
     }
 
     /**
-     * Удаление аккаунта пользователя без возможности восстановления
-     *
-     * В бд написан триггер, который будет очищать все зависимости, в бэке кода нет.
-     * @param userId
+     * Удаление аккаунта пользователя
      */
     @Transactional
     public void delete(UUID userId) {
+
         UserEntity user = findUser(userId);
 
         userRepository.delete(user);
     }
 
     /**
-     * при выходе из аккаунта меняет статус активности пользователя на false
-     * @param userId id пользователя
+     * Выход пользователя из аккаунта
      */
+    @Transactional
     public void exit(UUID userId) {
+
+        if (userId == null) {
+            throw new IllegalArgumentException(
+                    "User ID is required"
+            );
+        }
+
         UserEntity user = userRepository.findById(userId);
 
-        userRepository.exit(user);
+        if (user == null) {
+            throw new IllegalStateException(
+                    "Пользователь не найден"
+            );
+        }
+
+        user.setEnabled(false);
     }
 
     /**
-     * меняет статус активности пользователя на true в базе данных
-     * @param userEntity объект пользователя
+     * Устанавливает активность пользователя
      */
-    private void entrance(UserEntity userEntity) {
-        userRepository.entrance(userEntity);
+    private void entrance(UserEntity user) {
+        user.setEnabled(true);
     }
 
     /**
-     * Приватный метод для получения в базе данных
-     * пользователя, если пользователя в базе данных нет, метод падает с исключением
-     * @param userId id пользователя
-     * @return возвращается объект пользователя
+     * Получает активного пользователя
      */
     private UserEntity findUser(UUID userId) {
 
