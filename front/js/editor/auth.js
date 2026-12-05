@@ -1,4 +1,6 @@
-import { canvas as drawCanvas } from '../canvas/canvas.js';
+import { canvas as drawCanvas } from "../canvas/canvas.js";
+import { draftApi } from "./draftApi.js";
+import { editorDraft } from "./editorDraft.js";
 
 export function auth() {
   const form = document.getElementById("areaForm");
@@ -7,62 +9,117 @@ export function auth() {
     return;
   }
 
-  const draw = drawCanvas("areaCanvas");
+  const canvas = drawCanvas("areaCanvas");
 
-  if (!draw) {
+  if (!canvas) {
     return;
   }
-
-  draw(undefined, undefined, 5, false, 0, 0, 0);
 
   const offsetYInput = document.getElementById("offsetY");
   const offsetXInput = document.getElementById("offsetX");
   const rotationInput = document.getElementById("rotation");
 
-  function updateCanvas() {
-    const offsetY = Number(offsetYInput.value) || 0;
-    const offsetX = Number(offsetXInput.value) || 0;
-    const rotation = Number(rotationInput.value) || 0;
+  if (!offsetYInput || !offsetXInput || !rotationInput) {
+    return;
+  }
 
-    draw(
+  const URL_AREA = "/api/admin/area";
+
+  let baseOffsetX = 0;
+  let baseOffsetY = 0;
+  let baseRotation = 0;
+
+  function updateCanvas() {
+    const draftOffsetX = Number(offsetXInput.value) || 0;
+    const draftOffsetY = Number(offsetYInput.value) || 0;
+    const draftRotation = Number(rotationInput.value) || 0;
+
+    const finalOffsetX = baseOffsetX + draftOffsetX;
+    const finalOffsetY = baseOffsetY + draftOffsetY;
+    const finalRotation = baseRotation + draftRotation;
+
+    canvas(
       undefined,
       undefined,
       5,
       false,
-      offsetX,
-      offsetY,
-      rotation
+      finalOffsetX,
+      finalOffsetY,
+      finalRotation
     );
   }
 
-  offsetYInput.addEventListener("input", updateCanvas);
-  offsetXInput.addEventListener("input", updateCanvas);
-  rotationInput.addEventListener("input", updateCanvas);
+  const draft = editorDraft({
+    offsetXInput,
+    offsetYInput,
+    rotationInput,
+    updateCanvas
+  });
+
+  async function loadArea() {
+    const response = await draftApi.get(URL_AREA);
+
+    if (!response.ok) {
+      console.error("Ошибка загрузки области:", response);
+      return false;
+    }
+
+    const area = response.data;
+
+    baseOffsetX = Number(area.offsetX) || 0;
+    baseOffsetY = Number(area.offsetY) || 0;
+    baseRotation = Number(area.rotation) || 0;
+
+    return true;
+  }
+
+  async function initialize() {
+    const loaded = await loadArea();
+
+    if (!loaded) {
+      return;
+    }
+
+    updateCanvas();
+
+    await draft.getDraft();
+  }
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
 
-    const offsetY = Number(offsetYInput.value);
-    const offsetX = Number(offsetXInput.value);
-    const rotation = Number(rotationInput.value);
+    const data = {
+      offsetX: baseOffsetX + (Number(offsetXInput.value) || 0),
+      offsetY: baseOffsetY + (Number(offsetYInput.value) || 0),
+      rotation: baseRotation + (Number(rotationInput.value) || 0)
+    };
 
-    const response = await fetch("/api/admin/area", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json"
-      },
-      body: JSON.stringify({
-        offsetX,
-        offsetY,
-        rotation
-      })
-    });
-
-    const result = await response.json();
+    const response = await draftApi.post(URL_AREA, data);
 
     if (!response.ok) {
-      alert(result.error);
+      const error = response.data?.error ?? "Не удалось сохранить область";
+      alert(error);
       return;
     }
+
+    const deleted = await draft.deleteDraft();
+
+    if (!deleted) {
+      console.error(
+        "Область сохранена, но черновик не удалось удалить"
+      );
+    }
+
+    baseOffsetX = data.offsetX;
+    baseOffsetY = data.offsetY;
+    baseRotation = data.rotation;
+
+    offsetXInput.value = 0;
+    offsetYInput.value = 0;
+    rotationInput.value = 0;
+
+    updateCanvas();
   });
+
+  initialize();
 }
