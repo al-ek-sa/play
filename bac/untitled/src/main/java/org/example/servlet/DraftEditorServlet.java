@@ -3,27 +3,33 @@ package org.example.servlet;
 import jakarta.inject.Inject;
 import jakarta.json.bind.Jsonb;
 import jakarta.json.bind.JsonbBuilder;
-import jakarta.servlet.ServletException;
+import jakarta.json.bind.JsonbException;
+import jakarta.persistence.OptimisticLockException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
-import jakarta.persistence.OptimisticLockException;
 
 import org.example.dto.DraftEditorDTO;
 import org.example.entity.DraftEditorEntity;
 import org.example.service.DraftEditorService;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.Map;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-@WebServlet("/internal/draft/*")
+@WebServlet("/internal/editor/draft")
 public class DraftEditorServlet extends HttpServlet {
+
+    private static final String SESSION_USER_ID = "userId";
+
+    private final Jsonb jsonb = JsonbBuilder.create();
 
     @Inject
     private DraftEditorService draftService;
@@ -31,26 +37,24 @@ public class DraftEditorServlet extends HttpServlet {
     @Inject
     private Validator validator;
 
-    private final Jsonb jsonb = JsonbBuilder.create();
-
-    private static final String SESSION_USER_ID = "userId";
-
+    /**
+     * Получение черновика редактора
+     */
     @Override
     protected void doGet(
             HttpServletRequest request,
             HttpServletResponse response
-    ) throws ServletException, IOException {
+    ) throws IOException {
 
-        response.setContentType("application/json");
-        response.setCharacterEncoding("UTF-8");
+        configureResponse(response);
 
         try {
             UUID userId = getUserId(request);
 
-            DraftEditorEntity draft = draftService.getDraft(userId)
-                    .orElse(null);
+            Optional<DraftEditorEntity> optionalDraft =
+                    draftService.getDraft(userId);
 
-            if (draft == null) {
+            if (optionalDraft.isEmpty()) {
                 sendError(
                         response,
                         HttpServletResponse.SC_NOT_FOUND,
@@ -60,17 +64,20 @@ public class DraftEditorServlet extends HttpServlet {
                 return;
             }
 
+            DraftEditorEntity draft = optionalDraft.get();
+
             response.setStatus(HttpServletResponse.SC_OK);
 
-            response.getWriter().write(jsonb.toJson(
+            jsonb.toJson(
                     Map.of(
                             "success", true,
                             "offsetX", draft.getOffsetX(),
                             "offsetY", draft.getOffsetY(),
                             "rotation", draft.getRotation(),
                             "version", draft.getVersion()
-                    )
-            ));
+                    ),
+                    response.getWriter()
+            );
 
         } catch (SecurityException e) {
             sendError(
@@ -98,27 +105,41 @@ public class DraftEditorServlet extends HttpServlet {
         }
     }
 
+    /**
+     * Создание или обновление черновика редактора
+     */
     @Override
     protected void doPost(
             HttpServletRequest request,
             HttpServletResponse response
-    ) throws ServletException, IOException {
+    ) throws IOException {
 
-        response.setContentType("application/json");
-        response.setCharacterEncoding("UTF-8");
+        configureResponse(response);
 
         try {
             UUID userId = getUserId(request);
 
-            DraftRequest draftRequest = jsonb.fromJson(
-                    request.getReader(),
-                    DraftRequest.class
-            );
+            DraftRequest draftRequest;
 
-            if (draftRequest == null ||
-                    draftRequest.offsetX == null ||
-                    draftRequest.offsetY == null ||
-                    draftRequest.rotation == null) {
+            try {
+                draftRequest = jsonb.fromJson(
+                        request.getReader(),
+                        DraftRequest.class
+                );
+            } catch (JsonbException e) {
+                sendError(
+                        response,
+                        HttpServletResponse.SC_BAD_REQUEST,
+                        "INVALID_JSON",
+                        "Некорректный JSON"
+                );
+                return;
+            }
+
+            if (draftRequest == null
+                    || draftRequest.offsetX == null
+                    || draftRequest.offsetY == null
+                    || draftRequest.rotation == null) {
 
                 sendError(
                         response,
@@ -161,21 +182,21 @@ public class DraftEditorServlet extends HttpServlet {
 
             response.setStatus(HttpServletResponse.SC_OK);
 
-            response.getWriter().write(jsonb.toJson(
+            jsonb.toJson(
                     Map.of(
                             "success", true,
                             "version", version,
-                            "message", "Черновик сохранён"
-                    )
-            ));
+                            "message", "Черновик успешно сохранён"
+                    ),
+                    response.getWriter()
+            );
 
         } catch (OptimisticLockException e) {
             sendError(
                     response,
                     HttpServletResponse.SC_CONFLICT,
                     "DRAFT_VERSION_CONFLICT",
-                    "Черновик был изменён в другой вкладке. " +
-                            "Ваши изменения не сохранены."
+                    e.getMessage()
             );
 
         } catch (SecurityException e) {
@@ -204,15 +225,20 @@ public class DraftEditorServlet extends HttpServlet {
         }
     }
 
+    /**
+     * Получение идентификатора пользователя из HTTP-сессии
+     */
     private UUID getUserId(HttpServletRequest request) {
-        if (request.getSession(false) == null) {
+
+        var session = request.getSession(false);
+
+        if (session == null) {
             throw new IllegalArgumentException(
                     "Необходима авторизация"
             );
         }
 
-        Object userId = request.getSession(false)
-                .getAttribute(SESSION_USER_ID);
+        Object userId = session.getAttribute(SESSION_USER_ID);
 
         if (userId == null) {
             throw new IllegalArgumentException(
@@ -224,7 +250,20 @@ public class DraftEditorServlet extends HttpServlet {
             return uuid;
         }
 
-        return UUID.fromString(userId.toString());
+        try {
+            return UUID.fromString(userId.toString());
+        } catch (IllegalArgumentException e) {
+            throw new IllegalArgumentException(
+                    "Некорректный идентификатор пользователя"
+            );
+        }
+    }
+
+    private void configureResponse(
+            HttpServletResponse response
+    ) {
+        response.setContentType("application/json");
+        response.setCharacterEncoding("UTF-8");
     }
 
     private void sendError(
@@ -236,20 +275,27 @@ public class DraftEditorServlet extends HttpServlet {
 
         response.setStatus(status);
 
-        response.getWriter().write(jsonb.toJson(
+        jsonb.toJson(
                 Map.of(
                         "success", false,
                         "code", code,
                         "message", message
-                )
-        ));
+                ),
+                response.getWriter()
+        );
     }
 
+    /**
+     * Данные запроса на создание или обновление черновика
+     */
     public static class DraftRequest {
 
-        public java.math.BigDecimal offsetX;
-        public java.math.BigDecimal offsetY;
-        public java.math.BigDecimal rotation;
+        public BigDecimal offsetX;
+
+        public BigDecimal offsetY;
+
+        public BigDecimal rotation;
+
         public Long version;
     }
 }

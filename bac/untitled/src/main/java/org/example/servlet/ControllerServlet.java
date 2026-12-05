@@ -35,12 +35,10 @@ public class ControllerServlet extends HttpServlet {
         String method = request.getMethod();
 
         switch (path) {
+
             case "/user/draft" -> {
-                if (!isDraftMethod(method)) {
-                    sendMethodNotAllowed(
-                            response,
-                            "GET, POST, PUT, DELETE"
-                    );
+                if (!isMethod(method, "GET", "POST")) {
+                    sendMethodNotAllowed(response, "GET, POST");
                     return;
                 }
 
@@ -48,10 +46,10 @@ public class ControllerServlet extends HttpServlet {
             }
 
             case "/admin/draft" -> {
-                if (!isDraftMethod(method)) {
+                if (!isMethod(method, "GET", "POST")) {
                     sendMethodNotAllowed(
                             response,
-                            "GET, POST, PUT, DELETE"
+                            "GET, POST"
                     );
                     return;
                 }
@@ -95,7 +93,7 @@ public class ControllerServlet extends HttpServlet {
 
             case "/admin/area" -> {
 
-                if (!isAreaMethod(method)) {
+                if (!isMethod(method, "GET", "POST", "DELETE")) {
                     sendMethodNotAllowed(
                             response,
                             "GET, POST, DELETE"
@@ -147,17 +145,17 @@ public class ControllerServlet extends HttpServlet {
         }
     }
 
-    private boolean isDraftMethod(String method) {
-        return method.equals("GET")
-                || method.equals("POST")
-                || method.equals("PUT")
-                || method.equals("DELETE");
-    }
+    private boolean isMethod(
+            String method,
+            String... allowedMethods
+    ) {
+        for (String allowedMethod : allowedMethods) {
+            if (allowedMethod.equals(method)) {
+                return true;
+            }
+        }
 
-    private boolean isAreaMethod(String method) {
-        return method.equals("GET")
-                || method.equals("POST")
-                || method.equals("DELETE");
+        return false;
     }
 
     private void forward(
