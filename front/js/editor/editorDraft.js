@@ -26,7 +26,6 @@ export function editorDraft({
     const response = await draftApi.get(URL_GET);
 
     if (!response.ok) {
-      console.error("Ошибка загрузки черновика:", response);
       return;
     }
 
@@ -62,7 +61,6 @@ export function editorDraft({
     const response = await draftApi.put(URL_PUT, data);
 
     if (!response.ok) {
-      console.error("Ошибка сохранения черновика:", response);
       return;
     }
 
@@ -87,7 +85,6 @@ export function editorDraft({
     const response = await draftApi.delete(URL_DELETE);
 
     if (!response.ok) {
-      console.error("Ошибка удаления черновика:", response);
       return false;
     }
 

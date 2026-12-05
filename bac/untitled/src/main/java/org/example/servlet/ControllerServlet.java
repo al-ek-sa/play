@@ -8,9 +8,6 @@ import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
 
-/**
- * сервлет-контроллер
- */
 @WebServlet("/api/*")
 public class ControllerServlet extends HttpServlet {
 
@@ -19,8 +16,8 @@ public class ControllerServlet extends HttpServlet {
     private static final String AUTH_SERVLET = "/internal/auth";
     private static final String POINTS_SERVLET = "/internal/area-check";
     private static final String HISTORY_EXPORT_SERVLET = "/internal/history-export";
-    private static final String DRAFT_AUTH = "/internal/draft";
-    private static final String USER_DRAFT = "internal/user/draft";
+    private static final String USER_DRAFT_SERVLET = "/internal/user/draft";
+    private static final String EDITOR_DRAFT_SERVLET = "/internal/editor/draft";
 
     @Override
     protected void service(
@@ -40,12 +37,25 @@ public class ControllerServlet extends HttpServlet {
         switch (path) {
 
             case "/user/draft" -> {
-                if (!method.equals("POST")) {
-                    sendMethodNotAllowed(response, "POST");
+                if (!isDraftMethod(method)) {
+                    sendMethodNotAllowed(response,
+                            "GET, POST, PUT, DELETE"
+                    );
                     return;
                 }
 
-                forward(request, response, USER_DRAFT + path);
+                forward(request, response, USER_DRAFT_SERVLET);
+            }
+
+            case "/admin/draft" -> {
+                if (!isDraftMethod(method)) {
+                    sendMethodNotAllowed(response,
+                            "GET, POST, PUT, DELETE"
+                    );
+                    return;
+                }
+
+                forward(request, response, EDITOR_DRAFT_SERVLET);
             }
 
             case "/auth/register", "/auth/login", "/auth/logout" -> {
@@ -57,15 +67,6 @@ public class ControllerServlet extends HttpServlet {
                 String authPath = path.substring("/auth".length());
 
                 forward(request, response, AUTH_SERVLET + authPath);
-            }
-
-            case "/admin/draft" -> {
-                if (!method.equals("GET") && !method.equals("POST")) {
-                    sendMethodNotAllowed(response, method);
-                    return;
-                }
-
-                forward(request, response, DRAFT_AUTH + path);
             }
 
             case "/points", "/points/check", "/points/batch" -> {
@@ -83,10 +84,7 @@ public class ControllerServlet extends HttpServlet {
                     return;
                 }
 
-                forward(
-                        request,
-                        response,
-                        ADMIN_SERVLET + "/area"
+                forward(request, response, ADMIN_SERVLET + "/area"
                 );
             }
 
@@ -99,17 +97,16 @@ public class ControllerServlet extends HttpServlet {
                 forward(request, response, HISTORY_EXPORT_SERVLET);
             }
 
-            case "/history/version", "/history/result", "/history/time" -> {
+            case "/history/version",
+                 "/history/result",
+                 "/history/time" -> {
+
                 if (!method.equals("POST")) {
                     sendMethodNotAllowed(response, "POST");
                     return;
                 }
 
-                forward(
-                        request,
-                        response,
-                        HISTORY_SERVLET + path.substring("/history".length())
-                );
+                forward(request, response, HISTORY_SERVLET + path.substring("/history".length()));
             }
 
             default -> response.sendError(
@@ -117,6 +114,13 @@ public class ControllerServlet extends HttpServlet {
                     "Unknown API endpoint: " + path
             );
         }
+    }
+
+    private boolean isDraftMethod(String method) {
+        return method.equals("GET")
+                || method.equals("POST")
+                || method.equals("PUT")
+                || method.equals("DELETE");
     }
 
     private void forward(
@@ -133,13 +137,14 @@ public class ControllerServlet extends HttpServlet {
 
     private void sendMethodNotAllowed(
             HttpServletResponse response,
-            String allowedMethod
+            String allowedMethods
     ) throws IOException {
 
-        response.setHeader("Allow", allowedMethod);
+        response.setHeader("Allow", allowedMethods);
+
         response.sendError(
                 HttpServletResponse.SC_METHOD_NOT_ALLOWED,
-                "Allowed method: " + allowedMethod
+                "Allowed methods: " + allowedMethods
         );
     }
 }
