@@ -60,7 +60,6 @@ export function auth() {
     const response = await draftApi.get(URL_AREA);
 
     if (!response.ok) {
-      console.error("Ошибка загрузки области:", response);
       return false;
     }
 
@@ -98,17 +97,10 @@ export function auth() {
 
     if (!response.ok) {
       const error = response.data?.error ?? "Не удалось сохранить область";
-      alert(error);
       return;
     }
 
     const deleted = await draft.deleteDraft();
-
-    if (!deleted) {
-      console.error(
-        "Область сохранена, но черновик не удалось удалить"
-      );
-    }
 
     baseOffsetX = data.offsetX;
     baseOffsetY = data.offsetY;
