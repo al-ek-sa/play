@@ -35,10 +35,10 @@ public class ControllerServlet extends HttpServlet {
         String method = request.getMethod();
 
         switch (path) {
-
             case "/user/draft" -> {
                 if (!isDraftMethod(method)) {
-                    sendMethodNotAllowed(response,
+                    sendMethodNotAllowed(
+                            response,
                             "GET, POST, PUT, DELETE"
                     );
                     return;
@@ -49,7 +49,8 @@ public class ControllerServlet extends HttpServlet {
 
             case "/admin/draft" -> {
                 if (!isDraftMethod(method)) {
-                    sendMethodNotAllowed(response,
+                    sendMethodNotAllowed(
+                            response,
                             "GET, POST, PUT, DELETE"
                     );
                     return;
@@ -58,7 +59,10 @@ public class ControllerServlet extends HttpServlet {
                 forward(request, response, EDITOR_DRAFT_SERVLET);
             }
 
-            case "/auth/register", "/auth/login", "/auth/logout" -> {
+            case "/auth/register",
+                 "/auth/login",
+                 "/auth/logout" -> {
+
                 if (!method.equals("POST")) {
                     sendMethodNotAllowed(response, "POST");
                     return;
@@ -66,25 +70,43 @@ public class ControllerServlet extends HttpServlet {
 
                 String authPath = path.substring("/auth".length());
 
-                forward(request, response, AUTH_SERVLET + authPath);
+                forward(
+                        request,
+                        response,
+                        AUTH_SERVLET + authPath
+                );
             }
 
-            case "/points", "/points/check", "/points/batch" -> {
+            case "/points",
+                 "/points/check",
+                 "/points/batch" -> {
+
                 if (!method.equals("POST")) {
                     sendMethodNotAllowed(response, "POST");
                     return;
                 }
 
-                forward(request, response, POINTS_SERVLET + path);
+                forward(
+                        request,
+                        response,
+                        POINTS_SERVLET + path
+                );
             }
 
             case "/admin/area" -> {
-                if (!method.equals("POST")) {
-                    sendMethodNotAllowed(response, "POST");
+
+                if (!isAreaMethod(method)) {
+                    sendMethodNotAllowed(
+                            response,
+                            "GET, POST, DELETE"
+                    );
                     return;
                 }
 
-                forward(request, response, ADMIN_SERVLET + "/area"
+                forward(
+                        request,
+                        response,
+                        ADMIN_SERVLET + "/area"
                 );
             }
 
@@ -94,7 +116,11 @@ public class ControllerServlet extends HttpServlet {
                     return;
                 }
 
-                forward(request, response, HISTORY_EXPORT_SERVLET);
+                forward(
+                        request,
+                        response,
+                        HISTORY_EXPORT_SERVLET
+                );
             }
 
             case "/history/version",
@@ -106,7 +132,12 @@ public class ControllerServlet extends HttpServlet {
                     return;
                 }
 
-                forward(request, response, HISTORY_SERVLET + path.substring("/history".length()));
+                forward(
+                        request,
+                        response,
+                        HISTORY_SERVLET
+                                + path.substring("/history".length())
+                );
             }
 
             default -> response.sendError(
@@ -120,6 +151,12 @@ public class ControllerServlet extends HttpServlet {
         return method.equals("GET")
                 || method.equals("POST")
                 || method.equals("PUT")
+                || method.equals("DELETE");
+    }
+
+    private boolean isAreaMethod(String method) {
+        return method.equals("GET")
+                || method.equals("POST")
                 || method.equals("DELETE");
     }
 
