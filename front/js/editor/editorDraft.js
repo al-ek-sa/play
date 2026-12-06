@@ -7,6 +7,7 @@ export function editorDraft({
                               offsetYInput,
                               rotationInput,
                               updateCanvas,
+                              clientId,
                               onStatus = () => {}
                             }) {
   let saveTimer = null;
@@ -80,13 +81,16 @@ export function editorDraft({
   async function performSave(snapshot) {
     const payload = { ...snapshot };
     if (version !== null) payload.version = version;
+    if (typeof clientId === "string" && clientId.length > 0) {
+      payload.clientId = clientId;
+    }
 
     const response = await draftApi.post(DRAFT_URL, payload);
     if (!response.ok) {
       if (response.status === 409) {
         conflicted = true;
         onStatus(
-          "Черновик изменён в другой вкладке. Перезагрузите страницу, чтобы получить актуальную версию.",
+          response.data?.message || "Черновик изменён в другой вкладке. Перезагрузите страницу, чтобы получить актуальную версию.",
           "error"
         );
       } else {
@@ -170,19 +174,28 @@ export function editorDraft({
     return saveDraft();
   }
 
-  function resetAfterPublish() {
+  function invalidate(message = "Черновик изменён в другой вкладке. Перезагрузите страницу.") {
     clearTimeout(saveTimer);
     saveTimer = null;
-    version = null;
-    lastSavedData = getData();
+    conflicted = true;
+    queued = false;
+    onStatus(message, "error");
+  }
+
+  async function resetAfterPublish() {
+    clearTimeout(saveTimer);
+    saveTimer = null;
     conflicted = false;
     queued = false;
 
+    version = null;
+    lastSavedData = null;
+    return saveDraft();
   }
 
   offsetXInput.addEventListener("input", scheduleSave);
   offsetYInput.addEventListener("input", scheduleSave);
   rotationInput.addEventListener("input", scheduleSave);
 
-  return { getDraft, saveDraft, scheduleSave, flush, resetAfterPublish, getData };
+  return { getDraft, saveDraft, scheduleSave, flush, resetAfterPublish, invalidate, getData };
 }

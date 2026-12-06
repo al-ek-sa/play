@@ -9,6 +9,7 @@ export const EditorHistoryWebSocket = (() => {
   let reconnectDelay = INITIAL_RECONNECT_DELAY;
   let manuallyDisconnected = false;
   let historyRefreshHandler = null;
+  let draftUpdatedHandler = null;
 
   function getWebSocketUrl() {
     const protocol = window.location.protocol === "https:"
@@ -20,6 +21,10 @@ export const EditorHistoryWebSocket = (() => {
 
   function setHistoryRefreshHandler(handler) {
     historyRefreshHandler = handler;
+  }
+
+  function setDraftUpdatedHandler(handler) {
+    draftUpdatedHandler = handler;
   }
 
   function reloadHistory() {
@@ -72,6 +77,12 @@ export const EditorHistoryWebSocket = (() => {
 
     if (message.type === "HISTORY_UPDATED") {
       reloadHistory();
+      return;
+    }
+
+    if (message.type === "DRAFT_UPDATED" &&
+      typeof draftUpdatedHandler === "function") {
+      draftUpdatedHandler(message);
     }
   }
 
@@ -136,6 +147,7 @@ export const EditorHistoryWebSocket = (() => {
     connect,
     disconnect,
     isConnected,
-    setHistoryRefreshHandler
+    setHistoryRefreshHandler,
+    setDraftUpdatedHandler
   };
 })();

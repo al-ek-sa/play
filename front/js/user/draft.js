@@ -1,6 +1,6 @@
 const DRAFT_URL = "/api/user/draft";
 
-export function userDraft({ xInput, yInput, rInput, onStatus = () => {} }) {
+export function userDraft({ getInputs, onStatus = () => {} }) {
   let version = null;
   let timer = null;
   let restoring = false;
@@ -9,12 +9,21 @@ export function userDraft({ xInput, yInput, rInput, onStatus = () => {} }) {
   let conflicted = false;
   let lastSaved = null;
 
+  function inputs() {
+    return getInputs();
+  }
+
   function values() {
+    const current = inputs();
     const number = input => {
-      const raw = String(input.value).trim().replace(",", ".");
+      const raw = String(input?.value ?? "").trim().replace(",", ".");
       return raw === "" ? null : Number(raw);
     };
-    return { x: number(xInput), y: number(yInput), r: number(rInput) };
+    return {
+      x: number(current.xInput),
+      y: number(current.yInput),
+      r: number(current.rInput)
+    };
   }
 
   async function load() {
@@ -25,10 +34,12 @@ export function userDraft({ xInput, yInput, rInput, onStatus = () => {} }) {
         headers: { Accept: "application/json" },
         cache: "no-store"
       });
+
       if (response.status === 404) {
         restoring = false;
         return false;
       }
+
       const data = await response.json().catch(() => null);
       if (!response.ok || !data) {
         restoring = false;
@@ -36,14 +47,24 @@ export function userDraft({ xInput, yInput, rInput, onStatus = () => {} }) {
         return false;
       }
 
-      
-      xInput.value = data.x ?? "";
-      yInput.value = data.y ?? "";
-      rInput.value = data.r ?? "";
-      restoring = false;
+      const current = inputs();
+      if (!current.xInput || !current.yInput || !current.rInput) {
+        restoring = false;
+        onStatus("Поля черновика не найдены на странице", "error");
+        return false;
+      }
+
+      current.xInput.value = data.x ?? "";
+      current.yInput.value = data.y ?? "";
+      current.rInput.value = data.r ?? "";
       version = Number(data.version);
+      restoring = false;
       lastSaved = values();
       conflicted = false;
+
+      window.dispatchEvent(new CustomEvent("user-draft-restored", {
+        detail: { ...lastSaved }
+      }));
       onStatus("Черновик восстановлен", "success");
       return true;
     } catch {
@@ -55,34 +76,50 @@ export function userDraft({ xInput, yInput, rInput, onStatus = () => {} }) {
 
   async function save() {
     if (restoring || conflicted) return;
-    if (saving) { queued = true; return; }
+    if (saving) {
+      queued = true;
+      return;
+    }
+
     const snapshot = values();
-    if (![snapshot.x, snapshot.y, snapshot.r].every(value => value !== null && Number.isFinite(value))) return;
+    if (![snapshot.x, snapshot.y, snapshot.r].every(
+      value => value !== null && Number.isFinite(value)
+    )) return;
+
     if (lastSaved && JSON.stringify(snapshot) === JSON.stringify(lastSaved)) return;
 
     saving = true;
     queued = false;
     let succeeded = false;
+
     try {
       const payload = { ...snapshot };
-      if (version !== null) payload.version = version;
+      if (version !== null && Number.isFinite(version)) payload.version = version;
+
       const response = await fetch(DRAFT_URL, {
         method: "POST",
         credentials: "same-origin",
         cache: "no-store",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        headers: {
+          "Content-Type": "application/json",
+          Accept: "application/json"
+        },
         body: JSON.stringify(payload)
       });
+
       const data = await response.json().catch(() => null);
+
       if (response.status === 409) {
         conflicted = true;
         onStatus("Черновик изменён в другой вкладке. Перезагрузите страницу.", "error");
         return;
       }
-      if (!response.ok) {
+
+      if (!response.ok || !data) {
         onStatus(data?.message || "Не удалось сохранить черновик", "error");
         return;
       }
+
       version = Number(data.version);
       lastSaved = snapshot;
       succeeded = true;
@@ -91,7 +128,9 @@ export function userDraft({ xInput, yInput, rInput, onStatus = () => {} }) {
       onStatus("Не удалось связаться с сервером черновиков", "error");
     } finally {
       saving = false;
-      if (succeeded && (queued || JSON.stringify(values()) !== JSON.stringify(lastSaved))) schedule();
+      if (succeeded && (queued || JSON.stringify(values()) !== JSON.stringify(lastSaved))) {
+        schedule();
+      }
     }
   }
 
@@ -101,10 +140,21 @@ export function userDraft({ xInput, yInput, rInput, onStatus = () => {} }) {
     timer = setTimeout(() => { void save(); }, 800);
   }
 
-  for (const input of [xInput, yInput, rInput]) {
-    input.addEventListener("input", schedule);
-    input.addEventListener("change", schedule);
+  if (!document.documentElement.dataset.userDraftListeners) {
+    document.addEventListener("input", event => {
+      if (["field-x", "field-y", "field-r"].includes(event.target?.id)) {
+        window.__userDraftSchedule?.();
+      }
+    });
+    document.addEventListener("change", event => {
+      if (["field-x", "field-y", "field-r"].includes(event.target?.id)) {
+        window.__userDraftSchedule?.();
+      }
+    });
+    document.documentElement.dataset.userDraftListeners = "true";
   }
+
+  window.__userDraftSchedule = schedule;
 
   return { load, save, schedule };
 }

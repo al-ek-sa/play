@@ -31,7 +31,7 @@ public class HitRepository {
                         SELECT h
                         FROM HitEntity h
                         WHERE h.user = :user
-                        ORDER BY h.createdAt DESC
+                        ORDER BY h.createdAt DESC, h.id DESC
                         """,
                         HitEntity.class
                 )
@@ -67,7 +67,7 @@ public class HitRepository {
                         FROM HitEntity h
                         WHERE h.user.id = :userId
                           AND h.areaVersion.version = :version
-                        ORDER BY h.createdAt DESC
+                        ORDER BY h.createdAt DESC, h.id DESC
                         """,
                         HitEntity.class
                 )
@@ -92,7 +92,7 @@ public class HitRepository {
                         WHERE h.user.id = :userId
                           AND h.createdAt >= :from
                           AND h.createdAt <= :to
-                        ORDER BY h.createdAt DESC
+                        ORDER BY h.createdAt DESC, h.id DESC
                         """,
                         HitEntity.class
                 )
@@ -116,7 +116,7 @@ public class HitRepository {
                         FROM HitEntity h
                         WHERE h.user.id = :userId
                           AND h.hit = :hit
-                        ORDER BY h.createdAt DESC
+                        ORDER BY h.createdAt DESC, h.id DESC
                         """,
                         HitEntity.class
                 )

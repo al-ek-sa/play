@@ -3,11 +3,9 @@ import { history } from '../history/history.js';
 import { HistoryWebSocket } from '../history/history-websocket.js';
 import { userDraft } from './draft.js';
 
-const POINTS_ENDPOINT = "/api/points/check";
-
 export function lab1() {
-  const form = document.getElementById("form-lab1");
-  if (!form) return;
+  const initialForm = document.getElementById("form-lab1");
+  if (!initialForm) return;
 
   const hist = history();
   HistoryWebSocket.setHistoryRefreshHandler(() => hist.refresh());
@@ -17,17 +15,12 @@ export function lab1() {
   const addPointButton = document.getElementById("mode-add-point");
   const navigationButton = document.getElementById("mode-navigation");
   const info = document.getElementById("server-info");
-  const submitButton = form.querySelector('button[type="submit"], input[type="submit"]');
 
-  const xInput = form.querySelector('[name="x"]') || document.getElementById("field-x");
-  const yInput = form.querySelector('[name="y"]') || document.getElementById("field-y");
-  const rInput = form.querySelector('[name="r"]') || document.getElementById("field-r");
+  const getInput = name =>
+    document.getElementById(`field-${name}`) ||
+    document.querySelector(`#form-lab1 [name="${name}"]`);
 
-  const labels = {
-    r: document.getElementById("label-r"),
-    x: document.getElementById("label-x"),
-    y: document.getElementById("label-y")
-  };
+  const getLabel = name => document.getElementById(`label-${name}`);
 
   function showStatus(message) {
     if (info) info.textContent = message;
@@ -45,16 +38,20 @@ export function lab1() {
   navigationButton?.addEventListener("click", () => setMode("navigation"));
   setMode("add-point");
 
-  const draft = xInput && yInput && rInput
-    ? userDraft({ xInput, yInput, rInput, onStatus: showStatus })
-    : null;
-
-  if (draft) void draft.load();
+  const draft = userDraft({
+    getInputs: () => ({
+      xInput: getInput("x"),
+      yInput: getInput("y"),
+      rInput: getInput("r")
+    }),
+    onStatus: showStatus
+  });
 
   function resetFieldErrors() {
-    if (labels.r) labels.r.textContent = "R";
-    if (labels.x) labels.x.textContent = "X";
-    if (labels.y) labels.y.textContent = "Y";
+    for (const name of ["r", "x", "y"]) {
+      const label = getLabel(name);
+      if (label) label.textContent = name.toUpperCase();
+    }
   }
 
   function readNumber(input) {
@@ -79,22 +76,18 @@ export function lab1() {
     };
 
     for (const [field, error] of Object.entries(errors)) {
-      if (error && labels[field]) labels[field].textContent = error;
+      const label = getLabel(field);
+      if (error && label) label.textContent = error;
     }
     return Object.values(errors).every(error => !error);
   }
 
-  let requestInFlight = false;
-
-  async function submitPoint() {
-    if (requestInFlight) return;
-
+  function submitPoint() {
     resetFieldErrors();
-
     const values = {
-      r: readNumber(rInput),
-      x: readNumber(xInput),
-      y: readNumber(yInput)
+      r: readNumber(getInput("r")),
+      x: readNumber(getInput("x")),
+      y: readNumber(getInput("y"))
     };
 
     if (!validate(values)) {
@@ -102,65 +95,57 @@ export function lab1() {
       return;
     }
 
-    requestInFlight = true;
-    if (submitButton) submitButton.disabled = true;
-    showStatus("Проверка точки…");
-
-    try {
-      const response = await fetch(POINTS_ENDPOINT, {
-        method: "POST",
-        credentials: "same-origin",
-        cache: "no-store",
-        headers: {
-          "Content-Type": "application/json",
-          "Accept": "application/json",
-          "Idempotency-Key": crypto.randomUUID()
-        },
-        body: JSON.stringify({
-          x: Number(values.x),
-          y: Number(values.y),
-          r: Number(values.r)
-        })
-      });
-
-      const body = await response.json().catch(() => null);
-
-      if (!response.ok) {
-        showStatus(body?.error || body?.message || `Ошибка сервера: HTTP ${response.status}`);
-        return;
-      }
-
-      if (!body || typeof body.hit !== "boolean") {
-        console.error("Unexpected point-check response:", body);
-        showStatus("Сервер вернул ответ в неожиданном формате.");
-        return;
-      }
-
-      lv1(
-        Number(body.x),
-        Number(body.y),
-        Number(body.r),
-        body.hit,
-        Number(body.offsetX ?? 0),
-        Number(body.offsetY ?? 0),
-        Number(body.rotation ?? 0)
-      );
-
-      showStatus(body.hit ? "Попадание" : "Промах");
-      await hist.refresh();
-      draft?.schedule();
-    } catch (error) {
-      console.error("Point check failed:", error);
-      showStatus("Не удалось связаться с сервером проверки точки.");
-    } finally {
-      requestInFlight = false;
-      if (submitButton) submitButton.disabled = false;
+    const ajaxButton = document.getElementById("checkPoint");
+    if (!ajaxButton) {
+      showStatus("Кнопка JSF AJAX-проверки не найдена.");
+      return;
     }
+    showStatus("Проверка точки…");
+    ajaxButton.click();
   }
 
-  form.addEventListener("submit", event => {
-    event.preventDefault();
-    void submitPoint();
+  function redrawRestoredDraft(values) {
+    let previous = {};
+    try {
+      previous = JSON.parse(sessionStorage.getItem("LAST_VERSION") || "{}");
+    } catch {
+      previous = {};
+    }
+
+    lv1(
+      values.x,
+      values.y,
+      values.r,
+      previous.ans ?? false,
+      previous.offsetX ?? 0,
+      previous.offsetY ?? 0,
+      previous.rotation ?? 0
+    );
+  }
+
+  window.addEventListener("user-draft-restored", event => {
+    const values = event.detail;
+    if ([values.x, values.y, values.r].every(Number.isFinite)) {
+      redrawRestoredDraft(values);
+    }
+  });
+
+  window.addEventListener("point-checked", async event => {
+    const result = event.detail;
+    if (![result.x, result.y, result.r].every(Number.isFinite)) return;
+
+    lv1(
+      result.x,
+      result.y,
+      result.r,
+      result.hit,
+      result.offsetX,
+      result.offsetY,
+      result.rotation
+    );
+    showStatus(result.hit ? "Попадание" : "Промах");
+    await hist.refresh();
+    draft.schedule();
   });
 
   canvasElement?.addEventListener("click", event => {
@@ -168,9 +153,11 @@ export function lab1() {
     const coordinates = canvasCoordinates(canvasElement, event);
     if (!coordinates || !Number.isFinite(coordinates.x) || !Number.isFinite(coordinates.y)) return;
 
+    const xInput = getInput("x");
+    const yInput = getInput("y");
     if (xInput) xInput.value = String(Math.round(coordinates.x * 100) / 100);
     if (yInput) yInput.value = String(Math.round(coordinates.y * 100) / 100);
-    draft?.schedule();
+    draft.schedule();
     void submitPoint();
   });
 
@@ -187,26 +174,7 @@ export function lab1() {
     lv1(undefined, undefined, 15, true);
   }
 
-  document.getElementById("history-clear")?.addEventListener("click", async () => {
-    if (!window.confirm("Очистить всю историю проверок?")) return;
-    try {
-      const response = await fetch("/api/history", {
-        method: "DELETE",
-        credentials: "same-origin",
-        headers: { Accept: "application/json" }
-      });
-      const body = await response.json().catch(() => null);
-      if (!response.ok) {
-        showStatus(body?.error || body?.message || `Не удалось очистить историю: HTTP ${response.status}`);
-        return;
-      }
-      await hist.refresh();
-      showStatus("История очищена");
-    } catch (error) {
-      console.error("History clear failed:", error);
-      showStatus("Сервер недоступен");
-    }
-  });
+  void draft.load();
 
   document.getElementById("history-next")?.addEventListener("click", () => hist.next());
   document.getElementById("history-prev")?.addEventListener("click", () => hist.prev());

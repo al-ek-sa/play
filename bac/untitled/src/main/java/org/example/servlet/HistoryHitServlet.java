@@ -9,7 +9,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.example.service.HistoryHitService;
 
 import java.io.IOException;
-import java.io.StringWriter;
+import java.io.Writer;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.UUID;
@@ -73,11 +73,16 @@ public class HistoryHitServlet extends HttpServlet {
     private void version(HttpServletRequest request, HttpServletResponse response, UUID userId) throws IOException {
 
         try {
+            rejectOtherFilters(request, "version");
             int version = getRequiredInt(request, "version");
+            if (version < 1) {
+                throw new IllegalArgumentException("Номер версии должен быть положительным");
+            }
 
             Pagination pagination = getPagination(request);
 
-            StringWriter writer = new StringWriter();
+            prepareCsvResponse(response);
+            Writer writer = response.getWriter();
 
             long total = historyService.findByVersion(
                     version,
@@ -87,13 +92,10 @@ public class HistoryHitServlet extends HttpServlet {
                     writer
             );
 
-            writeCsvResponse(
-                    response,
-                    writer.toString(),
-                    pagination,
-                    total
-            );
+            writePaginationHeaders(response, pagination, total);
 
+        } catch (SecurityException e) {
+            writeError(response, HttpServletResponse.SC_FORBIDDEN, e.getMessage());
         } catch (IllegalArgumentException e) {
             writeError(
                     response,
@@ -105,11 +107,13 @@ public class HistoryHitServlet extends HttpServlet {
 
     private void result(HttpServletRequest request, HttpServletResponse response, UUID userId) throws IOException {
         try {
+            rejectOtherFilters(request, "result");
             boolean hit = getRequiredBoolean(request);
 
             Pagination pagination = getPagination(request);
 
-            StringWriter writer = new StringWriter();
+            prepareCsvResponse(response);
+            Writer writer = response.getWriter();
 
             long total = historyService.findByResult(
                     hit,
@@ -119,13 +123,10 @@ public class HistoryHitServlet extends HttpServlet {
                     writer
             );
 
-            writeCsvResponse(
-                    response,
-                    writer.toString(),
-                    pagination,
-                    total
-            );
+            writePaginationHeaders(response, pagination, total);
 
+        } catch (SecurityException e) {
+            writeError(response, HttpServletResponse.SC_FORBIDDEN, e.getMessage());
         } catch (IllegalArgumentException e) {
             writeError(
                     response,
@@ -138,6 +139,7 @@ public class HistoryHitServlet extends HttpServlet {
     private void time(HttpServletRequest request, HttpServletResponse response, UUID userId) throws IOException {
 
         try {
+            rejectOtherFilters(request, "time");
             LocalDateTime from = getRequiredDateTime(request, "from");
             LocalDateTime to = getRequiredDateTime(request, "to");
 
@@ -149,7 +151,8 @@ public class HistoryHitServlet extends HttpServlet {
 
             Pagination pagination = getPagination(request);
 
-            StringWriter writer = new StringWriter();
+            prepareCsvResponse(response);
+            Writer writer = response.getWriter();
 
             long total = historyService.findByTime(
                     from,
@@ -160,13 +163,10 @@ public class HistoryHitServlet extends HttpServlet {
                     writer
             );
 
-            writeCsvResponse(
-                    response,
-                    writer.toString(),
-                    pagination,
-                    total
-            );
+            writePaginationHeaders(response, pagination, total);
 
+        } catch (SecurityException e) {
+            writeError(response, HttpServletResponse.SC_FORBIDDEN, e.getMessage());
         } catch (IllegalArgumentException e) {
             writeError(
                     response,
@@ -203,6 +203,21 @@ public class HistoryHitServlet extends HttpServlet {
         }
 
         return userId;
+    }
+
+    private void rejectOtherFilters(HttpServletRequest request, String selected) {
+        boolean hasVersion = request.getParameter("version") != null;
+        boolean hasResult = request.getParameter("result") != null;
+        boolean hasTime = request.getParameter("from") != null || request.getParameter("to") != null;
+        boolean invalid = switch (selected) {
+            case "version" -> hasResult || hasTime;
+            case "result" -> hasVersion || hasTime;
+            case "time" -> hasVersion || hasResult;
+            default -> true;
+        };
+        if (invalid) {
+            throw new IllegalArgumentException("За один запрос можно выбрать только один фильтр");
+        }
     }
 
     private int getRequiredInt(
@@ -312,51 +327,32 @@ public class HistoryHitServlet extends HttpServlet {
         );
     }
 
-    private void writeCsvResponse(
+    private void prepareCsvResponse(HttpServletResponse response) {
+        response.setBufferSize(64 * 1024);
+        response.setContentType("text/csv");
+        response.setCharacterEncoding("UTF-8");
+        response.setHeader(
+                "Content-Disposition",
+                "attachment; filename=\\'history.csv\\'"
+        );
+        response.setHeader("Cache-Control", "no-store");
+        response.setHeader("X-Content-Type-Options", "nosniff");
+    }
+
+    private void writePaginationHeaders(
             HttpServletResponse response,
-            String csv,
             Pagination pagination,
             long total
-    ) throws IOException {
-
+    ) {
         long totalPages = total == 0
                 ? 0
                 : (total + pagination.limit() - 1) / pagination.limit();
 
-        response.setContentType("text/csv");
-        response.setCharacterEncoding("UTF-8");
-
-        response.setHeader(
-                "Content-Disposition",
-                "attachment; filename=\"history.csv\""
-        );
-
-        response.setHeader(
-                "X-Total-Count",
-                String.valueOf(total)
-        );
-
-        response.setHeader(
-                "X-Page",
-                String.valueOf(pagination.page())
-        );
-
-        response.setHeader(
-                "X-Limit",
-                String.valueOf(pagination.limit())
-        );
-
-        response.setHeader(
-                "X-Total-Pages",
-                String.valueOf(totalPages)
-        );
-
-        response.setHeader(
-                "X-Offset",
-                String.valueOf(pagination.offset())
-        );
-
-        response.getWriter().write(csv);
+        response.setHeader("X-Total-Count", String.valueOf(total));
+        response.setHeader("X-Page", String.valueOf(pagination.page()));
+        response.setHeader("X-Limit", String.valueOf(pagination.limit()));
+        response.setHeader("X-Total-Pages", String.valueOf(totalPages));
+        response.setHeader("X-Offset", String.valueOf(pagination.offset()));
     }
 
     private void writeError(

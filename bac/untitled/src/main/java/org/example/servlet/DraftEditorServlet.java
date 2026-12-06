@@ -15,6 +15,7 @@ import jakarta.validation.Validator;
 import org.example.dto.DraftEditorDTO;
 import org.example.entity.DraftEditorEntity;
 import org.example.service.DraftEditorService;
+import org.example.websocket.WebSocketSessionRegistry;
 
 import java.io.IOException;
 import java.math.BigDecimal;
@@ -38,6 +39,9 @@ public class DraftEditorServlet extends HttpServlet {
 
     @Inject
     private Validator validator;
+
+    @Inject
+    private WebSocketSessionRegistry webSocketSessionRegistry;
 
     @Override
     protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
@@ -107,6 +111,15 @@ public class DraftEditorServlet extends HttpServlet {
                     .orElseThrow(() -> new IllegalStateException("Черновик не найден после сохранения"))
                     .getVersion();
 
+            Map<String, Object> notification = new java.util.HashMap<>();
+            notification.put("type", "DRAFT_UPDATED");
+            notification.put("version", currentVersion);
+            if (body.clientId != null && !body.clientId.isBlank()
+                    && body.clientId.length() <= 128) {
+                notification.put("sourceTabId", body.clientId);
+            }
+            webSocketSessionRegistry.sendToUser(userId, jsonb.toJson(notification));
+
             response.setStatus(HttpServletResponse.SC_OK);
             jsonb.toJson(Map.of(
                     "success", true,
@@ -161,5 +174,6 @@ public class DraftEditorServlet extends HttpServlet {
         public BigDecimal offsetY;
         public BigDecimal rotation;
         public Long version;
+        public String clientId;
     }
 }

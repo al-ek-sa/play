@@ -482,3 +482,73 @@ button {
   color: #737373;
   text-align: center;
 }
+
+.settings-heading-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  min-width: 0;
+}
+
+.settings-section__title {
+  margin: 0;
+  color: var(--editor-text);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -.02em;
+}
+
+.editor-logout-form {
+  flex: 0 0 auto;
+  margin: 0;
+}
+
+.editor-logout-form .logout-button {
+  min-height: 36px;
+  padding: 0 13px !important;
+  font-size: 12px !important;
+}
+
+.history-pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding-top: 2px;
+}
+
+.history-pagination[hidden] {
+  display: none !important;
+}
+
+.history-pagination__button {
+  min-height: 34px;
+  padding: 0 14px;
+  border: 1px solid var(--editor-line);
+  border-radius: 8px;
+  background: #ffffff;
+  color: #111111;
+  font-size: 12px;
+  font-weight: 700;
+  transition: background .15s ease, border-color .15s ease;
+}
+
+.history-pagination__button:hover:not(:disabled) {
+  border-color: #111111;
+  background: #f3f3f3;
+}
+
+.history-pagination__button:disabled {
+  opacity: .4;
+  cursor: default;
+}
+
+.history-pagination__status {
+  min-width: 100px;
+  color: var(--editor-muted);
+  font-size: 12px;
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}

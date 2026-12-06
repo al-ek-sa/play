@@ -99,8 +99,24 @@ function parseCsv(csv) {
 }
 
 export async function getHistory({page = 1, limit = 5, filters = { result: "true" }} = {}) {
-  let route;
+  const selectedCriteria = [
+    Object.hasOwn(filters, "version"),
+    Object.hasOwn(filters, "result"),
+    Object.hasOwn(filters, "from") || Object.hasOwn(filters, "to")
+  ].filter(Boolean).length;
 
+  if (selectedCriteria !== 1) {
+    return {
+      ok: false,
+      status: 400,
+      items: [],
+      page,
+      totalPages: 0,
+      message: "За один запрос можно выбрать только один фильтр"
+    };
+  }
+
+  let route;
   const params = new URLSearchParams({
     page: String(page),
     limit: String(limit)
@@ -246,17 +262,16 @@ export function filter(historyController) {
   const resetButton =
     document.getElementById("reset-history-filter");
 
-  let selectedFilter = "result";
+  const initiallyChecked = document.querySelector(
+    'input[name="history-filter"]:checked'
+  );
+  let selectedFilter = initiallyChecked?.value || "result";
 
   const resultRadio = document.querySelector(
     'input[name="history-filter"][value="result"]'
   );
 
-  if (resultRadio) {
-    resultRadio.checked = true;
-  }
-
-  if (resultInput) {
+  if (resultInput && !resultInput.value) {
     resultInput.value = "true";
   }
 

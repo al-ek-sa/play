@@ -57,7 +57,7 @@ public class HitPackageService {
             throw new IllegalStateException("Пользователь не найден");
         }
 
-        if (user.getRole() == UserStatus.ADMIN) {
+        if (user.getRole() != UserStatus.USER) {
             throw new SecurityException(
                     "Проверка точек доступна только пользователям"
             );

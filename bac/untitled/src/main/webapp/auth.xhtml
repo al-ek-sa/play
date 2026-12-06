@@ -5,6 +5,7 @@
       lang="ru">
 
 <h:head>
+    <meta name="csrf-token" content="#{requestScope.csrfToken}"/>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 
@@ -15,19 +16,6 @@
 </h:head>
 
 <h:body>
-
-    <header class="header">
-        <h1 class="header__title">Аккаунт главного редактора</h1>
-        <div class="header__actions">
-            <h:form id="logoutForm">
-                <h:commandButton
-                        id="logout"
-                        value="Выйти из аккаунта"
-                        action="#{loginBean.logout}"
-                        styleClass="logout-button"/>
-            </h:form>
-        </div>
-    </header>
 
     <main class="editor">
         <section class="graph-section">
@@ -41,10 +29,21 @@
         </section>
 
         <section class="settings-section">
-            <h2>Настройки области</h2>
+            <div class="settings-heading-row">
+                <h2 class="settings-section__title">Настройки области</h2>
+                <h:form id="logoutForm" styleClass="editor-logout-form">
+                    <input type="hidden" name="_csrf" value="#{requestScope.csrfToken}"/>
+                    <h:commandButton
+                            id="logout"
+                            value="Выйти"
+                            action="#{loginBean.logout}"
+                            styleClass="logout-button"/>
+                </h:form>
+            </div>
             <h:form id="areaForm"
                     prependId="false"
                     styleClass="settings-form">
+                <input type="hidden" name="_csrf" value="#{requestScope.csrfToken}"/>
 
                 <p:messages id="messages" globalOnly="true"/>
                 <p class="editor-status" id="editorStatus" role="status" aria-live="polite">
@@ -132,10 +131,41 @@
                         </tbody>
                     </table>
                 </div>
+                <nav class="history-pagination" id="admin-area-history-pagination"
+                     aria-label="Страницы истории опубликованных областей">
+                    <button type="button" id="admin-area-history-prev" class="history-pagination__button" disabled="disabled">
+                        Назад
+                    </button>
+                    <span id="admin-area-history-page" class="history-pagination__status">Страница 1</span>
+                    <button type="button" id="admin-area-history-next" class="history-pagination__button" disabled="disabled">
+                        Вперёд
+                    </button>
+                </nav>
             </section>
-
 
         </section>
     </main>
+
+    <dialog id="draftChangedDialog"
+            class="draft-changed-dialog"
+            aria-labelledby="draftChangedTitle"
+            aria-describedby="draftChangedDescription">
+        <div class="draft-changed-dialog__content">
+            <h2 id="draftChangedTitle">Черновик изменён в другой вкладке</h2>
+            <p id="draftChangedDescription">
+                В другом окне были сохранены новые значения настроек области.
+                Чтобы продолжить работу с актуальными данными, перезагрузите страницу.
+            </p>
+            <div class="draft-changed-dialog__actions">
+                <button id="closeDraftChangedDialog"
+                        class="draft-changed-dialog__secondary"
+                        type="button">Позже</button>
+                <button id="reloadAfterDraftChange"
+                        class="draft-changed-dialog__primary"
+                        type="button">Перезагрузить страницу</button>
+            </div>
+        </div>
+    </dialog>
+
 </h:body>
 </html>

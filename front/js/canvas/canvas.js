@@ -1,5 +1,8 @@
 const canvasTransforms = new WeakMap();
 
+const VISIBLE_COORDINATE_RANGE = 200;
+const GRID_INTERVAL = 1;
+
 function storageKey(canvasElement, key) {
   return canvasElement.id === "canvas" ? key : `${canvasElement.id}:${key}`;
 }
@@ -55,7 +58,7 @@ export function canvasCoordinates(canvasElement, event) {
 
   const pixelX = (event.clientX - rect.left) * (canvasElement.width / rect.width);
   const pixelY = (event.clientY - rect.top) * (canvasElement.height / rect.height);
-  const step = (canvasElement.width / 40) * transform.scale;
+  const step = (canvasElement.width / (VISIBLE_COORDINATE_RANGE * 2)) * transform.scale;
   const centerX = canvasElement.width / 2 + transform.panX;
   const centerY = canvasElement.height / 2 + transform.panY;
 
@@ -201,7 +204,7 @@ export function canvas(name) {
     const width = canvasElement.width;
     const height = canvasElement.height;
 
-    const step = (width / 40) * transform.scale;
+    const step = (width / (VISIBLE_COORDINATE_RANGE * 2)) * transform.scale;
 
     const cx = width / 2 + transform.panX;
     const cy = height / 2 + transform.panY;
@@ -238,15 +241,16 @@ export function canvas(name) {
 
     ctx.beginPath();
 
-    const startX = cx - Math.floor(cx / step) * step;
-    const startY = cy - Math.floor(cy / step) * step;
+    const gridStep = step * GRID_INTERVAL;
+    const startX = cx - Math.floor(cx / gridStep) * gridStep;
+    const startY = cy - Math.floor(cy / gridStep) * gridStep;
 
-    for (let gx = startX; gx <= width; gx += step) {
+    for (let gx = startX; gx <= width; gx += gridStep) {
       ctx.moveTo(gx, 0);
       ctx.lineTo(gx, height);
     }
 
-    for (let gy = startY; gy <= height; gy += step) {
+    for (let gy = startY; gy <= height; gy += gridStep) {
       ctx.moveTo(0, gy);
       ctx.lineTo(width, gy);
     }

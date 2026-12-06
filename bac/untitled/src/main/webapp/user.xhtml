@@ -6,6 +6,7 @@
       lang="ru">
 
 <h:head>
+    <meta name="csrf-token" content="#{requestScope.csrfToken}"/>
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
 
@@ -51,6 +52,7 @@
                     Координатная плоскость
                 </h1>
                 <h:form id="logoutForm" styleClass="logout-form">
+                    <input type="hidden" name="_csrf" value="#{requestScope.csrfToken}"/>
                     <h:commandButton
                             id="logout"
                             value="Выйти из аккаунта"
@@ -120,6 +122,7 @@
                                 styleClass="point-form"
                                 prependId="false"
                                 pt:novalidate="novalidate">
+                            <input type="hidden" name="_csrf" value="#{requestScope.csrfToken}"/>
                             <div class="point-form__field">
                                 <label
                                         id="label-r"
@@ -132,7 +135,6 @@
                                         id="field-r"
                                         value="#{userBean.r}"
                                         styleClass="text-input"
-                                        pt:name="r"
                                         pt:type="text"
                                         pt:inputmode="decimal"
                                         pt:autocomplete="off"
@@ -140,7 +142,7 @@
                                         requiredMessage="R обязателен">
                                     <f:validateBean/>
                                 </h:inputText>
-                                <h:message for="field-r"/>
+                                <h:message for="field-r" styleClass="field-error"/>
                             </div>
 
                             <div class="point-form__field">
@@ -155,7 +157,6 @@
                                         id="field-x"
                                         value="#{userBean.x}"
                                         styleClass="text-input"
-                                        pt:name="x"
                                         pt:type="text"
                                         pt:inputmode="decimal"
                                         pt:autocomplete="off"
@@ -163,7 +164,7 @@
                                         requiredMessage="X обязателен">
                                     <f:validateBean/>
                                 </h:inputText>
-                                <h:message for="field-x"/>
+                                <h:message for="field-x" styleClass="field-error"/>
                             </div>
 
                             <div class="point-form__field">
@@ -178,26 +179,38 @@
                                         id="field-y"
                                         value="#{userBean.y}"
                                         styleClass="text-input"
-                                        pt:name="y"
                                         pt:type="text"
                                         pt:inputmode="decimal"
                                         pt:autocomplete="off"
                                         required="true"
                                         requiredMessage="Y обязателен">
-
                                     <f:validateBean/>
                                 </h:inputText>
-                                <h:message for="field-y"/>
+                                <h:message for="field-y" styleClass="field-error"/>
                             </div>
 
 
-                            <button
-                                    id="lv1"
-                                    class="button button--wide button--primary"
-                                    type="submit">
-                                Проверить точку
-                            </button>
+                            <h:commandButton
+                                    id="checkPoint"
+                                    value="Проверить точку"
+                                    action="#{userBean.checkPoint}"
+                                    styleClass="button button--wide button--primary">
+                                <f:ajax execute="@form"
+                                        render="@form"
+                                        onevent="window.onPointAjax"/>
+                            </h:commandButton>
+                            <h:messages id="pointMessages"
+                                        globalOnly="true"
+                                        styleClass="point-messages"/>
+                            <h:panelGroup id="pointResult" layout="block" style="display:none">
+                                <h:outputText id="lastHitValue" value="#{userBean.lastHit}"/>
+                                <h:outputText id="lastOffsetXValue" value="#{userBean.lastOffsetX}"/>
+                                <h:outputText id="lastOffsetYValue" value="#{userBean.lastOffsetY}"/>
+                                <h:outputText id="lastRotationValue" value="#{userBean.lastRotation}"/>
+                                <h:outputText id="lastAreaVersionValue" value="#{userBean.lastAreaVersion}"/>
+                            </h:panelGroup>
                         </h:form>
+                        <div id="server-info" class="point-messages" role="status" aria-live="polite"></div>
                     </section>
 
                     <section id="file" class="batch-upload">
@@ -274,8 +287,7 @@
                                 <input
                                         type="radio"
                                         name="history-filter"
-                                        value="version"
-                                        checked="checked"/>
+                                        value="version"/>
                                 <span>
                                     Версия
                                 </span>
@@ -285,7 +297,8 @@
                                 <input
                                         type="radio"
                                         name="history-filter"
-                                        value="result"/>
+                                        value="result"
+                                        checked="checked"/>
 
                                 <span>
                                     Результат
@@ -349,12 +362,14 @@
                                         id="date-to"/>
                             </div>
 
-                            <button
-                                    class="filter-apply"
-                                    id="apply-history-filter"
-                                    type="button">
-                                Применить
-                            </button>
+                            <div class="filter-actions">
+                                <button
+                                        class="filter-apply"
+                                        id="apply-history-filter"
+                                        type="button">
+                                    Применить
+                                </button>
+                            </div>
                         </div>
                     </section>
 

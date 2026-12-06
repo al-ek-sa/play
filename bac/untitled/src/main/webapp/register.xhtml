@@ -5,6 +5,7 @@
       lang="ru">
 
 <h:head>
+    <meta name="csrf-token" content="#{requestScope.csrfToken}"/>
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>Регистрация</title>
@@ -15,6 +16,7 @@
 <h:body>
     <main>
         <h:form id="register" prependId="false">
+            <input type="hidden" name="_csrf" value="#{requestScope.csrfToken}"/>
             <h1>Регистрация</h1>
             <h:outputLabel for="username" value="Логин"/>
             <h:inputText id="username"
