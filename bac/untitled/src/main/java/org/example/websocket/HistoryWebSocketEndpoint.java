@@ -8,6 +8,7 @@ import jakarta.websocket.server.ServerEndpoint;
 import jakarta.websocket.server.ServerEndpointConfig;
 
 import java.util.UUID;
+import org.example.status.UserStatus;
 
 @ServerEndpoint(
         value = "/ws/history",
@@ -31,6 +32,12 @@ public class HistoryWebSocketEndpoint {
 
         if (httpSession == null) {
             closeSession(session, "HTTP session not found");
+            return;
+        }
+
+        Object roleObject = httpSession.getAttribute("role");
+        if (roleObject == null || !UserStatus.USER.equals(roleObject)) {
+            closeSession(session, "User account required");
             return;
         }
 

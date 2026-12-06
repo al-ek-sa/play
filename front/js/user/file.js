@@ -14,6 +14,7 @@ export function batch() {
 
   let selectedFile = null;
   let isUploading = false;
+  let pendingBatchKey = null;
 
 
   function showStatus(message, type = "info") {
@@ -30,6 +31,7 @@ export function batch() {
     clearStatus();
 
     selectedFile = fileInput.files?.[0] ?? null;
+    pendingBatchKey = selectedFile ? crypto.randomUUID() : null;
 
     if (!selectedFile) {
       if (fileName) {
@@ -167,7 +169,8 @@ export function batch() {
     }
   }
   async function uploadPoints(points) {
-    const idempotencyKey = crypto.randomUUID();
+    const idempotencyKey = pendingBatchKey || crypto.randomUUID();
+    pendingBatchKey = idempotencyKey;
 
     const response = await fetch("/api/points/batch", {
       method: "POST",
@@ -215,6 +218,7 @@ export function batch() {
       );
 
       const result = await uploadPoints(points);
+      pendingBatchKey = null;
 
       console.log("Результат пакетной загрузки:", result);
 

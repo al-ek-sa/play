@@ -10,7 +10,8 @@ export async function getData(url, form = {}) {
       mode: "same-origin",
       keepalive: false,
       headers: {
-        "Content-Type": "application/json"
+        "Content-Type": "application/json",
+        "Idempotency-Key": crypto.randomUUID()
       },
       body: JSON.stringify(form)
     });

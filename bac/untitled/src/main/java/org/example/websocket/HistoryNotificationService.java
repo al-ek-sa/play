@@ -27,17 +27,17 @@ public class HistoryNotificationService {
         if (transactionStatus == Status.STATUS_ACTIVE || transactionStatus == Status.STATUS_MARKED_ROLLBACK) {
 
             transactionRegistry.registerInterposedSynchronization(new Synchronization() {
-                        @Override
-                        public void beforeCompletion() {}
+                                                                      @Override
+                                                                      public void beforeCompletion() {}
 
-                        @Override
-                        public void afterCompletion(int status) {
+                                                                      @Override
+                                                                      public void afterCompletion(int status) {
 
-                            if (status == Status.STATUS_COMMITTED) {
-                                sendNotification(userId);
-                            }
-                        }
-                    }
+                                                                          if (status == Status.STATUS_COMMITTED) {
+                                                                              sendNotification(userId);
+                                                                          }
+                                                                      }
+                                                                  }
             );
 
         } else if (transactionStatus == Status.STATUS_NO_TRANSACTION) {
