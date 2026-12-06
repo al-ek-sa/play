@@ -3,7 +3,6 @@ package org.example.repository;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
 import jakarta.persistence.PersistenceContext;
-import org.example.entity.DraftEditorEntity;
 import org.example.entity.DraftUserEntity;
 import org.example.entity.UserEntity;
 
@@ -30,7 +29,9 @@ public class DraftUserRepository {
                         DraftUserEntity.class
                 )
                 .setParameter("user", user)
-                .getResultStream()
+                .setMaxResults(1)
+                .getResultList()
+                .stream()
                 .findFirst();
     }
 

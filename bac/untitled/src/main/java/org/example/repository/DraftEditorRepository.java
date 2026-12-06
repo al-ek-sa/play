@@ -16,6 +16,7 @@ public class DraftEditorRepository {
 
     public void save(DraftEditorEntity draftAuthor) {
         entityManager.persist(draftAuthor);
+        entityManager.flush();
     }
 
     public Optional<DraftEditorEntity> getLastVersionByUser(UserEntity user) {
@@ -25,12 +26,22 @@ public class DraftEditorRepository {
                         DraftEditorEntity.class
                 )
                 .setParameter("editor", user)
-                .getResultStream()
+                .setMaxResults(1)
+                .getResultList()
+                .stream()
                 .findFirst();
     }
 
     public void update(DraftEditorEntity draftAuthor) {
         entityManager.merge(draftAuthor);
         entityManager.flush();
+    }
+
+    public int deleteForEditor(UserEntity editor) {
+        return entityManager.createQuery(
+                        "DELETE FROM DraftEditorEntity d WHERE d.editor = :editor"
+                )
+                .setParameter("editor", editor)
+                .executeUpdate();
     }
 }

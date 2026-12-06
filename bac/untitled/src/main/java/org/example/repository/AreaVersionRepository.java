@@ -7,7 +7,7 @@ import org.example.entity.AreaVersionEntity;
 import org.example.entity.UserEntity;
 
 import java.util.UUID;
-import java.util.stream.Stream;
+import java.util.List;
 
 @ApplicationScoped
 public class AreaVersionRepository {
@@ -17,21 +17,62 @@ public class AreaVersionRepository {
 
     public void save(AreaVersionEntity areaVersion) {
         entityManager.persist(areaVersion);
+        entityManager.flush();
+    }
+
+    public int deactivateAll() {
+        return entityManager.createQuery(
+                        "UPDATE AreaVersionEntity a SET a.active = false WHERE a.active = true"
+                )
+                .executeUpdate();
+    }
+
+    public AreaVersionEntity findLatest() {
+        return entityManager.createQuery(
+                        "SELECT a FROM AreaVersionEntity a ORDER BY a.version DESC",
+                        AreaVersionEntity.class
+                )
+                .setMaxResults(1)
+                .getResultList()
+                .stream()
+                .findFirst()
+                .orElse(null);
+    }
+
+    public AreaVersionEntity findByVersionAndAuthor(int version, UserEntity author) {
+        return entityManager.createQuery(
+                        "SELECT a FROM AreaVersionEntity a WHERE a.version = :version AND a.createdBy = :author",
+                        AreaVersionEntity.class
+                )
+                .setParameter("version", version)
+                .setParameter("author", author)
+                .setMaxResults(1)
+                .getResultList()
+                .stream()
+                .findFirst()
+                .orElse(null);
     }
 
     public int clear(UserEntity userEntity) {
         return entityManager.createQuery(
                         """
                         DELETE FROM AreaVersionEntity h
-                        WHERE h.user = :user
+                        WHERE h.createdBy = :user
                         """
                 )
                 .setParameter("user", userEntity)
                 .executeUpdate();
     }
 
+    public int nextVersion() {
+        Number value = (Number) entityManager.createNativeQuery(
+                "SELECT nextval('area_version_seq')"
+        ).getSingleResult();
+        return value.intValue();
+    }
+
     /**
-     * Получение последнего номера версии.
+     * Получение последнего номера версии (для отображения/диагностики).
      */
     public int getLastVersion() {
         Integer version = entityManager.createQuery(
@@ -66,7 +107,8 @@ public class AreaVersionRepository {
                         AreaVersionEntity.class
                 )
                 .setMaxResults(1)
-                .getResultStream()
+                .getResultList()
+                .stream()
                 .findFirst()
                 .orElse(null);
     }
@@ -74,7 +116,7 @@ public class AreaVersionRepository {
     /**
      * Получение всех версий, созданных редактором.
      */
-    public Stream<AreaVersionEntity> findAllByAuthor(UserEntity author) {
+    public List<AreaVersionEntity> findAllByAuthor(UserEntity author) {
         return entityManager.createQuery(
                         """
                         SELECT a
@@ -85,7 +127,7 @@ public class AreaVersionRepository {
                         AreaVersionEntity.class
                 )
                 .setParameter("author", author)
-                .getResultStream();
+                .getResultList();
     }
 
     /**
@@ -93,11 +135,7 @@ public class AreaVersionRepository {
      */
     public int deleteByVersion(int version, UserEntity author) {
         return entityManager.createQuery(
-                        """
-                        DELETE FROM AreaVersionEntity a
-                        WHERE a.version = :version
-                          AND a.createdBy = :author
-                        """
+                        "DELETE FROM AreaVersionEntity a WHERE a.version = :version AND a.createdBy = :author"
                 )
                 .setParameter("version", version)
                 .setParameter("author", author)

@@ -106,7 +106,8 @@ public class IdempotencyRepository {
                 UPDATE idempotency_records
                 SET
                     response_status = :responseStatus,
-                    response_body = :responseBody
+                    response_body = :responseBody,
+                    completed_at = CURRENT_TIMESTAMP
                 WHERE user_id = :userId
                   AND idempotency_key = :idempotencyKey
                 """)

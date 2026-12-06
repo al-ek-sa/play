@@ -27,7 +27,9 @@ public class UserRepository {
                         UserEntity.class
                 )
                 .setParameter("username", userName)
-                .getResultStream()
+                .setMaxResults(1)
+                .getResultList()
+                .stream()
                 .findFirst()
                 .orElse(null);
     }
@@ -46,13 +48,4 @@ public class UserRepository {
         entityManager.remove(userEntity);
     }
 
-    public void exit(UserEntity userEntity) {
-        userEntity.setEnabled(false);
-        entityManager.merge(userEntity);
-    }
-
-    public void entrance(UserEntity userEntity) {
-        userEntity.setEnabled(true);
-        entityManager.merge(userEntity);
-    }
 }

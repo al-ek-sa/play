@@ -53,7 +53,6 @@ public class UserEntity {
         this.username = username;
         this.passwordHash = passwordHash;
         this.role = role;
-        this.enabled = true;
         this.createdAt = Instant.now();
     }
 }
