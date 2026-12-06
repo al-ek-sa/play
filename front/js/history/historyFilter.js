@@ -89,9 +89,9 @@ function parseCsv(csv) {
       hit,
       time: get("created at", "created_at", "time", "timestamp", "date") ?? "",
       version: get("area version", "area_version", "version") ?? "",
-      offsetX: 0,
-      offsetY: 0,
-      rotation: 0
+      offsetX: Number(get("offset x", "offset_x") ?? 0),
+      offsetY: Number(get("offset y", "offset_y") ?? 0),
+      rotation: Number(get("rotation") ?? 0)
     };
   }).filter(item =>
     [item.x, item.y, item.r].every(Number.isFinite)

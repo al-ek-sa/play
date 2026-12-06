@@ -63,21 +63,8 @@ public class LoginBean implements Serializable {
      * Завершение пользовательской сессии
      */
     public String logout() {
-        UUID userId = sessionService.getUserId();
-
-        try {
-            if (userId != null) {
-                authService.exit(userId);
-            }
-
-            sessionService.closeSession();
-
-            return "/login.xhtml?faces-redirect=true";
-
-        } catch (IllegalArgumentException exception) {
-            addErrorMessage(exception.getMessage());
-            return null;
-        }
+        sessionService.closeSession();
+        return "/login.xhtml?faces-redirect=true";
     }
 
     /**

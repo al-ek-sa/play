@@ -154,7 +154,7 @@ public class HistoryHitService {
             );
         }
 
-        if (user.getRole() != UserStatus.USER) {
+        if (user.getRole() != UserStatus.USER && user.getRole() != UserStatus.ADMIN) {
             throw new SecurityException(
                     "Недостаточно прав для просмотра истории"
             );
@@ -189,7 +189,7 @@ public class HistoryHitService {
             );
         }
 
-        if (user.getRole() != UserStatus.USER) {
+        if (user.getRole() != UserStatus.USER && user.getRole() != UserStatus.ADMIN) {
             throw new SecurityException(
                     "Недостаточно прав для просмотра истории"
             );

@@ -23,11 +23,14 @@ import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 @WebServlet("/internal/editor/draft")
 public class DraftEditorServlet extends HttpServlet {
 
     private static final String SESSION_USER_ID = "userId";
+    private static final Logger LOGGER = Logger.getLogger(DraftEditorServlet.class.getName());
     private final Jsonb jsonb = JsonbBuilder.create();
 
     @Inject
@@ -62,6 +65,7 @@ public class DraftEditorServlet extends HttpServlet {
         } catch (IllegalArgumentException e) {
             sendError(response, 404, "USER_NOT_FOUND", e.getMessage());
         } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "Failed to load editor draft for user " + userId, e);
             sendError(response, 500, "INTERNAL_ERROR", "Ошибка получения черновика");
         }
     }
@@ -98,10 +102,15 @@ public class DraftEditorServlet extends HttpServlet {
         }
 
         try {
-            long version = draftService.saveOrUpdate(dto, userId, body.version);
+            draftService.saveOrUpdate(dto, userId, body.version);
+            long currentVersion = draftService.getDraft(userId)
+                    .orElseThrow(() -> new IllegalStateException("Черновик не найден после сохранения"))
+                    .getVersion();
+
+            response.setStatus(HttpServletResponse.SC_OK);
             jsonb.toJson(Map.of(
                     "success", true,
-                    "version", version,
+                    "version", currentVersion,
                     "message", "Черновик сохранён"
             ), response.getWriter());
         } catch (OptimisticLockException e) {
@@ -113,6 +122,7 @@ public class DraftEditorServlet extends HttpServlet {
         } catch (IllegalArgumentException e) {
             sendError(response, 400, "INVALID_DATA", e.getMessage());
         } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "Failed to save editor draft for user " + userId, e);
             sendError(response, 500, "INTERNAL_ERROR", "Ошибка сохранения черновика");
         }
     }

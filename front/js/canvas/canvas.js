@@ -423,5 +423,7 @@ export function canvas(name) {
     ctx.lineWidth = 1;
   }
 
+  lv1(undefined, undefined, 5, false, 0, 0, 0);
+
   return lv1;
 }

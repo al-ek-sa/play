@@ -7,8 +7,8 @@ export function auth() {
   const form = document.getElementById("areaForm");
   if (!form) return;
 
-  const canvas = drawCanvas("areaCanvas");
-  if (!canvas) return;
+  const drawArea = drawCanvas("areaCanvas");
+  if (!drawArea) return;
 
   const offsetXInput = document.getElementById("offsetX");
   const offsetYInput = document.getElementById("offsetY");
@@ -16,26 +16,39 @@ export function auth() {
   const status = document.getElementById("editorStatus");
   const submitButton = form.querySelector('button[type="submit"], input[type="submit"]');
 
-  if (!offsetXInput || !offsetYInput || !rotationInput) return;
+  if (!offsetXInput || !offsetYInput || !rotationInput) {
+    console.error("Editor form is missing one or more coordinate inputs");
+    return;
+  }
 
   const AREA_URL = "/api/admin/area";
   let base = { offsetX: 0, offsetY: 0, rotation: 0 };
+  let historyController = null;
+  let publishing = false;
 
   function showStatus(message, type = "info") {
-    if (!status) return;
+    if (!status) {
+      console[type === "error" ? "error" : "info"](`[editor] ${message}`);
+      return;
+    }
     status.textContent = message;
     status.dataset.state = type;
   }
 
+  function numericInput(input) {
+    const value = input.value.trim();
+    return value === "" ? 0 : Number(value);
+  }
+
   function updateCanvas() {
-    canvas(
+    drawArea(
       undefined,
       undefined,
       5,
       false,
-      base.offsetX + Number(offsetXInput.value || 0),
-      base.offsetY + Number(offsetYInput.value || 0),
-      base.rotation + Number(rotationInput.value || 0)
+      base.offsetX + numericInput(offsetXInput),
+      base.offsetY + numericInput(offsetYInput),
+      base.rotation + numericInput(rotationInput)
     );
   }
 
@@ -44,7 +57,9 @@ export function auth() {
     offsetYInput,
     rotationInput,
     updateCanvas,
-    onStatus: showStatus
+    onStatus: (message, type) => {
+      if (type === "error") console.warn("Editor draft operation failed:", message);
+    }
   });
 
   async function loadArea() {
@@ -56,7 +71,10 @@ export function auth() {
     }
 
     if (!response.ok || !response.data) {
-      showStatus(response.data?.message || "Не удалось загрузить опубликованную область", "error");
+      showStatus(
+        response.data?.message || `Не удалось загрузить область (HTTP ${response.status || "нет ответа"})`,
+        "error"
+      );
       return false;
     }
 
@@ -69,20 +87,26 @@ export function auth() {
   }
 
   async function initialize() {
-    if (!(await loadArea())) return;
+    updateCanvas();
+
+    const loaded = await loadArea();
+    if (!loaded) return;
+
     updateCanvas();
     await draft.getDraft();
     updateCanvas();
-    editorHistory();
+
+    historyController = editorHistory();
   }
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
+    if (publishing) return;
 
     const data = {
-      offsetX: base.offsetX + Number(offsetXInput.value || 0),
-      offsetY: base.offsetY + Number(offsetYInput.value || 0),
-      rotation: base.rotation + Number(rotationInput.value || 0)
+      offsetX: base.offsetX + numericInput(offsetXInput),
+      offsetY: base.offsetY + numericInput(offsetYInput),
+      rotation: base.rotation + numericInput(rotationInput)
     };
 
     if (![data.offsetX, data.offsetY, data.rotation].every(Number.isFinite)) {
@@ -90,13 +114,16 @@ export function auth() {
       return;
     }
 
+    publishing = true;
     if (submitButton) submitButton.disabled = true;
 
     try {
-      await draft.flush();
+      showStatus("Сохранение опубликованной области…", "info");
+
       const response = await draftApi.post(AREA_URL, data);
       if (!response.ok) {
-        showStatus(response.data?.message || "Не удалось опубликовать область", "error");
+        const detail = response.data?.message || response.reason || "Неизвестная ошибка";
+        showStatus(`Не удалось опубликовать область (HTTP ${response.status || "нет ответа"}): ${detail}`, "error");
         return;
       }
 
@@ -106,11 +133,20 @@ export function auth() {
       rotationInput.value = "0";
       draft.resetAfterPublish();
       updateCanvas();
-      showStatus(`Область опубликована. Версия ${response.data.version}.`, "success");
+
+      showStatus("Область опубликована.", "success");
+      await historyController?.loadHistory();
+    } catch (error) {
+      console.error("Publishing editor area failed:", error);
+      showStatus("Ошибка публикации. Подробности записаны в консоль браузера.", "error");
     } finally {
+      publishing = false;
       if (submitButton) submitButton.disabled = false;
     }
   });
 
-  void initialize();
+  void initialize().catch(error => {
+    console.error("Editor initialization failed:", error);
+    showStatus("Не удалось инициализировать редактор. Подробности — в консоли.", "error");
+  });
 }

@@ -3,31 +3,35 @@ import { history } from '../history/history.js';
 import { HistoryWebSocket } from '../history/history-websocket.js';
 import { userDraft } from './draft.js';
 
+const POINTS_ENDPOINT = "/api/points/check";
+
 export function lab1() {
   const form = document.getElementById("form-lab1");
-  const hist = history();
+  if (!form) return;
 
+  const hist = history();
   HistoryWebSocket.setHistoryRefreshHandler(() => hist.refresh());
 
-  const clearButton = document.getElementById("history-clear");
-  const nextPage = document.getElementById("history-next");
-  const prevPage = document.getElementById("history-prev");
+  const lv1 = canvas("canvas");
+  const canvasElement = document.getElementById("canvas");
+  const addPointButton = document.getElementById("mode-add-point");
+  const navigationButton = document.getElementById("mode-navigation");
   const info = document.getElementById("server-info");
-  const submitButton = form?.querySelector('button[type="submit"], input[type="submit"]');
+  const submitButton = form.querySelector('button[type="submit"], input[type="submit"]');
+
+  const xInput = form.querySelector('[name="x"]') || document.getElementById("field-x");
+  const yInput = form.querySelector('[name="y"]') || document.getElementById("field-y");
+  const rInput = form.querySelector('[name="r"]') || document.getElementById("field-r");
+
   const labels = {
     r: document.getElementById("label-r"),
     x: document.getElementById("label-x"),
     y: document.getElementById("label-y")
   };
 
-  if(!form){
-    return;
+  function showStatus(message) {
+    if (info) info.textContent = message;
   }
-
-  const lv1 = canvas("canvas");
-  const canvasElement = document.getElementById("canvas");
-  const addPointButton = document.getElementById("mode-add-point");
-  const navigationButton = document.getElementById("mode-navigation");
 
   function setMode(mode) {
     setCanvasMode(canvasElement, mode);
@@ -41,82 +45,11 @@ export function lab1() {
   navigationButton?.addEventListener("click", () => setMode("navigation"));
   setMode("add-point");
 
-  const xInput = form.querySelector('[name="x"]') || document.getElementById("field-x");
-  const yInput = form.querySelector('[name="y"]') || document.getElementById("field-y");
-  const rInput = form.querySelector('[name="r"]') || document.getElementById("field-r");
-
-  const COORDINATE_MIN = -100;
-  const COORDINATE_MAX = 100;
-  const COORDINATE_PRECISION = 2;
-
-  function snapToAllowedY(value) {
-    const clamped = Math.min(COORDINATE_MAX, Math.max(COORDINATE_MIN, value));
-    const factor = 10 ** COORDINATE_PRECISION;
-    return Math.round((clamped + Number.EPSILON) * factor) / factor;
-  }
-
-  canvasElement?.addEventListener("click", event => {
-    if (canvasElement.dataset.mode !== "add-point") return;
-    const coordinates = canvasCoordinates(canvasElement, event);
-    if (!coordinates || !Number.isFinite(coordinates.x) || !Number.isFinite(coordinates.y)) return;
-
-    const x = Math.round(coordinates.x * 100) / 100;
-    const y = snapToAllowedY(coordinates.y);
-    if (xInput) xInput.value = String(x);
-    if (yInput) yInput.value = String(y);
-    draft?.schedule();
-    submitButton?.click();
-  });
   const draft = xInput && yInput && rInput
-    ? userDraft({
-      xInput,
-      yInput,
-      rInput,
-      onStatus: message => {
-        if (info) info.textContent = message;
-      }
-    })
+    ? userDraft({ xInput, yInput, rInput, onStatus: showStatus })
     : null;
+
   if (draft) void draft.load();
-
-  const lastVersion = sessionStorage.getItem("LAST_VERSION");
-
-  if (lastVersion) {
-    try {
-      const last = JSON.parse(lastVersion);
-
-      lv1(
-        last.x,
-        last.y,
-        last.r,
-        last.ans,
-        last.offsetX ?? 0,
-        last.offsetY ?? 0,
-        last.rotation ?? 0
-      );
-    } catch {
-      lv1(undefined, undefined, 15, true);
-    }
-  } else {
-    lv1(undefined, undefined, 15, true);
-  }
-
-
-  function showError(message) {
-    if (info) {
-      info.textContent = message;
-    }
-  }
-
-  function showFieldError(field, error) {
-    const label = labels[field];
-
-    if (label) {
-      label.textContent = error;
-    }
-
-    showError("Неверно введенные данные");
-  }
 
   function resetFieldErrors() {
     if (labels.r) labels.r.textContent = "R";
@@ -124,47 +57,39 @@ export function lab1() {
     if (labels.y) labels.y.textContent = "Y";
   }
 
-  function validateNumber(raw, min, max, minExclusive = false) {
-    if (raw === undefined || raw === null || raw.trim() === "") {
-      return "Поле обязательно";
-    }
-
-    const number = Number(raw.replace(",", "."));
-
-    if (!Number.isFinite(number)) {
-      return "Введите число";
-    }
-
-    if (number > max) {
-      return `Значение должно быть не больше ${max}`;
-    }
-
-    if (minExclusive && number <= min) {
-      return `Значение должно быть больше ${min}`;
-    }
-
-    if (number < min) {
-      return `Значение должно быть не меньше ${min}`;
-    }
-
-    return "";
-  }
-
-  let requestInFlight = false;
-  let lastRenderedSequence = 0;
-
   function readNumber(input) {
     return input ? String(input.value).trim().replace(",", ".") : "";
   }
 
-  submitButton?.addEventListener("click", event => {
-    resetFieldErrors();
+  function validateNumber(raw, min, max, minExclusive = false) {
+    if (!raw) return "Поле обязательно";
+    const value = Number(raw);
+    if (!Number.isFinite(value)) return "Введите число";
+    if (minExclusive && value <= min) return `Значение должно быть больше ${min}`;
+    if (!minExclusive && value < min) return `Значение должно быть не меньше ${min}`;
+    if (value > max) return `Значение должно быть не больше ${max}`;
+    return "";
+  }
 
-    if (requestInFlight) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      return;
+  function validate(values) {
+    const errors = {
+      r: validateNumber(values.r, 0, 100, true),
+      x: validateNumber(values.x, -100, 100),
+      y: validateNumber(values.y, -100, 100)
+    };
+
+    for (const [field, error] of Object.entries(errors)) {
+      if (error && labels[field]) labels[field].textContent = error;
     }
+    return Object.values(errors).every(error => !error);
+  }
+
+  let requestInFlight = false;
+
+  async function submitPoint() {
+    if (requestInFlight) return;
+
+    resetFieldErrors();
 
     const values = {
       r: readNumber(rInput),
@@ -172,148 +97,135 @@ export function lab1() {
       y: readNumber(yInput)
     };
 
-    const errors = {
-      r: validateNumber(values.r, 0, 100, true),
-      x: validateNumber(values.x, -100, 100),
-      y: validateNumber(values.y, -100, 100)
-    };
-
-    if (errors.r || errors.x || errors.y) {
-      event.preventDefault();
-      event.stopImmediatePropagation();
-      for (const [field, error] of Object.entries(errors)) {
-        if (error) showFieldError(field, error);
-      }
+    if (!validate(values)) {
+      showStatus("Проверьте введённые координаты и радиус.");
       return;
     }
 
     requestInFlight = true;
-    if (info) info.textContent = "Проверка точки…";
-  }, true);
+    if (submitButton) submitButton.disabled = true;
+    showStatus("Проверка точки…");
 
-  window.handlePointAjaxError = () => {
-    requestInFlight = false;
-    if (submitButton) submitButton.disabled = false;
-    showError("Не удалось выполнить AJAX-запрос. Проверьте соединение и повторите попытку.");
-  };
+    try {
+      const response = await fetch(POINTS_ENDPOINT, {
+        method: "POST",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: {
+          "Content-Type": "application/json",
+          "Accept": "application/json",
+          "Idempotency-Key": crypto.randomUUID()
+        },
+        body: JSON.stringify({
+          x: Number(values.x),
+          y: Number(values.y),
+          r: Number(values.r)
+        })
+      });
 
-  window.handlePointAjax = data => {
-    if (data.status === "begin") {
-      if (submitButton) submitButton.disabled = true;
-      return;
-    }
+      const body = await response.json().catch(() => null);
 
-    if (data.status === "success") {
-      const resultNode = document.getElementById("resultJson");
-      if (resultNode?.textContent?.trim()) {
-        try {
-          const payload = JSON.parse(resultNode.textContent);
-          if (payload.sequence > lastRenderedSequence && payload.result) {
-            const result = payload.result;
-            lastRenderedSequence = payload.sequence;
-
-            lv1(
-              Number(result.x),
-              Number(result.y),
-              Number(result.r),
-              result.hit,
-              Number(result.offsetX ?? 0),
-              Number(result.offsetY ?? 0),
-              Number(result.rotation ?? 0)
-            );
-
-            if (info) info.textContent = result.hit ? "Попадание" : "Промах";
-            void hist.refresh();
-          }
-        } catch {
-          showError("Не удалось обработать результат проверки");
-        }
+      if (!response.ok) {
+        showStatus(body?.error || body?.message || `Ошибка сервера: HTTP ${response.status}`);
+        return;
       }
-    }
 
-    if (data.status === "complete") {
+      if (!body || typeof body.hit !== "boolean") {
+        console.error("Unexpected point-check response:", body);
+        showStatus("Сервер вернул ответ в неожиданном формате.");
+        return;
+      }
+
+      lv1(
+        Number(body.x),
+        Number(body.y),
+        Number(body.r),
+        body.hit,
+        Number(body.offsetX ?? 0),
+        Number(body.offsetY ?? 0),
+        Number(body.rotation ?? 0)
+      );
+
+      showStatus(body.hit ? "Попадание" : "Промах");
+      await hist.refresh();
+      draft?.schedule();
+    } catch (error) {
+      console.error("Point check failed:", error);
+      showStatus("Не удалось связаться с сервером проверки точки.");
+    } finally {
       requestInFlight = false;
       if (submitButton) submitButton.disabled = false;
     }
-  };
+  }
 
-  if (clearButton) {
-    clearButton.addEventListener("click", async () => {
-      if (!window.confirm("Очистить всю историю проверок?")) return;
-      try {
-        const response = await fetch("/api/history", {
-          method: "DELETE",
-          credentials: "same-origin",
-          headers: { Accept: "application/json" }
-        });
-        const data = await response.json().catch(() => null);
-        if (!response.ok) {
-          showError(data?.message || data?.error || "Не удалось очистить историю");
-          return;
-        }
-        await hist.refresh();
-        if (info) info.textContent = "История очищена";
-      } catch {
-        showError("Сервер недоступен");
+  form.addEventListener("submit", event => {
+    event.preventDefault();
+    void submitPoint();
+  });
+
+  canvasElement?.addEventListener("click", event => {
+    if (canvasElement.dataset.mode !== "add-point") return;
+    const coordinates = canvasCoordinates(canvasElement, event);
+    if (!coordinates || !Number.isFinite(coordinates.x) || !Number.isFinite(coordinates.y)) return;
+
+    if (xInput) xInput.value = String(Math.round(coordinates.x * 100) / 100);
+    if (yInput) yInput.value = String(Math.round(coordinates.y * 100) / 100);
+    draft?.schedule();
+    void submitPoint();
+  });
+
+  const lastVersion = sessionStorage.getItem("LAST_VERSION");
+  if (lastVersion) {
+    try {
+      const last = JSON.parse(lastVersion);
+      lv1(last.x, last.y, last.r, last.ans,
+        last.offsetX ?? 0, last.offsetY ?? 0, last.rotation ?? 0);
+    } catch {
+      lv1(undefined, undefined, 15, true);
+    }
+  } else {
+    lv1(undefined, undefined, 15, true);
+  }
+
+  document.getElementById("history-clear")?.addEventListener("click", async () => {
+    if (!window.confirm("Очистить всю историю проверок?")) return;
+    try {
+      const response = await fetch("/api/history", {
+        method: "DELETE",
+        credentials: "same-origin",
+        headers: { Accept: "application/json" }
+      });
+      const body = await response.json().catch(() => null);
+      if (!response.ok) {
+        showStatus(body?.error || body?.message || `Не удалось очистить историю: HTTP ${response.status}`);
+        return;
       }
-    });
-  }
+      await hist.refresh();
+      showStatus("История очищена");
+    } catch (error) {
+      console.error("History clear failed:", error);
+      showStatus("Сервер недоступен");
+    }
+  });
 
-  if (nextPage) {
-    nextPage.addEventListener("click", () => {
-      hist.next();
-    });
-  }
-
-  if (prevPage) {
-    prevPage.addEventListener("click", () => {
-      hist.prev();
-    });
-  }
+  document.getElementById("history-next")?.addEventListener("click", () => hist.next());
+  document.getElementById("history-prev")?.addEventListener("click", () => hist.prev());
 }
 
 export function historyLv() {
   const table = document.getElementById("history");
-
-  if (!table || table.dataset.listener === "true") {
-    return;
-  }
-
+  if (!table || table.dataset.listener === "true") return;
   table.dataset.listener = "true";
 
-  table.addEventListener("click", (event) => {
+  table.addEventListener("click", event => {
     const row = event.target.closest("tr");
+    if (!row || !table.contains(row)) return;
 
-    if (!row || !table.contains(row)) {
-      return;
-    }
-
-    const x = row.dataset.x;
-    const y = row.dataset.y;
-    const r = row.dataset.r;
-    const hit = row.dataset.ans;
-
-    if (x === undefined || y === undefined || r === undefined) {
-      return;
-    }
-
-    let saved = {};
-    try {
-      saved = JSON.parse(sessionStorage.getItem("LAST_VERSION") || "{}");
-    } catch {
-      saved = {};
-    }
+    const { x, y, r, ans, offsetX, offsetY, rotation } = row.dataset;
+    if (x === undefined || y === undefined || r === undefined) return;
 
     const lv1 = canvas("canvas");
-
-    lv1(
-      Number(x),
-      Number(y),
-      Number(r),
-      hit === "true",
-      Number(saved.offsetX ?? 0),
-      Number(saved.offsetY ?? 0),
-      Number(saved.rotation ?? 0)
-    );
+    lv1(Number(x), Number(y), Number(r), ans === "true",
+      Number(offsetX ?? 0), Number(offsetY ?? 0), Number(rotation ?? 0));
   });
 }

@@ -2,46 +2,70 @@ import { draftApi } from "./draftApi.js";
 
 const DRAFT_URL = "/api/admin/draft";
 
-export function editorDraft({ offsetXInput, offsetYInput, rotationInput, updateCanvas, onStatus = () => {} }) {
+export function editorDraft({
+                              offsetXInput,
+                              offsetYInput,
+                              rotationInput,
+                              updateCanvas,
+                              onStatus = () => {}
+                            }) {
   let saveTimer = null;
   let restoring = false;
   let saving = false;
   let queued = false;
   let version = null;
   let lastSavedData = null;
-  let pendingSave = Promise.resolve();
+  let pendingSave = Promise.resolve(true);
   let conflicted = false;
 
   function getData() {
+    const number = input => input.value.trim() === "" ? 0 : Number(input.value);
     return {
-      offsetX: Number(offsetXInput.value || 0),
-      offsetY: Number(offsetYInput.value || 0),
-      rotation: Number(rotationInput.value || 0)
+      offsetX: number(offsetXInput),
+      offsetY: number(offsetYInput),
+      rotation: number(rotationInput)
     };
+  }
+
+  function sameData(left, right) {
+    return left !== null && right !== null
+      && left.offsetX === right.offsetX
+      && left.offsetY === right.offsetY
+      && left.rotation === right.rotation;
   }
 
   function setData(data) {
     restoring = true;
-    offsetXInput.value = data.offsetX ?? 0;
-    offsetYInput.value = data.offsetY ?? 0;
-    rotationInput.value = data.rotation ?? 0;
-    restoring = false;
+    try {
+      offsetXInput.value = data.offsetX ?? 0;
+      offsetYInput.value = data.offsetY ?? 0;
+      rotationInput.value = data.rotation ?? 0;
+    } finally {
+      restoring = false;
+    }
     updateCanvas();
   }
 
   async function getDraft() {
     restoring = true;
-    const response = await draftApi.get(DRAFT_URL);
-    restoring = false;
+    let response;
+    try {
+      response = await draftApi.get(DRAFT_URL);
+    } finally {
+      restoring = false;
+    }
 
-    if (response.status === 404) {
+    if (response.status === 404 && response.data?.code === "DRAFT_NOT_FOUND") {
       version = null;
       lastSavedData = null;
       return false;
     }
 
     if (!response.ok || !response.data) {
-      onStatus(response.data?.message || "Не удалось загрузить черновик", "error");
+      onStatus(
+        response.data?.message || `Не удалось загрузить черновик (HTTP ${response.status || "нет ответа"})`,
+        "error"
+      );
       return false;
     }
 
@@ -49,7 +73,7 @@ export function editorDraft({ offsetXInput, offsetYInput, rotationInput, updateC
     setData(response.data);
     lastSavedData = getData();
     conflicted = false;
-    onStatus("Черновик восстановлен", "success");
+
     return true;
   }
 
@@ -61,17 +85,21 @@ export function editorDraft({ offsetXInput, offsetYInput, rotationInput, updateC
     if (!response.ok) {
       if (response.status === 409) {
         conflicted = true;
-        onStatus("Черновик изменён в другой вкладке. Перезагрузите страницу, чтобы получить актуальную версию.", "error");
+        onStatus(
+          "Черновик изменён в другой вкладке. Перезагрузите страницу, чтобы получить актуальную версию.",
+          "error"
+        );
       } else {
-        onStatus(response.data?.message || "Не удалось сохранить черновик", "error");
+        const detail = response.data?.message || response.reason || "Неизвестная ошибка";
+        onStatus(`Не удалось сохранить черновик (HTTP ${response.status || "нет ответа"}): ${detail}`, "error");
       }
       return false;
     }
 
     version = Number(response.data.version);
-    lastSavedData = snapshot;
+    lastSavedData = { ...snapshot };
     conflicted = false;
-    onStatus("Черновик сохранён", "success");
+
     return true;
   }
 
@@ -83,7 +111,11 @@ export function editorDraft({ offsetXInput, offsetYInput, rotationInput, updateC
     }
 
     const snapshot = getData();
-    if (lastSavedData && JSON.stringify(snapshot) === JSON.stringify(lastSavedData)) return true;
+    if (![snapshot.offsetX, snapshot.offsetY, snapshot.rotation].every(Number.isFinite)) {
+      onStatus("Введите корректные числовые значения", "error");
+      return false;
+    }
+    if (sameData(snapshot, lastSavedData)) return true;
 
     saving = true;
     queued = false;
@@ -94,7 +126,7 @@ export function editorDraft({ offsetXInput, offsetYInput, rotationInput, updateC
         return succeeded;
       } finally {
         saving = false;
-        const changedDuringRequest = JSON.stringify(getData()) !== JSON.stringify(lastSavedData);
+        const changedDuringRequest = !sameData(getData(), lastSavedData);
         if (succeeded && (queued || changedDuringRequest) && !conflicted) {
           queued = false;
           await saveDraft();
@@ -106,35 +138,46 @@ export function editorDraft({ offsetXInput, offsetYInput, rotationInput, updateC
   }
 
   function scheduleSave() {
-    if (restoring || conflicted) return;
+    if (restoring) return;
+
     updateCanvas();
+    if (conflicted) return;
+
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
       saveTimer = null;
       void saveDraft();
-    }, 900);
+    }, 500);
   }
 
   async function flush() {
-    const hadPendingChange = saveTimer !== null;
     clearTimeout(saveTimer);
-    if (saving) await pendingSave;
+    saveTimer = null;
 
-    const changed = lastSavedData
-      ? JSON.stringify(getData()) !== JSON.stringify(lastSavedData)
-      : hadPendingChange;
+    if (saving) {
+      const completed = await pendingSave;
+      if (!completed) return false;
+    }
 
-    if (!conflicted && changed) await saveDraft();
-    clearTimeout(saveTimer);
+    if (conflicted) return false;
+    const current = getData();
+    if (![current.offsetX, current.offsetY, current.rotation].every(Number.isFinite)) {
+      onStatus("Введите корректные числовые значения", "error");
+      return false;
+    }
+
+    if (sameData(current, lastSavedData)) return true;
+    return saveDraft();
   }
 
   function resetAfterPublish() {
     clearTimeout(saveTimer);
+    saveTimer = null;
     version = null;
     lastSavedData = getData();
     conflicted = false;
     queued = false;
-    onStatus("Область опубликована. Черновик очищен.", "success");
+
   }
 
   offsetXInput.addEventListener("input", scheduleSave);

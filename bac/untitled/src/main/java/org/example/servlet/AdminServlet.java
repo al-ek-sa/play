@@ -17,11 +17,14 @@ import java.io.IOException;
 import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 @WebServlet("/internal/admin/area")
 public class AdminServlet extends HttpServlet {
 
     private static final ObjectMapper JSON = new ObjectMapper();
+    private static final Logger LOGGER = Logger.getLogger(AdminServlet.class.getName());
 
     @Inject
     private AdminService adminService;
@@ -57,6 +60,7 @@ public class AdminServlet extends HttpServlet {
         } catch (IllegalArgumentException e) {
             sendError(response, 404, "USER_NOT_FOUND", e.getMessage());
         } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "Failed to load the active editor area", e);
             sendError(response, 500, "INTERNAL_ERROR", "Не удалось получить активную область");
         }
     }
@@ -102,6 +106,7 @@ public class AdminServlet extends HttpServlet {
         } catch (IllegalArgumentException e) {
             sendError(response, 400, "INVALID_DATA", e.getMessage());
         } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "Failed to publish the editor area", e);
             sendError(response, 500, "INTERNAL_ERROR", "Не удалось сохранить область");
         }
     }
@@ -133,6 +138,7 @@ public class AdminServlet extends HttpServlet {
         } catch (PersistenceException e) {
             sendError(response, 409, "AREA_IN_USE", "Версия используется в истории проверок и не может быть удалена");
         } catch (Exception e) {
+            LOGGER.log(Level.SEVERE, "Failed to delete editor area version", e);
             sendError(response, 500, "INTERNAL_ERROR", "Не удалось удалить версию области");
         }
     }

@@ -47,6 +47,9 @@
                     styleClass="settings-form">
 
                 <p:messages id="messages" globalOnly="true"/>
+                <p class="editor-status" id="editorStatus" role="status" aria-live="polite">
+                    Загрузка настроек редактора…
+                </p>
                 <div class="settings-field">
                     <h:outputLabel
                             for="offsetY"
@@ -97,84 +100,41 @@
                             styleClass="field-message"/>
                 </div>
 
-                <p:commandButton
+                <button
                         id="saveArea"
-                        value="Сохранить изменения"
-                        action="#{editorBean.saveArea}"
-                        ajax="false"
-                        validateClient="true"
-                        styleClass="save-button"/>
+                        class="save-button"
+                        type="submit">
+                    Сохранить изменения
+                </button>
 
             </h:form>
 
-        <section class="card">
-            <div class="history__head">
-                <h2 class="history__title">
-                    История проверок
-                </h2>
-
-                <div class="history__pager">
-                    <button
-                            id="history-prev"
-                            class="history__page-button"
-                            type="button"
-                            aria-label="Предыдущая страница">
-                                    <span
-                                            class="icon icon--m"
-                                            aria-hidden="true">
-                                        ‹
-                                    </span>
-                    </button>
-
-                    <span id="history-page" class="history__page-info" aria-live="polite">
-                                    1 / 1
-                                </span>
-
-                    <button
-                            id="history-next"
-                            class="history__page-button"
-                            type="button"
-                            aria-label="Следующая страница">
-                                    <span
-                                            class="icon icon--m"
-                                            aria-hidden="true">
-                                        ›
-                                    </span>
-                    </button>
-
-                    <button
-                            id="history-clear"
-                            class="history__clear"
-                            type="button"
-                            aria-label="Очистить историю проверок">
-                        Очистить
-                    </button>
+            <section class="card editor-versions-card">
+                <div class="history__head">
+                    <h2 class="history__title">История опубликованных областей</h2>
                 </div>
-            </div>
+                <div class="history__scroll">
+                    <table class="history editor-history-table">
+                        <thead>
+                        <tr>
+                            <th scope="col">Версия</th>
+                            <th scope="col">Смещение X</th>
+                            <th scope="col">Смещение Y</th>
+                            <th scope="col">Угол</th>
+                            <th scope="col">Время</th>
+                            <th scope="col">Управление</th>
+                        </tr>
+                        </thead>
+                        <tbody id="admin-area-history-body">
+                        <tr class="history__empty">
+                            <td colspan="6">Загрузка истории версий…</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
 
 
-            <div class="history__scroll">
-                <table id="history" class="history">
-                    <thead>
-                    <tr>
-                        <th scope="col">X</th>
-                        <th scope="col">Y</th>
-                        <th scope="col">R</th>
-                        <th scope="col">Итог</th>
-                        <th scope="col">Время</th>
-                    </tr>
-                    </thead>
-
-                    <tbody id="history-body">
-                    <tr class="history__empty">
-                        <td colspan="5">
-                            Пока нет проверок
-                        </td>
-                    </tr>
-                    </tbody>
-                </table>
-            </div>
-        </section>
         </section>
     </main>
 </h:body>

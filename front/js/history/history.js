@@ -134,7 +134,37 @@ export function history() {
     await load();
   }
 
-  const controller = { load, next, prev, setFilters, resetFilters, refresh };
+  async function clear() {
+    if (!window.confirm("Очистить всю историю проверок?")) return;
+
+    const button = document.getElementById("history-clear");
+    if (button) button.disabled = true;
+
+    try {
+      const response = await fetch("/api/history", {
+        method: "DELETE",
+        credentials: "same-origin",
+        cache: "no-store",
+        headers: { Accept: "application/json" }
+      });
+      const body = await response.json().catch(() => null);
+      if (!response.ok) {
+        renderMessage(body?.message || `Не удалось очистить историю (HTTP ${response.status})`);
+        return;
+      }
+      currentPage = 1;
+      await load();
+    } catch (error) {
+      console.error("History clear failed:", error);
+      renderMessage("Не удалось связаться с сервером при очистке истории");
+    } finally {
+      if (button) button.disabled = false;
+    }
+  }
+
+  document.getElementById("history-clear")?.addEventListener("click", () => void clear());
+
+  const controller = { load, next, prev, setFilters, resetFilters, refresh, clear };
   filter(controller);
   load();
 

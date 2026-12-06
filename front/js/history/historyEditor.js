@@ -2,131 +2,124 @@ import { draftApi } from "../editor/draftApi.js";
 import { EditorHistoryWebSocket } from "./editorHistoryWebSocket.js";
 
 export function editorHistory() {
-    const URL_GET = "/api/admin/history";
-    const URL_DELETE = "/api/admin/history";
+  const tableBody = document.getElementById("admin-area-history-body");
+  if (!tableBody) return null;
 
-    const tableBody = document.getElementById("history-body");
+  const HISTORY_URL = "/api/admin/history";
+  let loading = false;
+  let refreshRequested = false;
 
-    if (!tableBody) {
-        return;
+  function formatDate(value) {
+    if (!value) return "—";
+    const date = new Date(value);
+    return Number.isNaN(date.getTime()) ? "—" : date.toLocaleString("ru-RU");
+  }
+
+  function renderMessage(message) {
+    tableBody.replaceChildren();
+    const row = tableBody.insertRow();
+    row.className = "history__empty";
+    const cell = row.insertCell();
+    cell.colSpan = 6;
+    cell.textContent = message;
+  }
+
+  function render(records) {
+    tableBody.replaceChildren();
+    if (!Array.isArray(records) || records.length === 0) {
+      renderMessage("Опубликованных версий пока нет");
+      return;
     }
 
-    let loading = false;
+    const firstVersion = Math.min(...records.map(record => Number(record.version)));
+    const displayVersion = record => Number(record.version) - firstVersion + 1;
 
-    function formatDate(value) {
-        if (!value) {
-            return "—";
-        }
+    for (const record of records) {
+      const row = tableBody.insertRow();
+      row.dataset.version = String(record.version);
 
-        const date = new Date(value);
+      const values = [
+        displayVersion(record),
+        record.offsetX,
+        record.offsetY,
+        record.rotation,
+        formatDate(record.createdAt)
+      ];
 
-        if (Number.isNaN(date.getTime())) {
-            return "—";
-        }
+      for (const value of values) {
+        const cell = row.insertCell();
+        cell.textContent = value ?? "—";
+      }
 
-        return date.toLocaleString("ru-RU");
+      const actionCell = row.insertCell();
+      const deleteButton = document.createElement("button");
+      deleteButton.type = "button";
+      deleteButton.className = "history__delete-button";
+      deleteButton.textContent = "Удалить";
+      deleteButton.addEventListener("click", () => void deleteVersion(record.version, deleteButton));
+      actionCell.appendChild(deleteButton);
+
+      if (record.active) row.classList.add("history__row--active");
+    }
+  }
+
+  async function loadHistory() {
+    if (loading) {
+      refreshRequested = true;
+      return;
     }
 
-    function renderHistory(records) {
-        tableBody.replaceChildren();
-
-        if (!records || records.length === 0) {
-            const row = document.createElement("tr");
-            row.className = "history__empty";
-
-            const cell = document.createElement("td");
-            cell.colSpan = 4;
-            cell.textContent = "Пока нет изменений";
-
-            row.appendChild(cell);
-            tableBody.appendChild(row);
-
-            return;
-        }
-
-        for (const record of records) {
-            const row = document.createElement("tr");
-            row.dataset.id = record.id;
-
-            const values = [
-                record.offsetX,
-                record.offsetY,
-                record.rotation,
-                formatDate(record.createdAt)
-            ];
-
-            for (const value of values) {
-                const cell = document.createElement("td");
-                cell.textContent = value ?? "—";
-                row.appendChild(cell);
-            }
-
-            tableBody.appendChild(row);
-        }
-    }
-
-    async function loadHistory() {
-        if (loading) {
-            return;
-        }
-
-        loading = true;
-
-        try {
-            const response = await draftApi.get(URL_GET);
-
-            renderHistory(response.data ?? []);
-
-        } finally {
-            loading = false;
-        }
-    }
-
-    async function deleteRecord(id) {
-        const confirmed = confirm(
-            "Удалить выбранную запись из истории?"
+    loading = true;
+    try {
+      const response = await draftApi.get(HISTORY_URL);
+      if (!response.ok) {
+        renderMessage(
+          response.data?.message
+            ? `${response.data.message} (HTTP ${response.status})`
+            : `Не удалось загрузить историю версий (HTTP ${response.status || "нет ответа"})`
         );
-
-        if (!confirmed) {
-            return;
-        }
-
-        const response = await draftApi.delete(
-            `${URL_DELETE}/${encodeURIComponent(id)}`
-);
-
-await loadHistory();
-}
-
-tableBody.addEventListener("contextmenu", event => {
-  const cell = event.target.closest("td");
-
-  if (!cell || !tableBody.contains(cell)) {
-    return;
+        return;
+      }
+      render(response.data);
+    } catch (error) {
+      console.error("Loading area version history failed:", error);
+      renderMessage("Ошибка загрузки истории версий");
+    } finally {
+      loading = false;
+      if (refreshRequested) {
+        refreshRequested = false;
+        void loadHistory();
+      }
+    }
   }
 
-  event.preventDefault();
+  async function deleteVersion(version, button) {
+    if (!window.confirm(`Удалить версию области №${version}?`)) return;
 
-  const row = cell.closest("tr");
-
-  if (!row || row.classList.contains("history__empty")) {
-    return;
+    button.disabled = true;
+    try {
+      const response = await draftApi.delete(
+        `${HISTORY_URL}?version=${encodeURIComponent(version)}`
+      );
+      if (!response.ok) {
+        window.alert(
+          response.data?.message ||
+          `Не удалось удалить версию (HTTP ${response.status || "нет ответа"})`
+        );
+        return;
+      }
+      await loadHistory();
+    } finally {
+      button.disabled = false;
+    }
   }
 
-  const id = row.dataset.id;
+  EditorHistoryWebSocket.setHistoryRefreshHandler(loadHistory);
+  EditorHistoryWebSocket.connect();
+  void loadHistory();
 
-  if (id) {
-    deleteRecord(id);
-  }
-});
-
-EditorHistoryWebSocket.setHistoryRefreshHandler(loadHistory);
-EditorHistoryWebSocket.connect();
-
-loadHistory();
-
-return {
-  loadHistory,
-  disconnect: EditorHistoryWebSocket.disconnect
-};
+  return {
+    loadHistory,
+    disconnect: EditorHistoryWebSocket.disconnect
+  };
 }
