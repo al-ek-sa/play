@@ -1,30 +1,29 @@
-let scale = 1;
-let panX = 0;
-let panY = 0;
+const canvasTransforms = new WeakMap();
 
-const LIMIT = 40;
+function storageKey(canvasElement, key) {
+  return canvasElement.id === "canvas" ? key : `${canvasElement.id}:${key}`;
+}
 
-try {
-  const savedScale = Number(sessionStorage.getItem("SCALE"));
+function getTransform(canvasElement) {
+  let transform = canvasTransforms.get(canvasElement);
+  if (transform) return transform;
 
-  if (Number.isFinite(savedScale) && savedScale > 0) {
-    scale = savedScale;
+  transform = { scale: 1, panX: 0, panY: 0 };
+  try {
+    const savedScale = Number(sessionStorage.getItem(storageKey(canvasElement, "SCALE")));
+    if (Number.isFinite(savedScale) && savedScale > 0) transform.scale = savedScale;
+
+    const savedPan = JSON.parse(sessionStorage.getItem(storageKey(canvasElement, "OFFSET")));
+    if (savedPan && Number.isFinite(savedPan.x) && Number.isFinite(savedPan.y)) {
+      transform.panX = savedPan.x;
+      transform.panY = savedPan.y;
+    }
+  } catch {
+    transform = { scale: 1, panX: 0, panY: 0 };
   }
 
-  const savedPan = JSON.parse(sessionStorage.getItem("OFFSET"));
-
-  if (
-    savedPan &&
-    Number.isFinite(savedPan.x) &&
-    Number.isFinite(savedPan.y)
-  ) {
-    panX = savedPan.x;
-    panY = savedPan.y;
-  }
-} catch {
-  scale = 1;
-  panX = 0;
-  panY = 0;
+  canvasTransforms.set(canvasElement, transform);
+  return transform;
 }
 
 function color(name) {
@@ -33,12 +32,37 @@ function color(name) {
     .trim();
 }
 
-function lastVersion() {
+function lastVersion(canvasElement) {
   try {
-    return JSON.parse(sessionStorage.getItem("LAST_VERSION"));
+    return JSON.parse(sessionStorage.getItem(storageKey(canvasElement, "LAST_VERSION")));
   } catch {
     return null;
   }
+}
+
+export function setCanvasMode(canvasElement, mode) {
+  if (!canvasElement || !["add-point", "navigation"].includes(mode)) return;
+  canvasElement.dataset.mode = mode;
+  canvasElement.style.cursor = mode === "navigation" ? "grab" : "crosshair";
+}
+
+export function canvasCoordinates(canvasElement, event) {
+  if (!canvasElement) return null;
+
+  const rect = canvasElement.getBoundingClientRect();
+  if (!rect.width || !rect.height) return null;
+  const transform = getTransform(canvasElement);
+
+  const pixelX = (event.clientX - rect.left) * (canvasElement.width / rect.width);
+  const pixelY = (event.clientY - rect.top) * (canvasElement.height / rect.height);
+  const step = (canvasElement.width / 40) * transform.scale;
+  const centerX = canvasElement.width / 2 + transform.panX;
+  const centerY = canvasElement.height / 2 + transform.panY;
+
+  return {
+    x: (pixelX - centerX) / step,
+    y: (centerY - pixelY) / step
+  };
 }
 
 export function canvas(name) {
@@ -50,6 +74,7 @@ export function canvas(name) {
   }
 
   const ctx = canvasElement.getContext("2d");
+  const transform = getTransform(canvasElement);
 
   if (!ctx) {
     console.error("Не удалось получить Canvas context");
@@ -57,7 +82,7 @@ export function canvas(name) {
   }
 
   function redraw() {
-    const last = lastVersion();
+    const last = lastVersion(canvasElement);
 
     if (last) {
       lv1(
@@ -77,19 +102,20 @@ export function canvas(name) {
   if (!canvasElement.dataset.zoom) {
     canvasElement.dataset.zoom = "true";
 
+    canvasElement.dataset.mode = canvasElement.dataset.mode || "add-point";
+
     canvasElement.addEventListener("wheel", event => {
+      if (canvasElement.dataset.mode !== "navigation") return;
       event.preventDefault();
 
-      scale *= event.deltaY < 0 ? 1.1 : 1 / 1.1;
-
-      scale = Math.max(0.25, Math.min(8, scale));
+      transform.scale *= event.deltaY < 0 ? 1.1 : 1 / 1.1;
+      transform.scale = Math.max(0.25, Math.min(8, transform.scale));
 
       try {
-        sessionStorage.setItem("SCALE", String(scale));
+        sessionStorage.setItem(storageKey(canvasElement, "SCALE"), String(transform.scale));
       } catch {
         console.warn("Не удалось сохранить масштаб");
       }
-
       redraw();
     }, { passive: false });
 
@@ -98,10 +124,11 @@ export function canvas(name) {
     let lastMouseX = 0;
     let lastMouseY = 0;
 
-    canvasElement.style.cursor = "grab";
+    canvasElement.style.cursor = "crosshair";
     canvasElement.style.touchAction = "none";
 
     canvasElement.addEventListener("pointerdown", event => {
+      if (canvasElement.dataset.mode !== "navigation") return;
       dragging = true;
 
       lastMouseX = event.clientX;
@@ -123,8 +150,8 @@ export function canvas(name) {
       const kx = canvasElement.width / rect.width;
       const ky = canvasElement.height / rect.height;
 
-      panX += (event.clientX - lastMouseX) * kx;
-      panY += (event.clientY - lastMouseY) * ky;
+      transform.panX += (event.clientX - lastMouseX) * kx;
+      transform.panY += (event.clientY - lastMouseY) * ky;
 
       lastMouseX = event.clientX;
       lastMouseY = event.clientY;
@@ -140,14 +167,16 @@ export function canvas(name) {
 
       dragging = false;
 
-      canvasElement.style.cursor = "grab";
+      canvasElement.style.cursor = canvasElement.dataset.mode === "navigation"
+        ? "grab"
+        : "crosshair";
 
       try {
         sessionStorage.setItem(
-          "OFFSET",
+          storageKey(canvasElement, "OFFSET"),
           JSON.stringify({
-            x: panX,
-            y: panY
+            x: transform.panX,
+            y: transform.panY
           })
         );
       } catch {
@@ -172,17 +201,17 @@ export function canvas(name) {
     const width = canvasElement.width;
     const height = canvasElement.height;
 
-    const step = (width / 40) * scale;
+    const step = (width / 40) * transform.scale;
 
-    const cx = width / 2 + panX;
-    const cy = height / 2 + panY;
+    const cx = width / 2 + transform.panX;
+    const cy = height / 2 + transform.panY;
 
     const full = r * step;
     const half = (r / 2) * step;
 
     try {
       sessionStorage.setItem(
-        "LAST_VERSION",
+        storageKey(canvasElement, "LAST_VERSION"),
         JSON.stringify({
           x,
           y,
