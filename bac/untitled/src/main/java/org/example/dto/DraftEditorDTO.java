@@ -1,25 +1,18 @@
 package org.example.dto;
 
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.*;
 
 import java.math.BigDecimal;
 
 public record DraftEditorDTO(
-        @NotNull
+        @NotNull(message = "Смещение по X обязательно")
         BigDecimal offsetX,
 
-        @NotNull
+        @NotNull(message = "Смещение по Y обязательно")
         BigDecimal offsetY,
 
-        @NotNull
-        @Max(360)
-        @Min(-360)
-        BigDecimal rotation,
-
-        @NotNull
-        @Min(0)
-        long lastVersion
-) {
-}
+        @NotNull(message = "Угол поворота обязателен")
+        @DecimalMax(value = "360", message = "Угол не должен превышать 360 градусов")
+        @DecimalMin(value = "-360", message = "Угол не должен быть меньше -360 градусов")
+        BigDecimal rotation
+) {}

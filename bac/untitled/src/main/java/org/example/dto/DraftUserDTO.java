@@ -18,9 +18,5 @@ public record DraftUserDTO(
         @NotNull(message = "R обязателен к заполнению")
         @DecimalMax(value = "100", message = "R должен быть не больше 100")
         @DecimalMin(value = "0", message = "R должен быть не меньше 0")
-        BigDecimal r,
-
-        @NotNull
-        @Min(0)
-        Long lastVersion
+        BigDecimal r
 ) {}

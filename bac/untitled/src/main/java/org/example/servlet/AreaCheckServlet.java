@@ -1,6 +1,7 @@
 package org.example.servlet;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+
 import jakarta.inject.Inject;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
@@ -8,9 +9,10 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
+
 import org.example.dto.HitRequestDTO;
-import org.example.service.HitPackageService;
-import org.example.service.HitService;
+import org.example.exception.IdempotencyConflictException;
+import org.example.service.IdempotencyService;
 
 import java.io.IOException;
 import java.util.List;
@@ -20,14 +22,19 @@ import java.util.UUID;
 @WebServlet("/internal/area-check/*")
 public class AreaCheckServlet extends HttpServlet {
 
-    private static final ObjectMapper OBJECT_MAPPER = new ObjectMapper();
+    private static final ObjectMapper OBJECT_MAPPER =
+            new ObjectMapper();
+
     private static final int MAX_BATCH_SIZE = 500;
 
-    @Inject
-    private HitService hitService;
+    private static final String IDEMPOTENCY_HEADER =
+            "Idempotency-Key";
+
+    private static final String REPLAY_HEADER =
+            "Idempotency-Replayed";
 
     @Inject
-    private HitPackageService hitPackageService;
+    private IdempotencyService idempotencyService;
 
     @Inject
     private Validator validator;
@@ -70,17 +77,24 @@ public class AreaCheckServlet extends HttpServlet {
         }
 
         switch (path) {
+
             case "/check", "/points/check", "/points" ->
                     handleSingle(request, response, userId);
 
             case "/batch", "/points/batch" ->
                     handleBatch(request, response, userId);
 
-            default -> sendError(response, HttpServletResponse.SC_NOT_FOUND,
-                    "Endpoint не найден: " + path);
+            default -> sendError(
+                    response,
+                    HttpServletResponse.SC_NOT_FOUND,
+                    "Endpoint не найден: " + path
+            );
         }
     }
 
+    /**
+     * Обработка одиночной проверки.
+     */
     private void handleSingle(
             HttpServletRequest request,
             HttpServletResponse response,
@@ -90,20 +104,36 @@ public class AreaCheckServlet extends HttpServlet {
         HitRequestDTO dto;
 
         try {
-            dto = OBJECT_MAPPER.readValue(request.getReader(), HitRequestDTO.class);
+
+            dto = OBJECT_MAPPER.readValue(
+                    request.getReader(),
+                    HitRequestDTO.class
+            );
+
         } catch (Exception e) {
-            sendError(response, HttpServletResponse.SC_BAD_REQUEST,
-                    "Некорректный JSON");
+
+            sendError(
+                    response,
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    "Некорректный JSON"
+            );
+
             return;
         }
 
         if (dto == null) {
-            sendError(response, HttpServletResponse.SC_BAD_REQUEST,
-                    "Тело запроса не может быть null");
+
+            sendError(
+                    response,
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    "Тело запроса не может быть null"
+            );
+
             return;
         }
 
-        Set<ConstraintViolation<HitRequestDTO>> violations = validator.validate(dto);
+        Set<ConstraintViolation<HitRequestDTO>> violations =
+                validator.validate(dto);
 
         if (!violations.isEmpty()) {
             sendValidationErrors(response, violations);
@@ -111,27 +141,62 @@ public class AreaCheckServlet extends HttpServlet {
         }
 
         UUID idempotencyKey;
+
         try {
+
             idempotencyKey = parseIdempotencyKey(request);
+
         } catch (IllegalArgumentException e) {
-            sendError(response, HttpServletResponse.SC_BAD_REQUEST,
-                    "Некорректный Idempotency-Key: ожидается UUID");
+
+            sendError(
+                    response,
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    e.getMessage()
+            );
+
             return;
         }
 
         try {
-            HitService.HitResult result = hitService.hit(
-                    dto, userId, idempotencyKey, 0
+
+            IdempotencyService.ExecutionResponse result =
+                    idempotencyService.executeSingle(
+                            dto,
+                            userId,
+                            idempotencyKey
+                    );
+
+            writeExecutionResponse(response, result);
+
+        } catch (IdempotencyConflictException e) {
+
+            sendError(
+                    response,
+                    HttpServletResponse.SC_CONFLICT,
+                    e.getMessage()
             );
 
-            response.setStatus(HttpServletResponse.SC_CREATED);
-            OBJECT_MAPPER.writeValue(response.getWriter(), result);
-
         } catch (IllegalStateException e) {
-            sendError(response, HttpServletResponse.SC_CONFLICT, e.getMessage());
+
+            sendError(
+                    response,
+                    HttpServletResponse.SC_CONFLICT,
+                    e.getMessage()
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            sendError(
+                    response,
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    e.getMessage()
+            );
         }
     }
 
+    /**
+     * Обработка пакетной проверки.
+     */
     private void handleBatch(
             HttpServletRequest request,
             HttpServletResponse response,
@@ -141,40 +206,67 @@ public class AreaCheckServlet extends HttpServlet {
         List<HitRequestDTO> requests;
 
         try {
+
             requests = OBJECT_MAPPER.readValue(
                     request.getReader(),
-                    OBJECT_MAPPER.getTypeFactory().constructCollectionType(
-                            List.class, HitRequestDTO.class
-                    )
+                    OBJECT_MAPPER.getTypeFactory()
+                            .constructCollectionType(
+                                    List.class,
+                                    HitRequestDTO.class
+                            )
             );
+
         } catch (Exception e) {
-            sendError(response, HttpServletResponse.SC_BAD_REQUEST,
-                    "Некорректный JSON: ожидается массив точек");
+
+            sendError(
+                    response,
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    "Некорректный JSON: ожидается массив точек"
+            );
+
             return;
         }
 
         if (requests == null || requests.isEmpty()) {
-            sendError(response, HttpServletResponse.SC_BAD_REQUEST,
-                    "Список точек пуст");
+
+            sendError(
+                    response,
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    "Список точек пуст"
+            );
+
             return;
         }
 
         if (requests.size() > MAX_BATCH_SIZE) {
-            sendError(response, HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE,
-                    "Размер пакета не должен превышать " + MAX_BATCH_SIZE + " точек");
+
+            sendError(
+                    response,
+                    HttpServletResponse.SC_REQUEST_ENTITY_TOO_LARGE,
+                    "Размер пакета не должен превышать "
+                            + MAX_BATCH_SIZE + " точек"
+            );
+
             return;
         }
 
         for (int i = 0; i < requests.size(); i++) {
+
             HitRequestDTO dto = requests.get(i);
 
             if (dto == null) {
-                sendError(response, HttpServletResponse.SC_BAD_REQUEST,
-                        "Точка с индексом " + i + " не может быть null");
+
+                sendError(
+                        response,
+                        HttpServletResponse.SC_BAD_REQUEST,
+                        "Точка с индексом " + i + " не может быть null"
+                );
+
                 return;
             }
 
-            Set<ConstraintViolation<HitRequestDTO>> violations = validator.validate(dto);
+            Set<ConstraintViolation<HitRequestDTO>> violations =
+                    validator.validate(dto);
 
             if (!violations.isEmpty()) {
                 sendValidationErrors(response, violations);
@@ -183,37 +275,107 @@ public class AreaCheckServlet extends HttpServlet {
         }
 
         UUID idempotencyKey;
+
         try {
+
             idempotencyKey = parseIdempotencyKey(request);
+
         } catch (IllegalArgumentException e) {
-            sendError(response, HttpServletResponse.SC_BAD_REQUEST,
-                    "Некорректный Idempotency-Key: ожидается UUID");
+
+            sendError(
+                    response,
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    e.getMessage()
+            );
+
             return;
         }
 
         try {
-            hitPackageService.save(requests, userId, idempotencyKey, 0);
 
-            response.setStatus(HttpServletResponse.SC_CREATED);
-            OBJECT_MAPPER.writeValue(
-                    response.getWriter(),
-                    new BatchResponse(true, requests.size(),
-                            "Пакет успешно обработан")
+            IdempotencyService.ExecutionResponse result =
+                    idempotencyService.executeBatch(
+                            requests,
+                            userId,
+                            idempotencyKey
+                    );
+
+            writeExecutionResponse(response, result);
+
+        } catch (IdempotencyConflictException e) {
+
+            sendError(
+                    response,
+                    HttpServletResponse.SC_CONFLICT,
+                    e.getMessage()
             );
 
         } catch (IllegalStateException e) {
-            sendError(response, HttpServletResponse.SC_CONFLICT, e.getMessage());
+
+            sendError(
+                    response,
+                    HttpServletResponse.SC_CONFLICT,
+                    e.getMessage()
+            );
+
+        } catch (IllegalArgumentException e) {
+
+            sendError(
+                    response,
+                    HttpServletResponse.SC_BAD_REQUEST,
+                    e.getMessage()
+            );
         }
     }
 
-    private UUID parseIdempotencyKey(HttpServletRequest request) {
-        String header = request.getHeader("Idempotency-Key");
+    /**
+     * Получает UUID, переданный клиентом.
+     *
+     * Сервер никогда не генерирует Idempotency-Key.
+     */
+    private UUID parseIdempotencyKey(
+            HttpServletRequest request
+    ) {
+
+        String header = request.getHeader(IDEMPOTENCY_HEADER);
 
         if (header == null || header.isBlank()) {
-            return UUID.randomUUID();
+
+            throw new IllegalArgumentException(
+                    "Отсутствует заголовок Idempotency-Key"
+            );
         }
 
-        return UUID.fromString(header.trim());
+        String value = header.trim();
+
+        if (!value.matches(
+                "(?i)^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$"
+        )) {
+
+            throw new IllegalArgumentException(
+                    "Некорректный Idempotency-Key: ожидается UUID"
+            );
+        }
+
+        return UUID.fromString(value);
+    }
+
+    /**
+     * Отправляет первоначальный или повторно воспроизведённый ответ.
+     */
+    private void writeExecutionResponse(
+            HttpServletResponse response,
+            IdempotencyService.ExecutionResponse result
+    ) throws IOException {
+
+        response.setStatus(result.status());
+
+        response.setHeader(
+                REPLAY_HEADER,
+                Boolean.toString(result.replayed())
+        );
+
+        response.getWriter().write(result.body());
     }
 
     private void sendValidationErrors(
@@ -227,8 +389,10 @@ public class AreaCheckServlet extends HttpServlet {
                 .map(ConstraintViolation::getMessage)
                 .toList();
 
-        OBJECT_MAPPER.writeValue(response.getWriter(),
-                new ValidationErrorResponse(errors));
+        OBJECT_MAPPER.writeValue(
+                response.getWriter(),
+                new ValidationErrorResponse(errors)
+        );
     }
 
     private void sendError(
@@ -238,10 +402,17 @@ public class AreaCheckServlet extends HttpServlet {
     ) throws IOException {
 
         response.setStatus(status);
-        OBJECT_MAPPER.writeValue(response.getWriter(), new ErrorResponse(message));
+
+        OBJECT_MAPPER.writeValue(
+                response.getWriter(),
+                new ErrorResponse(message)
+        );
     }
 
-    private void prepareResponse(HttpServletResponse response) {
+    private void prepareResponse(
+            HttpServletResponse response
+    ) {
+
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
     }
@@ -249,10 +420,4 @@ public class AreaCheckServlet extends HttpServlet {
     public record ErrorResponse(String error) {}
 
     public record ValidationErrorResponse(List<String> errors) {}
-
-    public record BatchResponse(
-            boolean success,
-            int processed,
-            String message
-    ) {}
 }

@@ -7,17 +7,77 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
 import java.io.IOException;
+import java.util.Map;
+import java.util.Set;
 
 @WebServlet("/api/*")
 public class ControllerServlet extends HttpServlet {
 
-    private static final String HISTORY_SERVLET = "/internal/history";
-    private static final String ADMIN_SERVLET = "/internal/admin";
-    private static final String AUTH_SERVLET = "/internal/auth";
-    private static final String POINTS_SERVLET = "/internal/area-check";
-    private static final String HISTORY_EXPORT_SERVLET = "/internal/history-export";
-    private static final String USER_DRAFT_SERVLET = "/internal/user/draft";
-    private static final String EDITOR_DRAFT_SERVLET = "/internal/editor/draft";
+    private static final String INTERNAL_DISPATCH_ATTRIBUTE =
+            "internalDispatch";
+
+    private record Route(
+            String destination,
+            Set<String> allowedMethods
+    ) {}
+
+    private static final Map<String, Route> ROUTES = Map.ofEntries(
+
+            Map.entry(
+                    "/auth/register",
+                    new Route("/internal/auth/register", Set.of("POST"))
+            ),
+            Map.entry(
+                    "/auth/login",
+                    new Route("/internal/auth/login", Set.of("POST"))
+            ),
+            Map.entry(
+                    "/auth/logout",
+                    new Route("/internal/auth/logout", Set.of("POST"))
+            ),
+
+            Map.entry(
+                    "/user/draft",
+                    new Route("/internal/user/draft", Set.of("GET", "POST"))
+            ),
+
+            Map.entry(
+                    "/admin/draft",
+                    new Route("/internal/editor/draft", Set.of("GET", "POST"))
+            ),
+
+            Map.entry(
+                    "/points",
+                    new Route("/internal/area-check/points", Set.of("POST"))
+            ),
+            Map.entry(
+                    "/points/check",
+                    new Route("/internal/area-check/points/check", Set.of("POST"))
+            ),
+            Map.entry(
+                    "/points/batch",
+                    new Route("/internal/area-check/points/batch", Set.of("POST"))
+            ),
+
+            Map.entry(
+                    "/admin/area",
+                    new Route("/internal/admin/area",
+                            Set.of("GET", "POST", "DELETE"))
+            ),
+
+            Map.entry(
+                    "/history/version",
+                    new Route("/internal/history/version", Set.of("POST"))
+            ),
+            Map.entry(
+                    "/history/result",
+                    new Route("/internal/history/result", Set.of("POST"))
+            ),
+            Map.entry(
+                    "/history/time",
+                    new Route("/internal/history/time", Set.of("POST"))
+            )
+    );
 
     @Override
     protected void service(
@@ -27,135 +87,29 @@ public class ControllerServlet extends HttpServlet {
 
         String path = request.getPathInfo();
 
-        if (path == null || path.isBlank() || path.equals("/")) {
+        if (path == null || path.isBlank() || "/".equals(path)) {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
+            return;
+        }
+
+        Route route = ROUTES.get(path);
+
+        if (route == null) {
+            response.sendError(
+                    HttpServletResponse.SC_NOT_FOUND,
+                    "Unknown API endpoint: " + path
+            );
             return;
         }
 
         String method = request.getMethod();
 
-        switch (path) {
-
-            case "/user/draft" -> {
-                if (!isMethod(method, "GET", "POST")) {
-                    sendMethodNotAllowed(response, "GET, POST");
-                    return;
-                }
-
-                forward(request, response, USER_DRAFT_SERVLET);
-            }
-
-            case "/admin/draft" -> {
-                if (!isMethod(method, "GET", "POST")) {
-                    sendMethodNotAllowed(
-                            response,
-                            "GET, POST"
-                    );
-                    return;
-                }
-
-                forward(request, response, EDITOR_DRAFT_SERVLET);
-            }
-
-            case "/auth/register",
-                 "/auth/login",
-                 "/auth/logout" -> {
-
-                if (!method.equals("POST")) {
-                    sendMethodNotAllowed(response, "POST");
-                    return;
-                }
-
-                String authPath = path.substring("/auth".length());
-
-                forward(
-                        request,
-                        response,
-                        AUTH_SERVLET + authPath
-                );
-            }
-
-            case "/points",
-                 "/points/check",
-                 "/points/batch" -> {
-
-                if (!method.equals("POST")) {
-                    sendMethodNotAllowed(response, "POST");
-                    return;
-                }
-
-                forward(
-                        request,
-                        response,
-                        POINTS_SERVLET + path
-                );
-            }
-
-            case "/admin/area" -> {
-
-                if (!isMethod(method, "GET", "POST", "DELETE")) {
-                    sendMethodNotAllowed(
-                            response,
-                            "GET, POST, DELETE"
-                    );
-                    return;
-                }
-
-                forward(
-                        request,
-                        response,
-                        ADMIN_SERVLET + "/area"
-                );
-            }
-
-            case "/history/export" -> {
-                if (!method.equals("GET")) {
-                    sendMethodNotAllowed(response, "GET");
-                    return;
-                }
-
-                forward(
-                        request,
-                        response,
-                        HISTORY_EXPORT_SERVLET
-                );
-            }
-
-            case "/history/version",
-                 "/history/result",
-                 "/history/time" -> {
-
-                if (!method.equals("POST")) {
-                    sendMethodNotAllowed(response, "POST");
-                    return;
-                }
-
-                forward(
-                        request,
-                        response,
-                        HISTORY_SERVLET
-                                + path.substring("/history".length())
-                );
-            }
-
-            default -> response.sendError(
-                    HttpServletResponse.SC_NOT_FOUND,
-                    "Unknown API endpoint: " + path
-            );
-        }
-    }
-
-    private boolean isMethod(
-            String method,
-            String... allowedMethods
-    ) {
-        for (String allowedMethod : allowedMethods) {
-            if (allowedMethod.equals(method)) {
-                return true;
-            }
+        if (!route.allowedMethods().contains(method)) {
+            sendMethodNotAllowed(response, route.allowedMethods());
+            return;
         }
 
-        return false;
+        forward(request, response, route.destination());
     }
 
     private void forward(
@@ -164,7 +118,7 @@ public class ControllerServlet extends HttpServlet {
             String destination
     ) throws ServletException, IOException {
 
-        request.setAttribute("internalDispatch", true);
+        request.setAttribute(INTERNAL_DISPATCH_ATTRIBUTE, true);
 
         request.getRequestDispatcher(destination)
                 .forward(request, response);
@@ -172,14 +126,16 @@ public class ControllerServlet extends HttpServlet {
 
     private void sendMethodNotAllowed(
             HttpServletResponse response,
-            String allowedMethods
+            Set<String> allowedMethods
     ) throws IOException {
 
-        response.setHeader("Allow", allowedMethods);
+        response.setHeader(
+                "Allow",
+                String.join(", ", allowedMethods)
+        );
 
         response.sendError(
-                HttpServletResponse.SC_METHOD_NOT_ALLOWED,
-                "Allowed methods: " + allowedMethods
+                HttpServletResponse.SC_METHOD_NOT_ALLOWED
         );
     }
 }
