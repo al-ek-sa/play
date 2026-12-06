@@ -1,9 +1,9 @@
 package org.example.servlet;
 
-import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.inject.Inject;
 import jakarta.persistence.OptimisticLockException;
+import jakarta.persistence.PersistenceException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -15,6 +15,7 @@ import org.example.entity.DraftUserEntity;
 import org.example.service.DraftUserService;
 
 import java.io.IOException;
+import java.math.BigDecimal;
 import java.util.Map;
 import java.util.Optional;
 import java.util.Set;
@@ -23,8 +24,7 @@ import java.util.UUID;
 @WebServlet("/internal/user/draft")
 public class DraftUserServlet extends HttpServlet {
 
-    private static final ObjectMapper OBJECT_MAPPER =
-            new ObjectMapper();
+    private static final ObjectMapper JSON = new ObjectMapper();
 
     @Inject
     private DraftUserService draftService;
@@ -32,265 +32,120 @@ public class DraftUserServlet extends HttpServlet {
     @Inject
     private Validator validator;
 
-    /**
-     * Получение пользовательского черновика
-     */
     @Override
-    protected void doGet(
-            HttpServletRequest request,
-            HttpServletResponse response
-    ) throws IOException {
-
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
         configureResponse(response);
-
-        UUID userId = getUserId(request, response);
-
-        if (userId == null) {
-            return;
-        }
+        UUID userId = authenticatedUserId(request, response);
+        if (userId == null) return;
 
         try {
-            Optional<DraftUserEntity> optionalDraft =
-                    draftService.getDraft(userId);
-
-            if (optionalDraft.isEmpty()) {
-                sendError(
-                        response,
-                        HttpServletResponse.SC_NOT_FOUND,
-                        "Черновик не найден"
-                );
+            Optional<DraftUserEntity> optional = draftService.getDraft(userId);
+            if (optional.isEmpty()) {
+                sendError(response, 404, "DRAFT_NOT_FOUND", "Черновик не найден");
                 return;
             }
 
-            DraftUserEntity draft = optionalDraft.get();
-
-            response.setStatus(HttpServletResponse.SC_OK);
-
-            OBJECT_MAPPER.writeValue(
-                    response.getWriter(),
-                    Map.of(
-                            "x", draft.getX(),
-                            "y", draft.getY(),
-                            "r", draft.getR(),
-                            "version", draft.getVersion()
-                    )
-            );
-
+            DraftUserEntity draft = optional.get();
+            JSON.writeValue(response.getWriter(), Map.of(
+                    "x", draft.getX(),
+                    "y", draft.getY(),
+                    "r", draft.getR(),
+                    "version", draft.getVersion()
+            ));
         } catch (SecurityException e) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_FORBIDDEN,
-                    e.getMessage()
-            );
-
+            sendError(response, 403, "FORBIDDEN", e.getMessage());
         } catch (IllegalArgumentException e) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_BAD_REQUEST,
-                    e.getMessage()
-            );
-
+            sendError(response, 404, "USER_NOT_FOUND", e.getMessage());
         } catch (Exception e) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
-                    "Не удалось получить черновик"
-            );
+            sendError(response, 500, "INTERNAL_ERROR", "Не удалось получить черновик");
         }
     }
 
-    /**
-     * Создание или обновление пользовательского черновика
-     */
     @Override
-    protected void doPost(
-            HttpServletRequest request,
-            HttpServletResponse response
-    ) throws IOException {
-
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
         configureResponse(response);
+        UUID userId = authenticatedUserId(request, response);
+        if (userId == null) return;
 
-        UUID userId = getUserId(request, response);
-
-        if (userId == null) {
-            return;
-        }
-
-        JsonNode json;
-
+        DraftRequest body;
         try {
-            json = OBJECT_MAPPER.readTree(request.getReader());
-
-        } catch (IOException e) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_BAD_REQUEST,
-                    "Некорректный JSON"
-            );
-            return;
-        }
-
-        if (json == null || !json.isObject()) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_BAD_REQUEST,
-                    "Ожидается JSON-объект"
-            );
-            return;
-        }
-
-        DraftUserDTO draftDTO;
-
-        try {
-            draftDTO = OBJECT_MAPPER.treeToValue(
-                    json,
-                    DraftUserDTO.class
-            );
-
+            body = JSON.readValue(request.getReader(), DraftRequest.class);
         } catch (Exception e) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_BAD_REQUEST,
-                    "Некорректные данные черновика"
-            );
+            sendError(response, 400, "INVALID_JSON", "Некорректный JSON");
             return;
         }
 
-        Set<ConstraintViolation<DraftUserDTO>> violations =
-                validator.validate(draftDTO);
+        if (body == null) {
+            sendError(response, 400, "INVALID_DATA", "Тело запроса обязательно");
+            return;
+        }
 
+        DraftUserDTO dto = new DraftUserDTO(body.x, body.y, body.r);
+        Set<ConstraintViolation<DraftUserDTO>> violations = validator.validate(dto);
         if (!violations.isEmpty()) {
-            String errorMessage = violations.stream()
-                    .map(ConstraintViolation::getMessage)
-                    .findFirst()
-                    .orElse("Ошибка валидации");
-
-            sendError(
-                    response,
-                    HttpServletResponse.SC_BAD_REQUEST,
-                    errorMessage
-            );
+            sendError(response, 400, "VALIDATION_ERROR", violations.stream()
+                    .map(ConstraintViolation::getMessage).findFirst().orElse("Ошибка валидации"));
             return;
         }
 
-        Long expectedVersion = null;
-
-        JsonNode versionNode = json.get("version");
-
-        if (versionNode != null && !versionNode.isNull()) {
-
-            if (!versionNode.canConvertToLong()
-                    || versionNode.longValue() < 0) {
-
-                sendError(
-                        response,
-                        HttpServletResponse.SC_BAD_REQUEST,
-                        "Некорректная версия черновика"
-                );
-                return;
-            }
-
-            expectedVersion = versionNode.longValue();
+        if (body.version != null && body.version < 0) {
+            sendError(response, 400, "INVALID_VERSION", "Некорректная версия черновика");
+            return;
         }
 
         try {
-            long version = draftService.saveOrUpdate(
-                    draftDTO,
-                    userId,
-                    expectedVersion
-            );
-
-            response.setStatus(HttpServletResponse.SC_OK);
-
-            OBJECT_MAPPER.writeValue(
-                    response.getWriter(),
-                    Map.of(
-                            "message", "Черновик успешно сохранён",
-                            "version", version
-                    )
-            );
-
+            long version = draftService.saveOrUpdate(dto, userId, body.version);
+            JSON.writeValue(response.getWriter(), Map.of(
+                    "success", true,
+                    "version", version,
+                    "message", "Черновик сохранён"
+            ));
         } catch (OptimisticLockException e) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_CONFLICT,
-                    e.getMessage()
-            );
-
+            sendError(response, 409, "DRAFT_VERSION_CONFLICT", e.getMessage());
+        } catch (PersistenceException e) {
+            sendError(response, 409, "DRAFT_VERSION_CONFLICT", "Черновик уже создан или изменён в другой вкладке");
         } catch (SecurityException e) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_FORBIDDEN,
-                    e.getMessage()
-            );
-
+            sendError(response, 403, "FORBIDDEN", e.getMessage());
         } catch (IllegalArgumentException e) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_BAD_REQUEST,
-                    e.getMessage()
-            );
-
+            sendError(response, 400, "INVALID_DATA", e.getMessage());
         } catch (Exception e) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
-                    "Не удалось сохранить черновик"
-            );
+            sendError(response, 500, "INTERNAL_ERROR", "Не удалось сохранить черновик");
         }
     }
 
-    /**
-     * Получение идентификатора пользователя из HTTP-сессии
-     */
-    private UUID getUserId(
-            HttpServletRequest request,
-            HttpServletResponse response
-    ) throws IOException {
-
+    private UUID authenticatedUserId(HttpServletRequest request, HttpServletResponse response) throws IOException {
         var session = request.getSession(false);
-
-        if (session == null) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_UNAUTHORIZED,
-                    "Необходимо авторизоваться"
-            );
+        Object value = session == null ? null : session.getAttribute("userId");
+        if (value == null) {
+            sendError(response, 401, "UNAUTHORIZED", "Необходимо авторизоваться");
             return null;
         }
-
-        Object sessionUserId = session.getAttribute("userId");
-
-        if (!(sessionUserId instanceof UUID userId)) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_UNAUTHORIZED,
-                    "Необходимо авторизоваться"
-            );
+        try {
+            return value instanceof UUID uuid ? uuid : UUID.fromString(value.toString());
+        } catch (IllegalArgumentException e) {
+            sendError(response, 401, "UNAUTHORIZED", "Некорректная сессия пользователя");
             return null;
         }
-
-        return userId;
     }
 
-    private void configureResponse(
-            HttpServletResponse response
-    ) {
+    private void configureResponse(HttpServletResponse response) {
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
     }
 
-    private void sendError(
-            HttpServletResponse response,
-            int status,
-            String message
-    ) throws IOException {
-
+    private void sendError(HttpServletResponse response, int status, String code, String message) throws IOException {
         response.setStatus(status);
+        JSON.writeValue(response.getWriter(), Map.of(
+                "success", false,
+                "code", code,
+                "message", message == null ? "Ошибка запроса" : message
+        ));
+    }
 
-        OBJECT_MAPPER.writeValue(
-                response.getWriter(),
-                Map.of("error", message)
-        );
+    public static class DraftRequest {
+        public BigDecimal x;
+        public BigDecimal y;
+        public BigDecimal r;
+        public Long version;
     }
 }

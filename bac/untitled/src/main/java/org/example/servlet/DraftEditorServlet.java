@@ -5,13 +5,13 @@ import jakarta.json.bind.Jsonb;
 import jakarta.json.bind.JsonbBuilder;
 import jakarta.json.bind.JsonbException;
 import jakarta.persistence.OptimisticLockException;
+import jakarta.persistence.PersistenceException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
-
 import org.example.dto.DraftEditorDTO;
 import org.example.entity.DraftEditorEntity;
 import org.example.service.DraftEditorService;
@@ -28,7 +28,6 @@ import java.util.stream.Collectors;
 public class DraftEditorServlet extends HttpServlet {
 
     private static final String SESSION_USER_ID = "userId";
-
     private final Jsonb jsonb = JsonbBuilder.create();
 
     @Inject
@@ -37,265 +36,120 @@ public class DraftEditorServlet extends HttpServlet {
     @Inject
     private Validator validator;
 
-    /**
-     * Получение черновика редактора
-     */
     @Override
-    protected void doGet(
-            HttpServletRequest request,
-            HttpServletResponse response
-    ) throws IOException {
-
+    protected void doGet(HttpServletRequest request, HttpServletResponse response) throws IOException {
         configureResponse(response);
+        UUID userId = authenticatedUserId(request, response);
+        if (userId == null) return;
 
         try {
-            UUID userId = getUserId(request);
-
-            Optional<DraftEditorEntity> optionalDraft =
-                    draftService.getDraft(userId);
-
-            if (optionalDraft.isEmpty()) {
-                sendError(
-                        response,
-                        HttpServletResponse.SC_NOT_FOUND,
-                        "DRAFT_NOT_FOUND",
-                        "Черновик не найден"
-                );
+            Optional<DraftEditorEntity> optional = draftService.getDraft(userId);
+            if (optional.isEmpty()) {
+                sendError(response, 404, "DRAFT_NOT_FOUND", "Черновик не найден");
                 return;
             }
 
-            DraftEditorEntity draft = optionalDraft.get();
-
-            response.setStatus(HttpServletResponse.SC_OK);
-
-            jsonb.toJson(
-                    Map.of(
-                            "success", true,
-                            "offsetX", draft.getOffsetX(),
-                            "offsetY", draft.getOffsetY(),
-                            "rotation", draft.getRotation(),
-                            "version", draft.getVersion()
-                    ),
-                    response.getWriter()
-            );
-
+            DraftEditorEntity draft = optional.get();
+            jsonb.toJson(Map.of(
+                    "success", true,
+                    "offsetX", draft.getOffsetX(),
+                    "offsetY", draft.getOffsetY(),
+                    "rotation", draft.getRotation(),
+                    "version", draft.getVersion()
+            ), response.getWriter());
         } catch (SecurityException e) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_FORBIDDEN,
-                    "FORBIDDEN",
-                    e.getMessage()
-            );
-
+            sendError(response, 403, "FORBIDDEN", e.getMessage());
         } catch (IllegalArgumentException e) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_UNAUTHORIZED,
-                    "UNAUTHORIZED",
-                    e.getMessage()
-            );
-
+            sendError(response, 404, "USER_NOT_FOUND", e.getMessage());
         } catch (Exception e) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
-                    "INTERNAL_ERROR",
-                    "Ошибка получения черновика"
-            );
+            sendError(response, 500, "INTERNAL_ERROR", "Ошибка получения черновика");
         }
     }
 
-    /**
-     * Создание или обновление черновика редактора
-     */
     @Override
-    protected void doPost(
-            HttpServletRequest request,
-            HttpServletResponse response
-    ) throws IOException {
-
+    protected void doPost(HttpServletRequest request, HttpServletResponse response) throws IOException {
         configureResponse(response);
+        UUID userId = authenticatedUserId(request, response);
+        if (userId == null) return;
+
+        DraftRequest body;
+        try {
+            body = jsonb.fromJson(request.getReader(), DraftRequest.class);
+        } catch (JsonbException e) {
+            sendError(response, 400, "INVALID_JSON", "Некорректный JSON");
+            return;
+        }
+
+        if (body == null || body.offsetX == null || body.offsetY == null || body.rotation == null) {
+            sendError(response, 400, "INVALID_DATA", "Необходимо заполнить все поля");
+            return;
+        }
+        if (body.version != null && body.version < 0) {
+            sendError(response, 400, "INVALID_VERSION", "Некорректная версия черновика");
+            return;
+        }
+
+        DraftEditorDTO dto = new DraftEditorDTO(body.offsetX, body.offsetY, body.rotation);
+        Set<ConstraintViolation<DraftEditorDTO>> violations = validator.validate(dto);
+        if (!violations.isEmpty()) {
+            sendError(response, 400, "VALIDATION_ERROR", violations.stream()
+                    .map(ConstraintViolation::getMessage).collect(Collectors.joining("; ")));
+            return;
+        }
 
         try {
-            UUID userId = getUserId(request);
-
-            DraftRequest draftRequest;
-
-            try {
-                draftRequest = jsonb.fromJson(
-                        request.getReader(),
-                        DraftRequest.class
-                );
-            } catch (JsonbException e) {
-                sendError(
-                        response,
-                        HttpServletResponse.SC_BAD_REQUEST,
-                        "INVALID_JSON",
-                        "Некорректный JSON"
-                );
-                return;
-            }
-
-            if (draftRequest == null
-                    || draftRequest.offsetX == null
-                    || draftRequest.offsetY == null
-                    || draftRequest.rotation == null) {
-
-                sendError(
-                        response,
-                        HttpServletResponse.SC_BAD_REQUEST,
-                        "INVALID_DATA",
-                        "Необходимо заполнить все поля"
-                );
-                return;
-            }
-
-            DraftEditorDTO draftDTO = new DraftEditorDTO(
-                    draftRequest.offsetX,
-                    draftRequest.offsetY,
-                    draftRequest.rotation,
-                    draftRequest.version
-            );
-
-            Set<ConstraintViolation<DraftEditorDTO>> violations =
-                    validator.validate(draftDTO);
-
-            if (!violations.isEmpty()) {
-                String message = violations.stream()
-                        .map(ConstraintViolation::getMessage)
-                        .collect(Collectors.joining("; "));
-
-                sendError(
-                        response,
-                        HttpServletResponse.SC_BAD_REQUEST,
-                        "VALIDATION_ERROR",
-                        message
-                );
-                return;
-            }
-
-            long version = draftService.saveOrUpdate(
-                    draftDTO,
-                    userId,
-                    draftRequest.version
-            );
-
-            response.setStatus(HttpServletResponse.SC_OK);
-
-            jsonb.toJson(
-                    Map.of(
-                            "success", true,
-                            "version", version,
-                            "message", "Черновик успешно сохранён"
-                    ),
-                    response.getWriter()
-            );
-
+            long version = draftService.saveOrUpdate(dto, userId, body.version);
+            jsonb.toJson(Map.of(
+                    "success", true,
+                    "version", version,
+                    "message", "Черновик сохранён"
+            ), response.getWriter());
         } catch (OptimisticLockException e) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_CONFLICT,
-                    "DRAFT_VERSION_CONFLICT",
-                    e.getMessage()
-            );
-
+            sendError(response, 409, "DRAFT_VERSION_CONFLICT", e.getMessage());
+        } catch (PersistenceException e) {
+            sendError(response, 409, "DRAFT_VERSION_CONFLICT", "Черновик уже создан или изменён в другой вкладке");
         } catch (SecurityException e) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_FORBIDDEN,
-                    "FORBIDDEN",
-                    e.getMessage()
-            );
-
+            sendError(response, 403, "FORBIDDEN", e.getMessage());
         } catch (IllegalArgumentException e) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_UNAUTHORIZED,
-                    "UNAUTHORIZED",
-                    e.getMessage()
-            );
-
+            sendError(response, 400, "INVALID_DATA", e.getMessage());
         } catch (Exception e) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
-                    "INTERNAL_ERROR",
-                    "Ошибка сохранения черновика"
-            );
+            sendError(response, 500, "INTERNAL_ERROR", "Ошибка сохранения черновика");
         }
     }
 
-    /**
-     * Получение идентификатора пользователя из HTTP-сессии
-     */
-    private UUID getUserId(HttpServletRequest request) {
-
+    private UUID authenticatedUserId(HttpServletRequest request, HttpServletResponse response) throws IOException {
         var session = request.getSession(false);
-
-        if (session == null) {
-            throw new IllegalArgumentException(
-                    "Необходима авторизация"
-            );
+        Object value = session == null ? null : session.getAttribute(SESSION_USER_ID);
+        if (value == null) {
+            sendError(response, 401, "UNAUTHORIZED", "Необходимо авторизоваться");
+            return null;
         }
-
-        Object userId = session.getAttribute(SESSION_USER_ID);
-
-        if (userId == null) {
-            throw new IllegalArgumentException(
-                    "Пользователь не авторизован"
-            );
-        }
-
-        if (userId instanceof UUID uuid) {
-            return uuid;
-        }
-
         try {
-            return UUID.fromString(userId.toString());
+            return value instanceof UUID uuid ? uuid : UUID.fromString(value.toString());
         } catch (IllegalArgumentException e) {
-            throw new IllegalArgumentException(
-                    "Некорректный идентификатор пользователя"
-            );
+            sendError(response, 401, "UNAUTHORIZED", "Некорректный идентификатор пользователя");
+            return null;
         }
     }
 
-    private void configureResponse(
-            HttpServletResponse response
-    ) {
+    private void configureResponse(HttpServletResponse response) {
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
     }
 
-    private void sendError(
-            HttpServletResponse response,
-            int status,
-            String code,
-            String message
-    ) throws IOException {
-
+    private void sendError(HttpServletResponse response, int status, String code, String message) throws IOException {
         response.setStatus(status);
-
-        jsonb.toJson(
-                Map.of(
-                        "success", false,
-                        "code", code,
-                        "message", message
-                ),
-                response.getWriter()
-        );
+        jsonb.toJson(Map.of(
+                "success", false,
+                "code", code,
+                "message", message == null ? "Ошибка запроса" : message
+        ), response.getWriter());
     }
 
-    /**
-     * Данные запроса на создание или обновление черновика
-     */
     public static class DraftRequest {
-
         public BigDecimal offsetX;
-
         public BigDecimal offsetY;
-
         public BigDecimal rotation;
-
         public Long version;
     }
 }

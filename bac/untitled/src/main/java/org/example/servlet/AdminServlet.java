@@ -2,6 +2,7 @@ package org.example.servlet;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import jakarta.inject.Inject;
+import jakarta.persistence.PersistenceException;
 import jakarta.servlet.annotation.WebServlet;
 import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
@@ -9,299 +10,161 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import org.example.dto.AreaDTO;
+import org.example.entity.AreaVersionEntity;
 import org.example.service.AdminService;
-import org.example.service.HistoryAreaService;
 
 import java.io.IOException;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 
-/**
- * Сервлет для административных операций:
- * создание области, получение истории версий,
- * удаление отдельной версии и очистка истории.
- */
 @WebServlet("/internal/admin/area")
 public class AdminServlet extends HttpServlet {
 
-    private static final ObjectMapper OBJECT_MAPPER =
-            new ObjectMapper();
+    private static final ObjectMapper JSON = new ObjectMapper();
 
     @Inject
     private AdminService adminService;
 
     @Inject
-    private HistoryAreaService historyAreaService;
-
-    @Inject
     private Validator validator;
 
     @Override
-    protected void doPost(
-            HttpServletRequest request,
-            HttpServletResponse response
-    ) throws IOException {
-
+    protected void doGet(HttpServletRequest request, HttpServletResponse response)
+            throws IOException {
         configureResponse(response);
-
-        UUID userId = getAuthenticatedUserId(request, response);
-
-        if (userId == null) {
-            return;
-        }
-
-        AreaDTO areaDTO;
+        UUID userId = authenticatedUserId(request, response);
+        if (userId == null) return;
 
         try {
-            areaDTO = OBJECT_MAPPER.readValue(
-                    request.getReader(),
-                    AreaDTO.class
-            );
-        } catch (IOException e) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_BAD_REQUEST,
-                    "Некорректный JSON"
-            );
-            return;
-        }
-
-        Set<ConstraintViolation<AreaDTO>> violations =
-                validator.validate(areaDTO);
-
-        if (!violations.isEmpty()) {
-            String errorMessage = violations.stream()
-                    .map(ConstraintViolation::getMessage)
-                    .findFirst()
-                    .orElse("Ошибка валидации");
-
-            sendError(
-                    response,
-                    HttpServletResponse.SC_BAD_REQUEST,
-                    errorMessage
-            );
-            return;
-        }
-
-        try {
-            adminService.saveArea(areaDTO, userId);
-
-            sendMessage(
-                    response,
-                    HttpServletResponse.SC_CREATED,
-                    "Область успешно создана"
-            );
-
-        } catch (SecurityException e) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_FORBIDDEN,
-                    e.getMessage()
-            );
-
-        } catch (IllegalArgumentException e) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_BAD_REQUEST,
-                    e.getMessage()
-            );
-
-        } catch (Exception e) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
-                    "Внутренняя ошибка сервера"
-            );
-        }
-    }
-
-    @Override
-    protected void doGet(
-            HttpServletRequest request,
-            HttpServletResponse response
-    ) throws IOException {
-
-        configureResponse(response);
-
-        UUID userId = getAuthenticatedUserId(request, response);
-
-        if (userId == null) {
-            return;
-        }
-
-        try {
-            var history = historyAreaService.findAllByUser(userId);
+            AreaVersionEntity area = adminService.getCurrentArea(userId);
+            if (area == null) {
+                sendError(response, 404, "ACTIVE_AREA_NOT_FOUND", "Активная область ещё не создана");
+                return;
+            }
 
             response.setStatus(HttpServletResponse.SC_OK);
-
-            OBJECT_MAPPER.writeValue(
-                    response.getWriter(),
-                    history
-            );
-
+            JSON.writeValue(response.getWriter(), Map.of(
+                    "id", area.getId().toString(),
+                    "version", area.getVersion(),
+                    "offsetX", area.getOffsetX(),
+                    "offsetY", area.getOffsetY(),
+                    "rotation", area.getRotation(),
+                    "createdAt", area.getCreatedAt().toString()
+            ));
         } catch (SecurityException e) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_FORBIDDEN,
-                    e.getMessage()
-            );
-
+            sendError(response, 403, "FORBIDDEN", e.getMessage());
+        } catch (IllegalArgumentException e) {
+            sendError(response, 404, "USER_NOT_FOUND", e.getMessage());
         } catch (Exception e) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
-                    "Не удалось получить историю областей"
-            );
+            sendError(response, 500, "INTERNAL_ERROR", "Не удалось получить активную область");
         }
     }
 
     @Override
-    protected void doDelete(
-            HttpServletRequest request,
-            HttpServletResponse response
-    ) throws IOException {
-
+    protected void doPost(HttpServletRequest request, HttpServletResponse response)
+            throws IOException {
         configureResponse(response);
+        UUID userId = authenticatedUserId(request, response);
+        if (userId == null) return;
 
-        UUID userId = getAuthenticatedUserId(request, response);
+        AreaDTO dto;
+        try {
+            dto = JSON.readValue(request.getReader(), AreaDTO.class);
+        } catch (Exception e) {
+            sendError(response, 400, "INVALID_JSON", "Некорректный JSON");
+            return;
+        }
 
-        if (userId == null) {
+        if (dto == null) {
+            sendError(response, 400, "INVALID_DATA", "Тело запроса обязательно");
+            return;
+        }
+
+        Set<ConstraintViolation<AreaDTO>> violations = validator.validate(dto);
+        if (!violations.isEmpty()) {
+            sendError(response, 400, "VALIDATION_ERROR", violations.stream()
+                    .map(ConstraintViolation::getMessage)
+                    .findFirst().orElse("Ошибка валидации"));
             return;
         }
 
         try {
-            String versionParameter = request.getParameter("version");
-
-            if (versionParameter == null) {
-                historyAreaService.clear(userId);
-
-                sendMessage(
-                        response,
-                        HttpServletResponse.SC_OK,
-                        "История областей успешно очищена"
-                );
-
-                return;
-            }
-
-            int version;
-
-            try {
-                version = Integer.parseInt(versionParameter);
-
-                if (version < 1) {
-                    throw new NumberFormatException();
-                }
-
-            } catch (NumberFormatException e) {
-                sendError(
-                        response,
-                        HttpServletResponse.SC_BAD_REQUEST,
-                        "Некорректный номер версии"
-                );
-                return;
-            }
-
-            adminService.deleteArea(version, userId);
-
-            sendMessage(
-                    response,
-                    HttpServletResponse.SC_OK,
-                    "Версия области успешно удалена"
-            );
-
+            int version = adminService.saveArea(dto, userId);
+            response.setStatus(HttpServletResponse.SC_CREATED);
+            JSON.writeValue(response.getWriter(), Map.of(
+                    "success", true,
+                    "version", version,
+                    "message", "Область опубликована"
+            ));
         } catch (SecurityException e) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_FORBIDDEN,
-                    e.getMessage()
-            );
-
+            sendError(response, 403, "FORBIDDEN", e.getMessage());
         } catch (IllegalArgumentException e) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_BAD_REQUEST,
-                    e.getMessage()
-            );
-
+            sendError(response, 400, "INVALID_DATA", e.getMessage());
         } catch (Exception e) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
-                    "Ошибка при удалении области"
-            );
+            sendError(response, 500, "INTERNAL_ERROR", "Не удалось сохранить область");
         }
     }
 
-    /**
-     * Проверяет наличие авторизованной сессии
-     */
-    private UUID getAuthenticatedUserId(
-            HttpServletRequest request,
-            HttpServletResponse response
-    ) throws IOException {
+    @Override
+    protected void doDelete(HttpServletRequest request, HttpServletResponse response)
+            throws IOException {
+        configureResponse(response);
+        UUID userId = authenticatedUserId(request, response);
+        if (userId == null) return;
 
+        String value = request.getParameter("version");
+        if (value == null || value.isBlank()) {
+            sendError(response, 400, "VERSION_REQUIRED", "Укажите номер версии для удаления");
+            return;
+        }
+
+        try {
+            int version = Integer.parseInt(value);
+            if (version < 1) throw new NumberFormatException();
+            adminService.deleteArea(version, userId);
+            JSON.writeValue(response.getWriter(), Map.of("success", true, "message", "Версия удалена"));
+        } catch (NumberFormatException e) {
+            sendError(response, 400, "INVALID_VERSION", "Некорректный номер версии");
+        } catch (SecurityException e) {
+            sendError(response, 403, "FORBIDDEN", e.getMessage());
+        } catch (IllegalArgumentException e) {
+            sendError(response, 404, "NOT_FOUND", e.getMessage());
+        } catch (PersistenceException e) {
+            sendError(response, 409, "AREA_IN_USE", "Версия используется в истории проверок и не может быть удалена");
+        } catch (Exception e) {
+            sendError(response, 500, "INTERNAL_ERROR", "Не удалось удалить версию области");
+        }
+    }
+
+    private UUID authenticatedUserId(HttpServletRequest request, HttpServletResponse response)
+            throws IOException {
         var session = request.getSession(false);
-
-        if (session == null) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_UNAUTHORIZED,
-                    "Необходимо авторизоваться"
-            );
+        Object value = session == null ? null : session.getAttribute("userId");
+        if (value == null) {
+            sendError(response, 401, "UNAUTHORIZED", "Необходимо авторизоваться");
             return null;
         }
-
-        Object sessionUserId = session.getAttribute("userId");
-
-        if (!(sessionUserId instanceof UUID userId)) {
-            sendError(
-                    response,
-                    HttpServletResponse.SC_UNAUTHORIZED,
-                    "Необходимо авторизоваться"
-            );
+        try {
+            return value instanceof UUID uuid ? uuid : UUID.fromString(value.toString());
+        } catch (IllegalArgumentException e) {
+            sendError(response, 401, "UNAUTHORIZED", "Некорректная сессия пользователя");
             return null;
         }
-
-        return userId;
     }
 
-    private void configureResponse(
-            HttpServletResponse response
-    ) {
+    private void configureResponse(HttpServletResponse response) {
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
     }
 
-    private void sendError(
-            HttpServletResponse response,
-            int status,
-            String message
-    ) throws IOException {
-
+    private void sendError(HttpServletResponse response, int status, String code, String message)
+            throws IOException {
         response.setStatus(status);
-
-        OBJECT_MAPPER.writeValue(
-                response.getWriter(),
-                new ErrorResponse(message)
-        );
+        JSON.writeValue(response.getWriter(), Map.of(
+                "success", false,
+                "code", code,
+                "message", message == null ? "Ошибка запроса" : message
+        ));
     }
-
-    private void sendMessage(
-            HttpServletResponse response,
-            int status,
-            String message
-    ) throws IOException {
-
-        response.setStatus(status);
-
-        OBJECT_MAPPER.writeValue(
-                response.getWriter(),
-                new MessageResponse(message)
-        );
-    }
-
-    public record ErrorResponse(String error) {}
-
-    public record MessageResponse(String message) {}
 }

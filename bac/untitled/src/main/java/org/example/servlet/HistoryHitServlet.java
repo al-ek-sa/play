@@ -47,6 +47,29 @@ public class HistoryHitServlet extends HttpServlet {
         }
     }
 
+
+    @Override
+    protected void doDelete(HttpServletRequest request, HttpServletResponse response)
+            throws IOException {
+        response.setContentType("application/json");
+        response.setCharacterEncoding("UTF-8");
+
+        UUID userId = getAuthenticatedUserId(request, response);
+        if (userId == null) return;
+
+        try {
+            historyService.clear(userId);
+            response.setStatus(HttpServletResponse.SC_OK);
+            response.getWriter().write("{\"success\":true,\"message\":\"История очищена\"}");
+        } catch (SecurityException e) {
+            writeError(response, HttpServletResponse.SC_FORBIDDEN, e.getMessage());
+        } catch (IllegalArgumentException e) {
+            writeError(response, HttpServletResponse.SC_BAD_REQUEST, e.getMessage());
+        } catch (Exception e) {
+            writeError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR, "Не удалось очистить историю");
+        }
+    }
+
     private void version(HttpServletRequest request, HttpServletResponse response, UUID userId) throws IOException {
 
         try {

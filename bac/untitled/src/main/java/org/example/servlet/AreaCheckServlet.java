@@ -191,6 +191,11 @@ public class AreaCheckServlet extends HttpServlet {
                     HttpServletResponse.SC_BAD_REQUEST,
                     e.getMessage()
             );
+        } catch (SecurityException e) {
+            sendError(response, HttpServletResponse.SC_FORBIDDEN, e.getMessage());
+        } catch (Exception e) {
+            sendError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+                    "Внутренняя ошибка при проверке точки");
         }
     }
 
@@ -325,6 +330,11 @@ public class AreaCheckServlet extends HttpServlet {
                     HttpServletResponse.SC_BAD_REQUEST,
                     e.getMessage()
             );
+        } catch (SecurityException e) {
+            sendError(response, HttpServletResponse.SC_FORBIDDEN, e.getMessage());
+        } catch (Exception e) {
+            sendError(response, HttpServletResponse.SC_INTERNAL_SERVER_ERROR,
+                    "Внутренняя ошибка при пакетной проверке");
         }
     }
 
