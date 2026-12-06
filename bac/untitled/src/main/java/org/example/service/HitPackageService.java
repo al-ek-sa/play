@@ -58,8 +58,8 @@ public class HitPackageService {
         }
 
         if (user.getRole() == UserStatus.ADMIN) {
-            throw new IllegalStateException(
-                    "Нет прав пользовательского аккаунта"
+            throw new SecurityException(
+                    "Проверка точек доступна только пользователям"
             );
         }
 

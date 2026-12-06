@@ -10,6 +10,7 @@ import org.example.entity.UserEntity;
 import org.example.repository.HitRepository;
 import org.example.repository.UserRepository;
 import org.example.status.UserStatus;
+import org.example.websocket.HistoryNotificationService;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -28,6 +29,9 @@ public class HistoryHitService {
 
     @Inject
     private UserRepository userRepository;
+
+    @Inject
+    private HistoryNotificationService historyNotificationService;
 
     /**
      * Получение всей истории пользователя.
@@ -163,6 +167,7 @@ public class HistoryHitService {
         }
 
         hitRepository.clear(user);
+        historyNotificationService.notifyHistoryUpdated(userId);
     }
 
     /**
@@ -215,7 +220,10 @@ public class HistoryHitService {
                 "R",
                 "Result",
                 "Created At",
-                "Area Version"
+                "Area Version",
+                "Offset X",
+                "Offset Y",
+                "Rotation"
         );
 
         try {
@@ -227,7 +235,10 @@ public class HistoryHitService {
                             hit.getR(),
                             hit.isHit() ? "HIT" : "MISS",
                             hit.getCreatedAt(),
-                            hit.getAreaVersion().getVersion()
+                            hit.getAreaVersion().getVersion(),
+                            hit.getAreaVersion().getOffsetX(),
+                            hit.getAreaVersion().getOffsetY(),
+                            hit.getAreaVersion().getRotation()
                     );
                 } catch (IOException e) {
                     throw new UncheckedIOException(e);

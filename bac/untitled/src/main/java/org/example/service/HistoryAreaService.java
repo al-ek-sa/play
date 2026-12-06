@@ -9,11 +9,12 @@ import org.example.repository.AreaVersionRepository;
 import org.example.repository.UserRepository;
 import org.example.status.UserStatus;
 
+import java.util.List;
 import java.util.UUID;
-import java.util.stream.Stream;
 
 @ApplicationScoped
 public class HistoryAreaService {
+
     @Inject
     private AreaVersionRepository areaVersionRepository;
 
@@ -21,44 +22,28 @@ public class HistoryAreaService {
     private UserRepository userRepository;
 
     @Transactional
-    public Stream<AreaVersionEntity> findAllByUser(UUID userId) {
-        UserEntity user = findUser(userId);
-
+    public List<AreaVersionEntity> findAllByUser(UUID userId) {
+        UserEntity user = findAdmin(userId);
         return areaVersionRepository.findAllByAuthor(user);
     }
 
-    @Transactional
-    public void clear(UUID userId) {
-        UserEntity user = findUser(userId);
-
-        areaVersionRepository.clear(user);
-    }
-
-    private UserEntity findUser(UUID userId) {
+    private UserEntity findAdmin(UUID userId) {
         if (userId == null) {
-            throw new IllegalArgumentException(
-                    "User ID must not be null"
-            );
+            throw new IllegalArgumentException("User ID must not be null");
         }
 
         UserEntity user = userRepository.findById(userId);
 
         if (user == null) {
-            throw new IllegalArgumentException(
-                    "Пользователь не найден"
-            );
+            throw new IllegalArgumentException("Пользователь не найден");
         }
 
         if (user.getRole() != UserStatus.ADMIN) {
-            throw new SecurityException(
-                    "Недостаточно прав для просмотра истории"
-            );
+            throw new SecurityException("Недостаточно прав для просмотра истории");
         }
 
         if (!user.isEnabled()) {
-            throw new SecurityException(
-                    "Пользователь заблокирован"
-            );
+            throw new SecurityException("Пользователь заблокирован");
         }
 
         return user;

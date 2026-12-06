@@ -13,6 +13,7 @@ import org.example.figure.Point;
 import org.example.repository.AreaVersionRepository;
 import org.example.repository.HitRepository;
 import org.example.repository.UserRepository;
+import org.example.status.UserStatus;
 import org.example.websocket.HistoryNotificationService;
 
 import java.math.BigDecimal;
@@ -47,6 +48,10 @@ public class HitService {
             throw new IllegalStateException(
                     "Пользователь не найден или отключён"
             );
+        }
+
+        if (user.getRole() != UserStatus.USER) {
+            throw new SecurityException("Проверка точек доступна только пользователям");
         }
 
         AreaVersionEntity areaVersion = areaVersionRepository.findActive();

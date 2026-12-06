@@ -57,7 +57,7 @@ public class DraftEditorService {
         DraftEditorEntity draft = existing.get();
 
         if (expectedVersion == null ||
-                draft.getVersion() != expectedVersion) {
+                draft.getVersion() != expectedVersion.longValue()) {
 
             throw new OptimisticLockException(
                     "Черновик был изменён в другой вкладке. " +

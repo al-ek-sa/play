@@ -7,14 +7,13 @@ import org.example.dto.AreaDTO;
 import org.example.entity.AreaVersionEntity;
 import org.example.entity.UserEntity;
 import org.example.repository.AreaVersionRepository;
+import org.example.repository.DraftEditorRepository;
 import org.example.repository.UserRepository;
 import org.example.status.UserStatus;
+import org.example.websocket.HistoryNotificationService;
 
 import java.util.UUID;
 
-/**
- * сервис только с действиями администратора
- */
 @ApplicationScoped
 public class AdminService {
 
@@ -22,52 +21,92 @@ public class AdminService {
     private AreaVersionRepository areaVersionRepository;
 
     @Inject
+    private DraftEditorRepository draftEditorRepository;
+
+    @Inject
     private UserRepository userRepository;
 
+    @Inject
+    private HistoryNotificationService historyNotificationService;
+
     @Transactional
-    public void saveArea(AreaDTO areaDTO, UUID userId) {
+    public AreaVersionEntity getCurrentArea(UUID userId) {
+        findAdmin(userId);
+        return areaVersionRepository.findActive();
+    }
 
-        UserEntity userEntity = findUser(userId);
+    @Transactional
+    public int saveArea(AreaDTO areaDTO, UUID userId) {
+        UserEntity admin = findAdmin(userId);
 
-        int version = areaVersionRepository.getLastVersion() + 1;
+        areaVersionRepository.deactivateAll();
+
+        int version = areaVersionRepository.nextVersion();
 
         AreaVersionEntity areaVersion = new AreaVersionEntity(
                 version,
                 areaDTO.offsetX(),
                 areaDTO.offsetY(),
                 areaDTO.rotation(),
-                userEntity
+                admin
         );
 
         areaVersionRepository.save(areaVersion);
+
+        draftEditorRepository.deleteForEditor(admin);
+
+        historyNotificationService.notifyHistoryUpdated(userId);
+
+        return version;
     }
 
-    /**
-     * удаление версии определенного редактора с заданной версией
-     * @param version
-     * @param userId
-     */
+    @Transactional
     public void deleteArea(int version, UUID userId) {
-        UserEntity user = findUser(userId);
+        UserEntity admin = findAdmin(userId);
 
-        areaVersionRepository.deleteByVersion(version, user);
+        AreaVersionEntity target = areaVersionRepository
+                .findByVersionAndAuthor(version, admin);
+
+        if (target == null) {
+            throw new IllegalArgumentException("Версия области не найдена");
+        }
+
+        boolean wasActive = target.isActive();
+        int deleted = areaVersionRepository.deleteByVersion(version, admin);
+
+        if (deleted == 0) {
+            throw new IllegalArgumentException("Версия области не найдена");
+        }
+
+        if (wasActive) {
+            AreaVersionEntity latest = areaVersionRepository.findLatest();
+            if (latest != null) {
+                latest.setActive(true);
+            }
+        }
+
+        historyNotificationService.notifyHistoryUpdated(userId);
     }
 
-    private UserEntity findUser(UUID userId) {
-        UserEntity userEntity = userRepository.findById(userId);
+    private UserEntity findAdmin(UUID userId) {
+        if (userId == null) {
+            throw new IllegalArgumentException("User ID is required");
+        }
 
-        if (userEntity == null) {
+        UserEntity user = userRepository.findById(userId);
+
+        if (user == null) {
             throw new IllegalArgumentException("Пользователь не найден");
         }
 
-        if (userEntity.getRole() != UserStatus.ADMIN) {
+        if (user.getRole() != UserStatus.ADMIN) {
             throw new SecurityException("Недостаточно прав");
         }
 
-        if (!userEntity.isEnabled()) {
-            throw new IllegalArgumentException("Пользователь не авторизовался");
+        if (!user.isEnabled()) {
+            throw new SecurityException("Пользователь заблокирован");
         }
 
-        return userEntity;
+        return user;
     }
 }

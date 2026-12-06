@@ -23,8 +23,8 @@ public class AuthService {
     private PasswordHasher hasher;
 
     /**
-     * Вход пользователя.
-     * При успешном входе активность пользователя устанавливается в true
+     * Проверка учётных данных и состояния аккаунта.
+     * Состояние авторизации хранится в HTTP-сессии, а не в поле enabled.
      */
     @Transactional
     public UserEntity login(String userName, String password) {
@@ -37,19 +37,11 @@ public class AuthService {
             );
         }
 
-        if (!hasher.matches(password, user.getPasswordHash())) {
+        if (!hasher.matches(password, user.getPasswordHash()) || !user.isEnabled()) {
             throw new IllegalArgumentException(
                     "Invalid username or password"
             );
         }
-
-        if (user.isEnabled()) {
-            throw new IllegalArgumentException(
-                    "Пользователь уже вошел в аккаунт"
-            );
-        }
-
-        entrance(user);
 
         return user;
     }
@@ -73,15 +65,15 @@ public class AuthService {
 
         userName = userName.trim();
 
-        if (userName.length() > 50) {
+        if (userName.length() < 3 || userName.length() > 32) {
             throw new IllegalArgumentException(
-                    "Username is too long"
+                    "Логин должен содержать от 3 до 32 символов"
             );
         }
 
-        if (password.length() < 8) {
+        if (password.length() < 8 || password.length() > 128) {
             throw new IllegalArgumentException(
-                    "Password must contain at least 8 characters"
+                    "Пароль должен содержать от 8 до 128 символов"
             );
         }
 
@@ -111,36 +103,6 @@ public class AuthService {
         UserEntity user = findUser(userId);
 
         userRepository.delete(user);
-    }
-
-    /**
-     * Выход пользователя из аккаунта
-     */
-    @Transactional
-    public void exit(UUID userId) {
-
-        if (userId == null) {
-            throw new IllegalArgumentException(
-                    "User ID is required"
-            );
-        }
-
-        UserEntity user = userRepository.findById(userId);
-
-        if (user == null) {
-            throw new IllegalStateException(
-                    "Пользователь не найден"
-            );
-        }
-
-        user.setEnabled(false);
-    }
-
-    /**
-     * Устанавливает активность пользователя
-     */
-    private void entrance(UserEntity user) {
-        user.setEnabled(true);
     }
 
     /**
