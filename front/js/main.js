@@ -15,33 +15,54 @@ function installCsrfFetchProtection() {
 
 window.onPointAjax = function onPointAjax(data) {
   if (data.status !== "success") return;
-  const read = id => document.getElementById(id)?.textContent?.trim() ?? "";
+
   const form = document.getElementById("form-lab1");
+  const bySuffix = suffix =>
+    form?.querySelector(`[id$="${suffix}"]`) ||
+    document.querySelector(`[id$="${suffix}"]`);
+  const read = suffix => bySuffix(suffix)?.textContent?.trim() ?? "";
+  const readInput = suffix => {
+    const element = bySuffix(suffix);
+    return element ? Number(element.value) : NaN;
+  };
+
   const validationErrors = form
     ? [...form.querySelectorAll(".field-error")].some(node => node.textContent.trim() !== "")
     : false;
-  if (validationErrors) return;
-  const hitText = read("lastHitValue");
-  if (hitText !== "true" && hitText !== "false") return;
-  window.dispatchEvent(new CustomEvent("point-checked", {
-    detail: {
-      hit: hitText === "true",
-      offsetX: Number(read("lastOffsetXValue") || 0),
-      offsetY: Number(read("lastOffsetYValue") || 0),
-      rotation: Number(read("lastRotationValue") || 0),
-      version: Number(read("lastAreaVersionValue") || 0),
-      x: Number(document.getElementById("field-x")?.value),
-      y: Number((document.getElementById("field-y:input") ||
-        document.querySelector('[id$="field-y:input"]'))?.value),
-      r: Number(document.getElementById("field-r")?.value)
+
+  if (!validationErrors) {
+    const hitText = read("lastHitValue");
+    if (hitText === "true" || hitText === "false") {
+      const queued = window.__activeCanvasPointSnapshot;
+      const point = queued || {
+        x: readInput("field-x"),
+        y: readInput("field-y"),
+        r: readInput("field-r")
+      };
+
+      if ([point.x, point.y, point.r].every(Number.isFinite)) {
+        window.dispatchEvent(new CustomEvent("point-checked", {
+          detail: {
+            x: point.x,
+            y: point.y,
+            r: point.r,
+            hit: hitText === "true",
+            offsetX: Number(read("lastOffsetXValue") || 0),
+            offsetY: Number(read("lastOffsetYValue") || 0),
+            rotation: Number(read("lastRotationValue") || 0),
+            version: Number(read("lastAreaVersionValue") || 0)
+          }
+        }));
+      }
     }
-  }));
+  }
+
+  window.__finishCanvasPointRequest?.();
 };
 
 import { lab1, historyLv } from './user/lab1.js';
 import { auth } from './editor/auth.js';
 import { batch } from './user/file.js';
-import { HistoryWebSocket } from './history/history-websocket.js';
 
 document.addEventListener("DOMContentLoaded", () => {
   installCsrfFetchProtection();
@@ -52,7 +73,6 @@ document.addEventListener("DOMContentLoaded", () => {
   if (isUserPage) {
     lab1();
     historyLv();
-    HistoryWebSocket.connect();
   }
 
   if (document.getElementById("file")) batch();

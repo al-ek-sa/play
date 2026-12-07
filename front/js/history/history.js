@@ -10,6 +10,7 @@ export function history() {
   let currentPage = 1;
   let totalPages = 0;
   let loading = false;
+  let refreshPending = false;
 
   let filters = { result: "true" };
 
@@ -103,6 +104,11 @@ export function history() {
       loading = false;
       if (prevButton) prevButton.disabled = currentPage <= 1 || totalPages === 0;
       if (nextButton) nextButton.disabled = currentPage >= totalPages || totalPages === 0;
+
+      if (refreshPending) {
+        refreshPending = false;
+        void refresh();
+      }
     }
   }
 
@@ -131,6 +137,10 @@ export function history() {
   }
 
   async function refresh() {
+    if (loading) {
+      refreshPending = true;
+      return;
+    }
     await load();
   }
 

@@ -1,6 +1,5 @@
 import { canvas, canvasCoordinates, setCanvasMode } from '../canvas/canvas.js';
 import { history } from '../history/history.js';
-import { HistoryWebSocket } from '../history/history-websocket.js';
 import { userDraft } from './draft.js';
 
 export function lab1() {
@@ -8,7 +7,6 @@ export function lab1() {
   if (!initialForm) return;
 
   const hist = history();
-  HistoryWebSocket.setHistoryRefreshHandler(() => hist.refresh());
 
   const lv1 = canvas("canvas");
   const canvasElement = document.getElementById("canvas");
@@ -18,7 +16,8 @@ export function lab1() {
 
   const getInput = name =>
     document.getElementById(`field-${name}`) ||
-    document.querySelector(`#form-lab1 [name="${name}"]`);
+    document.querySelector(`#form-lab1 [id$="field-${name}"]`) ||
+    document.querySelector(`#form-lab1 [name$="field-${name}"]`);
 
   const getLabel = name => document.getElementById(`label-${name}`);
 
@@ -82,26 +81,69 @@ export function lab1() {
     return Object.values(errors).every(error => !error);
   }
 
-  function submitPoint() {
+  const pointQueue = [];
+  let pointRequestInFlight = false;
+
+  function runNextPointRequest() {
+    if (pointRequestInFlight || pointQueue.length === 0) return;
+
+    const snapshot = pointQueue.shift();
+    const xInput = getInput("x");
+    const yInput = getInput("y");
+    const rInput = getInput("r");
+    const ajaxButton = initialForm.querySelector('[id$="checkPoint"]');
+
+    if (!xInput || !yInput || !rInput || !ajaxButton) {
+      showStatus("Не найдены поля точки или кнопка проверки.");
+      return;
+    }
+
+    xInput.value = String(snapshot.x);
+    yInput.value = String(snapshot.y);
+    rInput.value = String(snapshot.r);
+
     resetFieldErrors();
-    const values = {
-      r: readNumber(getInput("r")),
-      x: readNumber(getInput("x")),
-      y: readNumber(getInput("y"))
-    };
-
-    if (!validate(values)) {
+    if (!validate({ x: readNumber(xInput), y: readNumber(yInput), r: readNumber(rInput) })) {
       showStatus("Проверьте введённые координаты и радиус.");
+      runNextPointRequest();
       return;
     }
 
-    const ajaxButton = document.getElementById("checkPoint");
-    if (!ajaxButton) {
-      showStatus("Кнопка JSF AJAX-проверки не найдена.");
-      return;
-    }
+    pointRequestInFlight = true;
+    window.__activeCanvasPointSnapshot = { ...snapshot };
     showStatus("Проверка точки…");
     ajaxButton.click();
+  }
+
+  window.__finishCanvasPointRequest = () => {
+    pointRequestInFlight = false;
+    window.__activeCanvasPointSnapshot = null;
+    runNextPointRequest();
+  };
+
+  function submitPoint(snapshot) {
+    pointQueue.push({ ...snapshot });
+    runNextPointRequest();
+  }
+
+  function redrawPreview(x, y, r) {
+    if (![x, y, r].every(Number.isFinite) || r <= 0) return;
+
+    let previous = {};
+    try {
+      previous = JSON.parse(sessionStorage.getItem("LAST_VERSION") || "{}");
+    } catch {
+      previous = {};
+    }
+
+    lv1(
+      x, y, r, "pending",
+      Number(previous.offsetX ?? 0),
+      Number(previous.offsetY ?? 0),
+      Number(previous.rotation ?? 0),
+      previous.version ?? null,
+      false
+    );
   }
 
   function redrawRestoredDraft(values) {
@@ -141,12 +183,33 @@ export function lab1() {
       result.hit,
       result.offsetX,
       result.offsetY,
-      result.rotation
+      result.rotation,
+      result.version
     );
     showStatus(result.hit ? "Попадание" : "Промах");
     await hist.refresh();
     draft.schedule();
   });
+
+  for (const name of ["x", "y", "r"]) {
+    const input = getInput(name);
+    input?.addEventListener("input", () => {
+      const x = Number(readNumber(getInput("x")));
+      const y = Number(readNumber(getInput("y")));
+      const r = Number(readNumber(getInput("r")));
+      if ([x, y, r].every(Number.isFinite) && r > 0) {
+        redrawPreview(x, y, r);
+      } else {
+        const last = (() => {
+          try { return JSON.parse(sessionStorage.getItem("LAST_VERSION") || "{}"); }
+          catch { return {}; }
+        })();
+        lv1(undefined, undefined, Number.isFinite(r) && r > 0 ? r : (last.r ?? 5),
+          false, last.offsetX ?? 0, last.offsetY ?? 0,
+          last.rotation ?? 0, last.version ?? null, false);
+      }
+    });
+  }
 
   canvasElement?.addEventListener("click", event => {
     if (canvasElement.dataset.mode !== "add-point") return;
@@ -155,10 +218,14 @@ export function lab1() {
 
     const xInput = getInput("x");
     const yInput = getInput("y");
-    if (xInput) xInput.value = String(Math.round(coordinates.x * 100) / 100);
-    if (yInput) yInput.value = String(Math.round(coordinates.y * 100) / 100);
+    const x = Math.round(coordinates.x * 100) / 100;
+    const y = Math.round(coordinates.y * 100) / 100;
+    const r = Number(readNumber(getInput("r")));
+    if (xInput) xInput.value = String(x);
+    if (yInput) yInput.value = String(y);
+    redrawPreview(x, y, r);
     draft.schedule();
-    void submitPoint();
+    submitPoint({ x, y, r });
   });
 
   const lastVersion = sessionStorage.getItem("LAST_VERSION");
@@ -194,6 +261,7 @@ export function historyLv() {
 
     const lv1 = canvas("canvas");
     lv1(Number(x), Number(y), Number(r), ans === "true",
-      Number(offsetX ?? 0), Number(offsetY ?? 0), Number(rotation ?? 0));
+      Number(offsetX ?? 0), Number(offsetY ?? 0), Number(rotation ?? 0),
+      row.dataset.version || null);
   });
 }

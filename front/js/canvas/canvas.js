@@ -95,7 +95,8 @@ export function canvas(name) {
         last.ans,
         last.offsetX,
         last.offsetY,
-        last.rotation
+        last.rotation,
+        last.version ?? null
       );
     } else {
       lv1(undefined, undefined, 5, false, 0, 0, 0);
@@ -199,7 +200,9 @@ export function canvas(name) {
     isCorrect,
     areaOffsetX = 0,
     areaOffsetY = 0,
-    rotation = 0
+    rotation = 0,
+    areaVersion = null,
+    persist = true
   ) {
     const width = canvasElement.width;
     const height = canvasElement.height;
@@ -212,21 +215,24 @@ export function canvas(name) {
     const full = r * step;
     const half = (r / 2) * step;
 
-    try {
-      sessionStorage.setItem(
-        storageKey(canvasElement, "LAST_VERSION"),
-        JSON.stringify({
-          x,
-          y,
-          r,
-          ans: isCorrect,
-          offsetX: areaOffsetX,
-          offsetY: areaOffsetY,
-          rotation
-        })
-      );
-    } catch {
-      console.warn("sessionStorage недоступен");
+    if (persist) {
+      try {
+        sessionStorage.setItem(
+          storageKey(canvasElement, "LAST_VERSION"),
+          JSON.stringify({
+            x,
+            y,
+            r,
+            ans: isCorrect,
+            offsetX: areaOffsetX,
+            offsetY: areaOffsetY,
+            rotation,
+            version: areaVersion
+          })
+        );
+      } catch {
+        console.warn("sessionStorage недоступен");
+      }
     }
 
     ctx.clearRect(0, 0, width, height);
@@ -399,15 +405,28 @@ export function canvas(name) {
     ticks();
 
     ctx.restore();
+
+    if (areaVersion !== null && areaVersion !== undefined && areaVersion !== "") {
+      ctx.save();
+      ctx.globalAlpha = 0.75;
+      ctx.fillStyle = color("--text");
+      ctx.font = "12px Arial";
+      ctx.textAlign = "right";
+      ctx.fillText(`Версия области: ${areaVersion}`, width - 12, 18);
+      ctx.restore();
+    }
+
     if (
       x !== undefined &&
       y !== undefined &&
       Number.isFinite(x) &&
       Number.isFinite(y)
     ) {
-      ctx.fillStyle = isCorrect
-        ? color("--ok")
-        : color("--miss");
+      ctx.fillStyle = isCorrect === "pending"
+        ? color("--muted")
+        : isCorrect
+          ? color("--ok")
+          : color("--miss");
 
       ctx.beginPath();
 

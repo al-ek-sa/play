@@ -9,7 +9,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import org.example.service.HistoryHitService;
 
 import java.io.IOException;
-import java.io.Writer;
+import java.io.StringWriter;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeParseException;
 import java.util.UUID;
@@ -82,17 +82,18 @@ public class HistoryHitServlet extends HttpServlet {
             Pagination pagination = getPagination(request);
 
             prepareCsvResponse(response);
-            Writer writer = response.getWriter();
+            StringWriter csv = new StringWriter();
 
             long total = historyService.findByVersion(
                     version,
                     pagination.offset(),
                     pagination.limit(),
                     userId,
-                    writer
+                    csv
             );
 
             writePaginationHeaders(response, pagination, total);
+            response.getWriter().write(csv.toString());
 
         } catch (SecurityException e) {
             writeError(response, HttpServletResponse.SC_FORBIDDEN, e.getMessage());
@@ -113,17 +114,18 @@ public class HistoryHitServlet extends HttpServlet {
             Pagination pagination = getPagination(request);
 
             prepareCsvResponse(response);
-            Writer writer = response.getWriter();
+            StringWriter csv = new StringWriter();
 
             long total = historyService.findByResult(
                     hit,
                     pagination.offset(),
                     pagination.limit(),
                     userId,
-                    writer
+                    csv
             );
 
             writePaginationHeaders(response, pagination, total);
+            response.getWriter().write(csv.toString());
 
         } catch (SecurityException e) {
             writeError(response, HttpServletResponse.SC_FORBIDDEN, e.getMessage());
@@ -152,7 +154,7 @@ public class HistoryHitServlet extends HttpServlet {
             Pagination pagination = getPagination(request);
 
             prepareCsvResponse(response);
-            Writer writer = response.getWriter();
+            StringWriter csv = new StringWriter();
 
             long total = historyService.findByTime(
                     from,
@@ -160,10 +162,11 @@ public class HistoryHitServlet extends HttpServlet {
                     pagination.offset(),
                     pagination.limit(),
                     userId,
-                    writer
+                    csv
             );
 
             writePaginationHeaders(response, pagination, total);
+            response.getWriter().write(csv.toString());
 
         } catch (SecurityException e) {
             writeError(response, HttpServletResponse.SC_FORBIDDEN, e.getMessage());
