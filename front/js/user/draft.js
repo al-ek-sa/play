@@ -8,6 +8,23 @@ export function userDraft({ getInputs, onStatus = () => {} }) {
   let queued = false;
   let conflicted = false;
   let lastSaved = null;
+  let interactionRevision = 0;
+
+  if (!document.documentElement.dataset.userDraftInteractionListener) {
+    document.addEventListener("input", event => {
+      if (["field-x", "field-y", "field-r"].includes(event.target?.id)) {
+        interactionRevision++;
+      }
+    });
+
+    document.addEventListener("click", event => {
+      if (event.target?.closest?.("#canvas")) {
+        interactionRevision++;
+      }
+    });
+
+    document.documentElement.dataset.userDraftInteractionListener = "true";
+  }
 
   function inputs() {
     return getInputs();
@@ -28,6 +45,8 @@ export function userDraft({ getInputs, onStatus = () => {} }) {
 
   async function load() {
     restoring = true;
+    const revisionAtLoadStart = interactionRevision;
+
     try {
       const response = await fetch(DRAFT_URL, {
         credentials: "same-origin",
@@ -44,6 +63,12 @@ export function userDraft({ getInputs, onStatus = () => {} }) {
       if (!response.ok || !data) {
         restoring = false;
         onStatus(data?.message || "Не удалось восстановить черновик", "error");
+        return false;
+      }
+
+      if (interactionRevision !== revisionAtLoadStart) {
+        restoring = false;
+        schedule();
         return false;
       }
 

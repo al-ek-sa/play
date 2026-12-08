@@ -197,7 +197,8 @@
                                     styleClass="button button--wide button--primary">
                                 <f:ajax execute="@form"
                                         render="@form"
-                                        onevent="window.onPointAjax"/>
+                                        onevent="window.onPointAjax"
+                                        onerror="window.onPointAjaxError"/>
                             </h:commandButton>
                             <h:messages id="pointMessages"
                                         globalOnly="true"

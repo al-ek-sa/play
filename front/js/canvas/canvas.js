@@ -50,15 +50,41 @@ export function setCanvasMode(canvasElement, mode) {
 }
 
 export function canvasCoordinates(canvasElement, event) {
-  if (!canvasElement) return null;
+  if (!canvasElement || !event) return null;
 
   const rect = canvasElement.getBoundingClientRect();
   if (!rect.width || !rect.height) return null;
-  const transform = getTransform(canvasElement);
 
-  const pixelX = (event.clientX - rect.left) * (canvasElement.width / rect.width);
-  const pixelY = (event.clientY - rect.top) * (canvasElement.height / rect.height);
-  const step = (canvasElement.width / (VISIBLE_COORDINATE_RANGE * 2)) * transform.scale;
+  const style = getComputedStyle(canvasElement);
+  const borderLeft = Number.parseFloat(style.borderLeftWidth) || 0;
+  const borderRight = Number.parseFloat(style.borderRightWidth) || 0;
+  const borderTop = Number.parseFloat(style.borderTopWidth) || 0;
+  const borderBottom = Number.parseFloat(style.borderBottomWidth) || 0;
+  const paddingLeft = Number.parseFloat(style.paddingLeft) || 0;
+  const paddingRight = Number.parseFloat(style.paddingRight) || 0;
+  const paddingTop = Number.parseFloat(style.paddingTop) || 0;
+  const paddingBottom = Number.parseFloat(style.paddingBottom) || 0;
+
+  const contentLeft = rect.left + borderLeft + paddingLeft;
+  const contentTop = rect.top + borderTop + paddingTop;
+  const contentWidth = rect.width
+    - borderLeft - borderRight - paddingLeft - paddingRight;
+  const contentHeight = rect.height
+    - borderTop - borderBottom - paddingTop - paddingBottom;
+
+  if (contentWidth <= 0 || contentHeight <= 0) return null;
+
+  const pixelX = (event.clientX - contentLeft)
+    * (canvasElement.width / contentWidth);
+  const pixelY = (event.clientY - contentTop)
+    * (canvasElement.height / contentHeight);
+
+  const transform = getTransform(canvasElement);
+  const step = (canvasElement.width / (VISIBLE_COORDINATE_RANGE * 2))
+    * transform.scale;
+
+  if (!Number.isFinite(step) || step <= 0) return null;
+
   const centerX = canvasElement.width / 2 + transform.panX;
   const centerY = canvasElement.height / 2 + transform.panY;
 

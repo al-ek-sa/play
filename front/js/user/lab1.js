@@ -1,23 +1,36 @@
-import { canvas, canvasCoordinates, setCanvasMode } from '../canvas/canvas.js';
-import { history } from '../history/history.js';
-import { userDraft } from './draft.js';
+import {
+  canvas,
+  canvasCoordinates,
+  setCanvasMode
+} from "../canvas/canvas.js";
+
+import { history } from "../history/history.js";
+import { userDraft } from "./draft.js";
 
 export function lab1() {
-  const initialForm = document.getElementById("form-lab1");
-  if (!initialForm) return;
+  if (!document.getElementById("form-lab1")) return;
 
-  const hist = history();
-
-  const lv1 = canvas("canvas");
+  const historyController = history();
+  const drawCanvas = canvas("canvas");
   const canvasElement = document.getElementById("canvas");
+
   const addPointButton = document.getElementById("mode-add-point");
   const navigationButton = document.getElementById("mode-navigation");
   const info = document.getElementById("server-info");
 
-  const getInput = name =>
-    document.getElementById(`field-${name}`) ||
-    document.querySelector(`#form-lab1 [id$="field-${name}"]`) ||
-    document.querySelector(`#form-lab1 [name$="field-${name}"]`);
+  if (!drawCanvas || !canvasElement) return;
+
+  const getForm = () => document.getElementById("form-lab1");
+
+  const getInput = name => {
+    const form = getForm();
+    return form?.querySelector(`#field-${name}`)
+      || form?.querySelector(`[id$="field-${name}"]`)
+      || null;
+  };
+
+  const getAjaxButton = () =>
+    getForm()?.querySelector('[id$="checkPoint"]') ?? null;
 
   const getLabel = name => document.getElementById(`label-${name}`);
 
@@ -27,8 +40,10 @@ export function lab1() {
 
   function setMode(mode) {
     setCanvasMode(canvasElement, mode);
+
     addPointButton?.classList.toggle("active", mode === "add-point");
     navigationButton?.classList.toggle("active", mode === "navigation");
+
     addPointButton?.setAttribute("aria-pressed", String(mode === "add-point"));
     navigationButton?.setAttribute("aria-pressed", String(mode === "navigation"));
   }
@@ -46,24 +61,20 @@ export function lab1() {
     onStatus: showStatus
   });
 
-  function resetFieldErrors() {
-    for (const name of ["r", "x", "y"]) {
-      const label = getLabel(name);
-      if (label) label.textContent = name.toUpperCase();
-    }
-  }
-
   function readNumber(input) {
     return input ? String(input.value).trim().replace(",", ".") : "";
   }
 
   function validateNumber(raw, min, max, minExclusive = false) {
     if (!raw) return "Поле обязательно";
+
     const value = Number(raw);
+
     if (!Number.isFinite(value)) return "Введите число";
     if (minExclusive && value <= min) return `Значение должно быть больше ${min}`;
     if (!minExclusive && value < min) return `Значение должно быть не меньше ${min}`;
     if (value > max) return `Значение должно быть не больше ${max}`;
+
     return "";
   }
 
@@ -76,8 +87,9 @@ export function lab1() {
 
     for (const [field, error] of Object.entries(errors)) {
       const label = getLabel(field);
-      if (error && label) label.textContent = error;
+      if (label) label.textContent = error || field.toUpperCase();
     }
+
     return Object.values(errors).every(error => !error);
   }
 
@@ -91,10 +103,11 @@ export function lab1() {
     const xInput = getInput("x");
     const yInput = getInput("y");
     const rInput = getInput("r");
-    const ajaxButton = initialForm.querySelector('[id$="checkPoint"]');
+    const ajaxButton = getAjaxButton();
 
     if (!xInput || !yInput || !rInput || !ajaxButton) {
       showStatus("Не найдены поля точки или кнопка проверки.");
+      queueMicrotask(runNextPointRequest);
       return;
     }
 
@@ -102,42 +115,63 @@ export function lab1() {
     yInput.value = String(snapshot.y);
     rInput.value = String(snapshot.r);
 
-    resetFieldErrors();
-    if (!validate({ x: readNumber(xInput), y: readNumber(yInput), r: readNumber(rInput) })) {
+    if (!validate({
+      x: readNumber(xInput),
+      y: readNumber(yInput),
+      r: readNumber(rInput)
+    })) {
       showStatus("Проверьте введённые координаты и радиус.");
-      runNextPointRequest();
+      queueMicrotask(runNextPointRequest);
       return;
     }
 
     pointRequestInFlight = true;
     window.__activeCanvasPointSnapshot = { ...snapshot };
     showStatus("Проверка точки…");
-    ajaxButton.click();
+
+    try {
+      ajaxButton.click();
+    } catch (error) {
+      console.error("Не удалось инициировать JSF AJAX:", error);
+      finishPointRequest();
+      showStatus("Не удалось отправить точку на сервер.");
+    }
   }
 
-  window.__finishCanvasPointRequest = () => {
+  function finishPointRequest() {
+    if (!pointRequestInFlight) return;
+
     pointRequestInFlight = false;
     window.__activeCanvasPointSnapshot = null;
-    runNextPointRequest();
-  };
+
+    queueMicrotask(runNextPointRequest);
+  }
+
+  window.__finishCanvasPointRequest = finishPointRequest;
 
   function submitPoint(snapshot) {
     pointQueue.push({ ...snapshot });
     runNextPointRequest();
   }
 
+  function readLastAreaState() {
+    try {
+      return JSON.parse(sessionStorage.getItem("LAST_VERSION") || "{}");
+    } catch {
+      return {};
+    }
+  }
+
   function redrawPreview(x, y, r) {
     if (![x, y, r].every(Number.isFinite) || r <= 0) return;
 
-    let previous = {};
-    try {
-      previous = JSON.parse(sessionStorage.getItem("LAST_VERSION") || "{}");
-    } catch {
-      previous = {};
-    }
+    const previous = readLastAreaState();
 
-    lv1(
-      x, y, r, "pending",
+    drawCanvas(
+      x,
+      y,
+      r,
+      "pending",
       Number(previous.offsetX ?? 0),
       Number(previous.offsetY ?? 0),
       Number(previous.rotation ?? 0),
@@ -147,36 +181,41 @@ export function lab1() {
   }
 
   function redrawRestoredDraft(values) {
-    let previous = {};
-    try {
-      previous = JSON.parse(sessionStorage.getItem("LAST_VERSION") || "{}");
-    } catch {
-      previous = {};
-    }
+    const previous = readLastAreaState();
 
-    lv1(
+    drawCanvas(
       values.x,
       values.y,
       values.r,
       previous.ans ?? false,
-      previous.offsetX ?? 0,
-      previous.offsetY ?? 0,
-      previous.rotation ?? 0
+      Number(previous.offsetX ?? 0),
+      Number(previous.offsetY ?? 0),
+      Number(previous.rotation ?? 0),
+      previous.version ?? null
     );
   }
 
   window.addEventListener("user-draft-restored", event => {
     const values = event.detail;
+
     if ([values.x, values.y, values.r].every(Number.isFinite)) {
       redrawRestoredDraft(values);
     }
   });
 
+  window.addEventListener("point-request-failed", event => {
+    showStatus(event.detail?.message || "Проверка точки не выполнена.");
+  });
+
   window.addEventListener("point-checked", async event => {
     const result = event.detail;
-    if (![result.x, result.y, result.r].every(Number.isFinite)) return;
 
-    lv1(
+    if (![result.x, result.y, result.r].every(Number.isFinite)) {
+      showStatus("Сервер вернул некорректные координаты.");
+      return;
+    }
+
+    drawCanvas(
       result.x,
       result.y,
       result.r,
@@ -186,82 +225,153 @@ export function lab1() {
       result.rotation,
       result.version
     );
-    showStatus(result.hit ? "Попадание" : "Промах");
-    await hist.refresh();
+
+    showStatus(result.hit ? "Точка попала в область" : "Точка не попала в область");
+
+    try {
+      await historyController.refresh();
+    } catch (error) {
+      console.error("Не удалось обновить историю:", error);
+    }
+
     draft.schedule();
   });
 
-  for (const name of ["x", "y", "r"]) {
-    const input = getInput(name);
-    input?.addEventListener("input", () => {
-      const x = Number(readNumber(getInput("x")));
-      const y = Number(readNumber(getInput("y")));
-      const r = Number(readNumber(getInput("r")));
-      if ([x, y, r].every(Number.isFinite) && r > 0) {
-        redrawPreview(x, y, r);
-      } else {
-        const last = (() => {
-          try { return JSON.parse(sessionStorage.getItem("LAST_VERSION") || "{}"); }
-          catch { return {}; }
-        })();
-        lv1(undefined, undefined, Number.isFinite(r) && r > 0 ? r : (last.r ?? 5),
-          false, last.offsetX ?? 0, last.offsetY ?? 0,
-          last.rotation ?? 0, last.version ?? null, false);
-      }
-    });
-  }
+  document.addEventListener("input", event => {
+    const target = event.target;
 
-  canvasElement?.addEventListener("click", event => {
+    if (!target?.matches?.("#form-lab1 #field-x, #form-lab1 #field-y, #form-lab1 #field-r")) {
+      return;
+    }
+
+    const x = Number(readNumber(getInput("x")));
+    const y = Number(readNumber(getInput("y")));
+    const r = Number(readNumber(getInput("r")));
+
+    if ([x, y, r].every(Number.isFinite) && r > 0) {
+      redrawPreview(x, y, r);
+    } else {
+      const previous = readLastAreaState();
+      drawCanvas(
+        undefined,
+        undefined,
+        Number.isFinite(r) && r > 0 ? r : Number(previous.r ?? 5),
+        false,
+        Number(previous.offsetX ?? 0),
+        Number(previous.offsetY ?? 0),
+        Number(previous.rotation ?? 0),
+        previous.version ?? null,
+        false
+      );
+    }
+  });
+
+  canvasElement.addEventListener("click", event => {
     if (canvasElement.dataset.mode !== "add-point") return;
+
     const coordinates = canvasCoordinates(canvasElement, event);
-    if (!coordinates || !Number.isFinite(coordinates.x) || !Number.isFinite(coordinates.y)) return;
+
+    if (!coordinates
+      || !Number.isFinite(coordinates.x)
+      || !Number.isFinite(coordinates.y)) {
+      return;
+    }
+
+    const r = Number(readNumber(getInput("r")));
+
+    if (!Number.isFinite(r) || r <= 0) {
+      showStatus("Сначала укажите корректный радиус R.");
+      return;
+    }
+
+    const clamp = (value, min, max) =>
+      Math.max(min, Math.min(max, value));
+
+    const x = clamp(
+      Math.round(coordinates.x * 100) / 100,
+      -100,
+      100
+    );
+
+    const y = clamp(
+      Math.round(coordinates.y * 100) / 100,
+      -100,
+      100
+    );
 
     const xInput = getInput("x");
     const yInput = getInput("y");
-    const x = Math.round(coordinates.x * 100) / 100;
-    const y = Math.round(coordinates.y * 100) / 100;
-    const r = Number(readNumber(getInput("r")));
+
     if (xInput) xInput.value = String(x);
     if (yInput) yInput.value = String(y);
+
     redrawPreview(x, y, r);
     draft.schedule();
+
     submitPoint({ x, y, r });
   });
 
-  const lastVersion = sessionStorage.getItem("LAST_VERSION");
-  if (lastVersion) {
-    try {
-      const last = JSON.parse(lastVersion);
-      lv1(last.x, last.y, last.r, last.ans,
-        last.offsetX ?? 0, last.offsetY ?? 0, last.rotation ?? 0);
-    } catch {
-      lv1(undefined, undefined, 15, true);
-    }
+  const lastVersion = readLastAreaState();
+
+  if (Number.isFinite(lastVersion.x)
+    && Number.isFinite(lastVersion.y)
+    && Number.isFinite(lastVersion.r)) {
+    drawCanvas(
+      lastVersion.x,
+      lastVersion.y,
+      lastVersion.r,
+      lastVersion.ans ?? false,
+      Number(lastVersion.offsetX ?? 0),
+      Number(lastVersion.offsetY ?? 0),
+      Number(lastVersion.rotation ?? 0),
+      lastVersion.version ?? null
+    );
   } else {
-    lv1(undefined, undefined, 15, true);
+    drawCanvas(undefined, undefined, 15, false);
   }
 
   void draft.load();
 
-  document.getElementById("history-next")?.addEventListener("click", () => hist.next());
-  document.getElementById("history-prev")?.addEventListener("click", () => hist.prev());
+  document.getElementById("history-next")?.addEventListener(
+    "click",
+    () => historyController.next()
+  );
+
+  document.getElementById("history-prev")?.addEventListener(
+    "click",
+    () => historyController.prev()
+  );
 }
 
 export function historyLv() {
   const table = document.getElementById("history");
   if (!table || table.dataset.listener === "true") return;
+
   table.dataset.listener = "true";
 
   table.addEventListener("click", event => {
     const row = event.target.closest("tr");
     if (!row || !table.contains(row)) return;
 
-    const { x, y, r, ans, offsetX, offsetY, rotation } = row.dataset;
+    const {
+      x, y, r, ans, offsetX, offsetY, rotation, version
+    } = row.dataset;
+
     if (x === undefined || y === undefined || r === undefined) return;
 
-    const lv1 = canvas("canvas");
-    lv1(Number(x), Number(y), Number(r), ans === "true",
-      Number(offsetX ?? 0), Number(offsetY ?? 0), Number(rotation ?? 0),
-      row.dataset.version || null);
+    const drawCanvas = canvas("canvas");
+
+    if (!drawCanvas) return;
+
+    drawCanvas(
+      Number(x),
+      Number(y),
+      Number(r),
+      ans === "true",
+      Number(offsetX ?? 0),
+      Number(offsetY ?? 0),
+      Number(rotation ?? 0),
+      version || null
+    );
   });
 }
