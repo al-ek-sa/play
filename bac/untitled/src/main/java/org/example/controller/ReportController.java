@@ -12,6 +12,8 @@ import java.util.Map;
 @RequestMapping("/reports")
 public class ReportController {
 
+    private final Repo
+
     @GetMapping
     public String reports(Model model) {
 
