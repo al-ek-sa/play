@@ -345,7 +345,7 @@ export function canvas(name) {
 
       ctx.rect(
         0,
-        -full,
+        0,
         full,
         full
       );
@@ -355,8 +355,8 @@ export function canvas(name) {
       ctx.beginPath();
 
       ctx.moveTo(0, 0);
-      ctx.lineTo(half, 0);
-      ctx.lineTo(0, half);
+      ctx.lineTo(-full, 0);
+      ctx.lineTo(0, full);
 
       ctx.closePath();
     }
@@ -369,10 +369,10 @@ export function canvas(name) {
       ctx.arc(
         0,
         0,
-        full,
-        Math.PI / 2,
-        Math.PI,
-        false
+        half,
+        0,
+        -Math.PI / 2,
+        true
       );
 
       ctx.closePath();
