@@ -9,11 +9,13 @@
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>Вход</title>
-    <link rel="stylesheet" href="/css/login.css"/>
+    <link rel="stylesheet" href="#{facesContext.externalContext.requestContextPath}/css/tokens.css"/>
+    <link rel="stylesheet" href="#{facesContext.externalContext.requestContextPath}/css/base.css"/>
+    <link rel="stylesheet" href="#{facesContext.externalContext.requestContextPath}/css/login.css"/>
 </h:head>
 
 <h:body>
-    <main>
+    <main class="auth-page">
         <h:form id="login" prependId="false">
             <input type="hidden" name="_csrf" value="#{requestScope.csrfToken}"/>
             <h1>Вход</h1>
@@ -42,7 +44,7 @@
 
             <p>
                 Нет аккаунта?
-                <h:outputLink value="/register.xhtml">
+                <h:outputLink value="#{facesContext.externalContext.requestContextPath}/register.xhtml">
                     Зарегистрироваться
                 </h:outputLink>
             </p>

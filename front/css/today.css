@@ -80,13 +80,13 @@
 }
 
 .soon-item {
-  --accent: #555;
+  --accent: var(--text);
 
   transition: border-color 0.15s ease;
 }
 
 .soon-item:hover {
-  border-color: #999;
+  border-color: var(--muted);
 }
 
 .soon-item__dot {
@@ -117,7 +117,7 @@
 }
 
 .task {
-  --accent: #555;
+  --accent: var(--text);
 }
 
 .task__body {
@@ -176,8 +176,8 @@
   gap: 6px;
   padding: 4px 10px;
   border-radius: 99px;
-  background: #ededed;
-  color: #333;
+  background: var(--surface-2);
+  color: var(--text);
   font-size: 12px;
   font-weight: 700;
 }
@@ -196,7 +196,7 @@
 }
 
 .progress-row {
-  --accent: #555;
+  --accent: var(--text);
 
   display: flex;
   flex-direction: column;
@@ -245,7 +245,7 @@ progress::-webkit-progress-bar {
 
 progress::-webkit-progress-value {
   border-radius: 5px;
-  background: #666;
+  background: var(--progress-color);
 }
 
 .continue__text {
@@ -335,7 +335,7 @@ progress::-webkit-progress-value {
   width: 9px;
   height: 9px;
   border-radius: 3px;
-  background: #777;
+  background: var(--muted);
 }
 
 .greeting__date,

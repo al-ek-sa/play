@@ -9,12 +9,14 @@
     <meta charset="UTF-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>Регистрация</title>
-    <link rel="stylesheet" href="/css/login.css"/>
-    <script type="module" src="/js/main.js"></script>
+    <link rel="stylesheet" href="#{facesContext.externalContext.requestContextPath}/css/tokens.css"/>
+    <link rel="stylesheet" href="#{facesContext.externalContext.requestContextPath}/css/base.css"/>
+    <link rel="stylesheet" href="#{facesContext.externalContext.requestContextPath}/css/login.css"/>
+    <script type="module" src="#{facesContext.externalContext.requestContextPath}/js/main.js"></script>
 </h:head>
 
 <h:body>
-    <main>
+    <main class="auth-page">
         <h:form id="register" prependId="false">
             <input type="hidden" name="_csrf" value="#{requestScope.csrfToken}"/>
             <h1>Регистрация</h1>
@@ -51,7 +53,7 @@
 
             <p>
                 Уже есть аккаунт?
-                <h:outputLink value="/login.xhtml">
+                <h:outputLink value="#{facesContext.externalContext.requestContextPath}/login.xhtml">
                     Войти
                 </h:outputLink>
             </p>

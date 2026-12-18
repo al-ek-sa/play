@@ -4,24 +4,27 @@
   box-sizing: border-box;
 }
 
-html,
-body {
+html {
   min-height: 100%;
-  margin: 0;
+  scroll-behavior: smooth;
 }
 
 body {
+  min-height: 100vh;
+  margin: 0;
   background: var(--bg, #f3f3f3);
-  color: var(--text, #111);
+  color: var(--text, #151515);
   font-family: var(--font, Inter, "Segoe UI", Arial, sans-serif);
-  font-size: 15px;
+  font-size: 14px;
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
+  transition: background-color 0.18s ease, color 0.18s ease;
 }
 
 h1,
 h2,
 h3,
+h4,
 p {
   margin: 0;
 }
@@ -34,13 +37,24 @@ textarea {
 }
 
 button {
-  cursor: pointer;
   color: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
 }
 
 a {
   color: inherit;
   text-decoration: none;
+}
+
+img,
+svg,
+canvas {
+  max-width: 100%;
 }
 
 ul[role="list"] {
@@ -50,7 +64,7 @@ ul[role="list"] {
 }
 
 :focus-visible {
-  outline: 2px solid currentColor;
+  outline: 2px solid var(--text);
   outline-offset: 3px;
 }
 
@@ -59,16 +73,9 @@ ul[role="list"] {
   display: none !important;
 }
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-  border: 0;
+::selection {
+  background: var(--text);
+  color: var(--bg);
 }
 
 .app {

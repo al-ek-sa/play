@@ -41,16 +41,29 @@
   color: var(--text);
   font: inherit;
   font-size: 15px;
+  color-scheme: inherit;
+  accent-color: var(--primary);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .text-input:hover {
-  border-color: #aaa;
+  border-color: var(--muted);
 }
 
 .text-input:focus {
   outline: none;
-  border-color: #111;
+  border-color: var(--text);
   box-shadow: 0 0 0 3px var(--focus);
+}
+
+.text-input option {
+  background: var(--surface);
+  color: var(--text);
+}
+
+.text-input option:checked {
+  background: var(--primary);
+  color: var(--on-primary);
 }
 
 .coords__task {
@@ -60,7 +73,9 @@
 }
 
 .page__body--coords {
+  display: grid;
   grid-template-columns: minmax(280px, 460px) minmax(0, 1fr);
+  align-items: start;
   gap: 28px;
 }
 
@@ -104,11 +119,11 @@
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: #222;
+  background: var(--text);
 }
 
 .plot-legend__item--miss::before {
-  background: #999;
+  background: var(--miss);
 }
 
 .canvas-toolbar {
@@ -130,6 +145,7 @@
   color: var(--text);
   font-size: 13px;
   font-weight: 650;
+  transition: background 0.15s ease, border-color 0.15s ease;
 }
 
 .canvas-toolbar__button:hover {
@@ -137,125 +153,17 @@
 }
 
 .canvas-toolbar__button.active {
-  border-color: #111;
-  background: #111;
-  color: #fff;
-}
-
-.history__head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-bottom: 10px;
-}
-
-.history__title {
-  margin-right: auto;
-  font-size: 17px;
-  font-weight: 800;
-}
-
-.history__pager {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-}
-
-.history__clear {
-  padding: 7px 11px;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--surface);
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 700;
-}
-
-.history__clear:hover {
-  background: var(--surface-2);
-  color: var(--text);
-}
-
-.history__scroll {
-  width: 100%;
-  overflow-x: auto;
-}
-
-.history {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-}
-
-.history th {
-  padding: 12px 10px;
-  border-bottom: 1px solid var(--line);
-  background: var(--surface-2);
-  color: #555;
-  font-size: 11px;
-  font-weight: 800;
-  text-align: left;
-  white-space: nowrap;
-}
-
-.history th:first-child {
-  border-radius: 8px 0 0 0;
-}
-
-.history th:last-child {
-  border-radius: 0 8px 0 0;
-}
-
-.history td {
-  padding: 12px 10px;
-  border-bottom: 1px solid #ededed;
-  color: #333;
-}
-
-.history tbody tr:hover td {
-  background: #fafafa;
-}
-
-.history__empty td {
-  padding: 22px 10px;
-  color: var(--muted);
-  text-align: center;
-}
-
-.history__page-button {
-  display: grid;
-  place-items: center;
-  flex: 0 0 32px;
-  width: 32px;
-  height: 32px;
-  padding: 0;
-  border: 1px solid var(--line);
-  border-radius: 9px;
-  background: var(--surface);
-  color: var(--text);
-  transition: background 0.15s ease;
-}
-
-.history__page-button:hover {
-  background: var(--surface-2);
-}
-
-.history__page-info {
-  min-width: 42px;
-  color: var(--muted);
-  font-size: 12px;
-  font-weight: 700;
-  font-variant-numeric: tabular-nums;
-  text-align: center;
+  border-color: var(--primary);
+  background: var(--primary);
+  color: var(--on-primary);
 }
 
 .user-page-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
+  flex-wrap: wrap;
+  gap: 14px 18px;
   width: 100%;
   margin-bottom: 4px;
 }
@@ -268,35 +176,20 @@
   line-height: 1.2;
 }
 
-.logout-form {
-  display: flex;
-  flex-shrink: 0;
+.user-page-header .logout-form {
+  display: inline-flex;
+  flex: 0 0 auto;
   margin: 0;
 }
 
-.logout-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
+.user-page-header .logout-button {
   min-height: 44px;
-  padding: 0 20px;
-  border: 1px solid var(--primary);
-  border-radius: 10px;
-  background: var(--primary);
-  color: var(--on-primary);
-  font-size: 13px;
-  font-weight: 700;
-  white-space: nowrap;
-  cursor: pointer;
-  transition:
-    background 0.15s ease,
-    transform 0.15s ease;
+  padding: 0 18px;
 }
 
-.logout-button:hover {
-  filter: brightness(0.85);
-}
-
-.logout-button:active {
-  transform: translateY(1px);
+.user-page-header .header-link-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
 }
