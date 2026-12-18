@@ -80,9 +80,9 @@ export function lab1() {
 
   function validate(values) {
     const errors = {
-      r: validateNumber(values.r, 0, 100, true),
+      r: validateNumber(values.r, -2, 2, true),
       x: validateNumber(values.x, -100, 100),
-      y: validateNumber(values.y, -100, 100)
+      y: validateNumber(values.y, -3, 5)
     };
 
     for (const [field, error] of Object.entries(errors)) {
