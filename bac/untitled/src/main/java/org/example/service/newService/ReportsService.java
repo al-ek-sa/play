@@ -47,6 +47,13 @@ public class ReportsService {
         );
     }
 
+    @Transactional(readOnly = true)
+    public boolean isEnabledUser(UUID userId) {
+
+        return userId != null &&
+                userRepository.findByIdAndEnabledTrue(userId).isPresent();
+    }
+
     @Transactional
     public void clearReports(UUID userId) {
         UserEntity user = requireEnabledUser(userId);
