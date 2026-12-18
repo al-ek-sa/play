@@ -14,8 +14,8 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import org.example.dto.HitRequestDTO;
-import org.example.service.HitService;
-import org.example.service.IdempotencyService;
+import org.example.service.oldService.HitService;
+import org.example.service.oldService.IdempotencyService;
 
 import java.io.Serializable;
 import java.math.BigDecimal;

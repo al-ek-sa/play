@@ -10,7 +10,7 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.example.service.AuthService;
+import org.example.service.oldService.AuthService;
 
 import java.io.Serializable;
 import java.util.Objects;

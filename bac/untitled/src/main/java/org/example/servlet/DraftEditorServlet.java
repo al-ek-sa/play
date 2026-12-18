@@ -14,7 +14,7 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import org.example.dto.DraftEditorDTO;
 import org.example.entity.DraftEditorEntity;
-import org.example.service.DraftEditorService;
+import org.example.service.oldService.DraftEditorService;
 import org.example.websocket.WebSocketSessionRegistry;
 
 import java.io.IOException;

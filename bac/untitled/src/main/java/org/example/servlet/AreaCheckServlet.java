@@ -12,7 +12,7 @@ import jakarta.validation.Validator;
 
 import org.example.dto.HitRequestDTO;
 import org.example.exception.IdempotencyConflictException;
-import org.example.service.IdempotencyService;
+import org.example.service.oldService.IdempotencyService;
 
 import java.io.IOException;
 import java.util.List;

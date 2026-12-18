@@ -1,4 +1,4 @@
-package org.example.service;
+package org.example.service.oldService;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;

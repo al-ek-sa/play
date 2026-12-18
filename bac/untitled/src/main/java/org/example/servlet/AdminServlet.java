@@ -11,7 +11,7 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import org.example.dto.AreaDTO;
 import org.example.entity.AreaVersionEntity;
-import org.example.service.AdminService;
+import org.example.service.oldService.AdminService;
 
 import java.io.IOException;
 import java.util.Map;

@@ -1,4 +1,4 @@
-package org.example.service;
+package org.example.service.oldService;
 
 import jakarta.annotation.PostConstruct;
 import jakarta.ejb.Singleton;

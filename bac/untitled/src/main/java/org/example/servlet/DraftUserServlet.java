@@ -12,7 +12,7 @@ import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 import org.example.dto.DraftUserDTO;
 import org.example.entity.DraftUserEntity;
-import org.example.service.DraftUserService;
+import org.example.service.oldService.DraftUserService;
 
 import java.io.IOException;
 import java.math.BigDecimal;

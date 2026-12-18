@@ -12,7 +12,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 
 import org.example.entity.UserEntity;
-import org.example.service.AuthService;
+import org.example.service.oldService.AuthService;
 
 import java.io.IOException;
 

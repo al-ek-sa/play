@@ -8,8 +8,8 @@ import jakarta.servlet.http.HttpServlet;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import org.example.entity.AreaVersionEntity;
-import org.example.service.AdminService;
-import org.example.service.HistoryAreaService;
+import org.example.service.oldService.AdminService;
+import org.example.service.oldService.HistoryAreaService;
 
 import java.io.IOException;
 import java.util.List;
