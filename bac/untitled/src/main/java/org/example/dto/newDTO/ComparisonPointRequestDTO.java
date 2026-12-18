@@ -1,9 +1,10 @@
 package org.example.dto.newDTO;
 
-import java.math.BigInteger;
+import java.math.BigDecimal;
 
 public record ComparisonPointRequestDTO(
-        BigInteger versionAreaOne,
-        BigInteger versionAreaTwo
+        int versionAreaOne,
+        int versionAreaTwo,
+        BigDecimal r
     ) {
 }
