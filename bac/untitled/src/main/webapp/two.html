@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+    <title>Сравнение версий областей — MathQuest</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/reset-css@5.0.1/reset.min.css"/>
+
+    <link rel="stylesheet" th:href="@{/css/tokens.css}"/>
+    <link rel="stylesheet" th:href="@{/css/base.css}"/>
+    <link rel="stylesheet" th:href="@{/css/components.css}"/>
+    <link rel="stylesheet" th:href="@{/css/editor.css}"/>
+    <link rel="stylesheet" th:href="@{/css/history.css}"/>
+</head>
+
+<body>
+
+<main class="editor comparison-page">
+
+    <header class="settings-heading-row comparison-header">
+
+        <div>
+            <h1 class="settings-section__title">
+                Сравнение областей
+            </h1>
+
+            <div class="comparison-header__info">
+
+                <span>
+                    ФИО:
+                    <strong th:text="${studentName}">
+                        Лишик Александра Юрьевна
+                    </strong>
+                </span>
+
+                <span>
+                    Группа:
+                    <strong th:text="${groupNumber}">
+                        P3206
+                    </strong>
+                </span>
+
+                <span>
+                    Вариант:
+                    <strong th:text="${variantNumber}">
+                        5
+                    </strong>
+                </span>
+
+            </div>
+        </div>
+
+        <a th:href="@{/lab4/reports}"
+           class="logout-button comparison-header__link">
+            Мои отчёты
+        </a>
+
+    </header>
+
+    <main class="graph-section">
+
+        <h2>Карта сравнения областей</h2>
+
+        <div class="plot card comparison-graph">
+
+            <div id="comparisonSvg"
+                 th:if="${comparisonSvg != null}"
+                 th:utext="${comparisonSvg}">
+            </div>
+
+            <div class="comparison-empty"
+                 th:if="${comparisonSvg == null}">
+
+            </div>
+
+        </div>
+
+        <ul class="comparison-legend" role="list">
+            <li class="comparison-legend__item">
+                <span class="comparison-legend__marker comparison-legend__marker--hit"></span>
+                Промах → попадание
+            </li>
+
+            <li class="comparison-legend__item">
+                <span class="comparison-legend__marker comparison-legend__marker--miss"></span>
+                Попадание → промах
+            </li>
+
+            <li class="comparison-legend__item">
+                <span class="comparison-legend__marker comparison-legend__marker--old"></span>
+                Контуры областей
+            </li>
+
+        </ul>
+
+    </main>
+
+    <section class="settings-section">
+
+        <h2 class="settings-section__title">
+            Настройки сравнения
+        </h2>
+
+        <div class="versions-info">
+
+            <div>
+                <div class="versions-info__label">
+                    Доступно опубликованных версий
+                </div>
+
+                <div class="versions-info__count"
+                     th:text="${versionsCount != null ? versionsCount : 0}">
+                    0
+                </div>
+            </div>
+
+        </div>
+
+        <div class="available-versions"
+             th:if="${publishedVersions != null and !publishedVersions.isEmpty()}">
+
+            <span class="available-versions__label">
+                Доступные номера версий:
+            </span>
+
+            <span class="version-chip"
+                  th:each="version : ${publishedVersions}"
+                  th:text="${version.version}">
+                1
+            </span>
+
+        </div>
+
+        <form th:action="@{/lab4/comparison}"
+              th:object="${comparisonPointRequestDTO}"
+              method="post"
+              class="settings-form">
+
+            <input type="hidden"
+                   th:if="${_csrf != null}"
+                   th:name="${_csrf.parameterName}"
+                   th:value="${_csrf.token}"/>
+            <div class="settings-field">
+
+                <label for="versionAreaOne"
+                       class="settings-label">
+                    Первая версия
+                </label>
+
+                <input type="number"
+                       id="versionAreaOne"
+                       class="settings-input"
+                       th:field="*{versionAreaOne}"
+                       list="publishedVersionNumbers"
+                       min="1"
+                       step="1"
+                       placeholder="Введите номер версии"
+                       autocomplete="off"
+                       required/>
+
+                <div class="comparison-error"
+                     th:errors="*{versionAreaOne}">
+                </div>
+
+            </div>
+
+            <div class="settings-field">
+
+                <label for="versionAreaTwo"
+                       class="settings-label">
+                    Вторая версия
+                </label>
+
+                <input type="number"
+                       id="versionAreaTwo"
+                       class="settings-input"
+                       th:field="*{versionAreaTwo}"
+                       list="publishedVersionNumbers"
+                       min="1"
+                       step="1"
+                       placeholder="Введите номер версии"
+                       autocomplete="off"
+                       required/>
+
+                <div class="comparison-error"
+                     th:errors="*{versionAreaTwo}">
+                </div>
+
+            </div>
+
+            <datalist id="publishedVersionNumbers">
+
+                <option th:each="version : ${publishedVersions}"
+                        th:value="${version.version}"
+                        th:label="|Версия №${version.version}|">
+                </option>
+
+            </datalist>
+
+            <div class="settings-field">
+
+                <label for="r"
+                       class="settings-label">
+                    Радиус R
+                </label>
+
+                <input type="number"
+                       id="r"
+                       class="settings-input"
+                       th:field="*{r}"
+                       min="2"
+                       max="5"
+                       step="any"
+                       placeholder="Введите R от 2 до 5"
+                       required/>
+
+                <div class="comparison-hint">
+                    Допустимый диапазон: от 2 до 5.
+                </div>
+
+                <div class="comparison-error"
+                     th:errors="*{r}">
+                </div>
+
+            </div>
+
+            <div class="comparison-error"
+                 th:if="${errorMessage != null}"
+                 th:text="${errorMessage}">
+            </div>
+
+            <div class="comparison-error"
+                 th:if="${#fields.hasGlobalErrors()}"
+                 th:each="error : ${#fields.globalErrors()}"
+                 th:text="${error}">
+            </div>
+
+
+            <button id="compareVersions"
+                    class="save-button"
+                    type="submit">
+                Сравнить две версии
+            </button>
+
+        </form>
+
+        <section class="comparison-results"
+                 th:if="${comparisonStats != null}">
+
+            <div class="comparison-results__heading">
+
+                <h2 class="history__title">
+                    Результаты сравнения
+                </h2>
+
+            </div>
+
+            <div class="comparison-stats">
+
+                <div class="comparison-stat">
+
+                    <span class="comparison-stat__value"
+                          th:text="${comparisonStats.bothHit}">
+                        0
+                    </span>
+
+                    <span class="comparison-stat__label">
+                        Попадание в обе версии
+                    </span>
+
+                </div>
+
+
+                <div class="comparison-stat">
+
+                    <span class="comparison-stat__value"
+                          th:text="${comparisonStats.bothMiss}">
+                        0
+                    </span>
+
+                    <span class="comparison-stat__label">
+                        Промах в обеих версиях
+                    </span>
+
+                </div>
+
+
+                <div class="comparison-stat">
+
+                    <span class="comparison-stat__value"
+                          th:text="${comparisonStats.becameHit}">
+                        0
+                    </span>
+
+                    <span class="comparison-stat__label">
+                        Промах → попадание
+                    </span>
+
+                </div>
+
+
+                <div class="comparison-stat">
+
+                    <span class="comparison-stat__value"
+                          th:text="${comparisonStats.becameMiss}">
+                        0
+                    </span>
+
+                    <span class="comparison-stat__label">
+                        Попадание → промах
+                    </span>
+
+                </div>
+
+            </div>
+
+
+            <div class="comparison-total">
+
+                <span>
+                    Всего исследовано координат
+                </span>
+
+                <strong
+                        th:text="${comparisonStats.bothHit + comparisonStats.bothMiss + comparisonStats.becameHit + comparisonStats.becameMiss}">
+                    189
+                </strong>
+
+            </div>
+
+            <section class="card editor-versions-card">
+
+                <div class="history__head">
+
+                    <h2 class="history__title">
+                        Точки с изменившимся результатом
+                    </h2>
+
+                    <span class="comparison-results__count"
+                          th:text="|Найдено: ${#lists.size(changedPoints)}|">
+                        Найдено: 0
+                    </span>
+
+                </div>
+
+
+                <div class="history__scroll">
+
+                    <table class="history comparison-table">
+
+                        <thead>
+                        <tr>
+                            <th scope="col">X</th>
+                            <th scope="col">Y</th>
+                            <th scope="col">Версия A</th>
+                            <th scope="col">Версия B</th>
+                            <th scope="col">Изменение</th>
+                        </tr>
+                        </thead>
+
+
+                        <tbody>
+
+                        <tr th:each="point, stat : ${changedPoints}"
+                            class="comparison-point-row"
+                            th:classappend="${point.type == 'BECAME_HIT'} ? 'comparison-point-row--became-hit' : 'comparison-point-row--became-miss'"
+                            th:attr="data-point-index=${stat.index}">
+
+                            <td th:text="${point.point.x}">
+                                0
+                            </td>
+
+                            <td th:text="${point.point.y}">
+                                0
+                            </td>
+
+                            <td th:text="${point.resultOne ? 'Попадание' : 'Промах'}">
+                                Попадание
+                            </td>
+
+                            <td th:text="${point.resultTwo ? 'Попадание' : 'Промах'}">
+                                Промах
+                            </td>
+
+                            <td th:switch="${point.type}">
+
+                                <span th:case="'BECAME_HIT'">
+                                    Появилось попадание
+                                </span>
+
+                                <span th:case="'BECAME_MISS'">
+                                    Исчезло попадание
+                                </span>
+
+                            </td>
+
+                        </tr>
+
+
+                        <tr th:if="${#lists.isEmpty(changedPoints)}"
+                            class="history__empty">
+
+                            <td colspan="5">
+                                Результаты проверки не изменились.
+                            </td>
+
+                        </tr>
+
+                        </tbody>
+
+                    </table>
+
+                </div>
+
+            </section>
+
+        </section>
+
+    </section>
+
+</main>
+</body>
+</html>

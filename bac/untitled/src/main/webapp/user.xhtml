@@ -59,6 +59,21 @@
                             action="#{loginBean.logout}"
                             styleClass="logout-button"/>
                 </h:form>
+                <h:form id="logoutForm" styleClass="logout-form">
+                    <input type="hidden" name="_csrf" value="#{requestScope.csrfToken}"/>
+                    <h:commandButton
+                            id="twoPage"
+                            value="Перейти к сравнению областей"
+                            styleClass="logout-button"/>
+                </h:form>
+
+                <h:form id="logoutForm" styleClass="logout-form">
+                    <input type="hidden" name="_csrf" value="#{requestScope.csrfToken}"/>
+                    <h:commandButton
+                            id="onePage"
+                            value="Отчеты сравнения областей"
+                            styleClass="logout-button"/>
+                </h:form>
             </header>
 
             <div class="page__body page__body--coords">
