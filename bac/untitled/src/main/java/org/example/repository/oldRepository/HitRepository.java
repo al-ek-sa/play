@@ -1,4 +1,4 @@
-package org.example.repository;
+package org.example.repository.oldRepository;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
@@ -7,7 +7,6 @@ import org.example.entity.HitEntity;
 import org.example.entity.UserEntity;
 
 import java.time.Instant;
-import java.util.List;
 import java.util.UUID;
 import java.util.stream.Stream;
 

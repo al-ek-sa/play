@@ -9,7 +9,7 @@ import jakarta.transaction.Transactional;
 
 import org.example.dto.HitRequestDTO;
 import org.example.exception.IdempotencyConflictException;
-import org.example.repository.IdempotencyRepository;
+import org.example.repository.oldRepository.IdempotencyRepository;
 
 import java.math.BigDecimal;
 import java.nio.charset.StandardCharsets;

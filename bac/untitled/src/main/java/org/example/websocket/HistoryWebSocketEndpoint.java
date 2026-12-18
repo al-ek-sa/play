@@ -11,7 +11,7 @@ import jakarta.websocket.Session;
 import jakarta.websocket.server.HandshakeRequest;
 import jakarta.websocket.server.ServerEndpoint;
 import jakarta.websocket.server.ServerEndpointConfig;
-import org.example.repository.UserRepository;
+import org.example.repository.oldRepository.UserRepository;
 import org.example.status.UserStatus;
 
 import java.util.Arrays;

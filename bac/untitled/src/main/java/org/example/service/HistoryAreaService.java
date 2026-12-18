@@ -5,8 +5,8 @@ import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 import org.example.entity.AreaVersionEntity;
 import org.example.entity.UserEntity;
-import org.example.repository.AreaVersionRepository;
-import org.example.repository.UserRepository;
+import org.example.repository.oldRepository.AreaVersionRepository;
+import org.example.repository.oldRepository.UserRepository;
 import org.example.status.UserStatus;
 
 import java.util.List;

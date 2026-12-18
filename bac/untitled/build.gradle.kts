@@ -22,6 +22,8 @@ java {
 }
 
 dependencies {
+    implementation(platform("org.springframework.data:spring-data-bom:2025.1.9"))
+    implementation("org.springframework.data:spring-data-jpa")
     compileOnly("jakarta.platform:jakarta.jakartaee-api:11.0.0")
     implementation(platform("org.springframework:spring-framework-bom:$springFrameworkVersion"))
     implementation("org.springframework:spring-webmvc")

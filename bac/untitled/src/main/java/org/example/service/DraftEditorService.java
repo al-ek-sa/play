@@ -7,8 +7,8 @@ import jakarta.transaction.Transactional;
 import org.example.dto.DraftEditorDTO;
 import org.example.entity.DraftEditorEntity;
 import org.example.entity.UserEntity;
-import org.example.repository.DraftEditorRepository;
-import org.example.repository.UserRepository;
+import org.example.repository.oldRepository.DraftEditorRepository;
+import org.example.repository.oldRepository.UserRepository;
 import org.example.status.UserStatus;
 
 import java.util.Optional;

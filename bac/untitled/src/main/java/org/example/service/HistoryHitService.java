@@ -7,8 +7,8 @@ import org.apache.commons.csv.CSVFormat;
 import org.apache.commons.csv.CSVPrinter;
 import org.example.entity.HitEntity;
 import org.example.entity.UserEntity;
-import org.example.repository.HitRepository;
-import org.example.repository.UserRepository;
+import org.example.repository.oldRepository.HitRepository;
+import org.example.repository.oldRepository.UserRepository;
 import org.example.status.UserStatus;
 import org.example.websocket.HistoryNotificationService;
 

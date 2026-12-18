@@ -8,8 +8,8 @@ import jakarta.transaction.Transactional;
 import org.example.dto.DraftUserDTO;
 import org.example.entity.DraftUserEntity;
 import org.example.entity.UserEntity;
-import org.example.repository.DraftUserRepository;
-import org.example.repository.UserRepository;
+import org.example.repository.oldRepository.DraftUserRepository;
+import org.example.repository.oldRepository.UserRepository;
 import org.example.status.UserStatus;
 
 import java.util.Optional;

@@ -11,9 +11,9 @@ import org.example.entity.HitEntity;
 import org.example.entity.UserEntity;
 import org.example.figure.Area;
 import org.example.figure.Point;
-import org.example.repository.AreaVersionRepository;
-import org.example.repository.HitRepository;
-import org.example.repository.UserRepository;
+import org.example.repository.oldRepository.AreaVersionRepository;
+import org.example.repository.oldRepository.HitRepository;
+import org.example.repository.oldRepository.UserRepository;
 import org.example.status.UserStatus;
 import org.example.websocket.HistoryNotificationService;
 

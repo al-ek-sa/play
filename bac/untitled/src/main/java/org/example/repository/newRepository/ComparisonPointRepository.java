@@ -1,0 +1,10 @@
+package org.example.repository.newRepository;
+
+import org.example.entity.ComparisonPointEntity;
+import org.springframework.stereotype.Repository;
+
+import java.util.UUID;
+
+@Repository
+public interface ComparisonPointRepository extends JpaRepository<ComparisonPointEntity, UUID> {
+}

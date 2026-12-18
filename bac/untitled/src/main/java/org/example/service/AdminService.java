@@ -6,9 +6,9 @@ import jakarta.transaction.Transactional;
 import org.example.dto.AreaDTO;
 import org.example.entity.AreaVersionEntity;
 import org.example.entity.UserEntity;
-import org.example.repository.AreaVersionRepository;
-import org.example.repository.DraftEditorRepository;
-import org.example.repository.UserRepository;
+import org.example.repository.oldRepository.AreaVersionRepository;
+import org.example.repository.oldRepository.DraftEditorRepository;
+import org.example.repository.oldRepository.UserRepository;
 import org.example.status.UserStatus;
 import org.example.websocket.HistoryNotificationService;
 

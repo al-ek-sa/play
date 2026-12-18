@@ -1,4 +1,4 @@
-package org.example.repository;
+package org.example.repository.oldRepository;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.persistence.EntityManager;
