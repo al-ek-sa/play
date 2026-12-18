@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+
+    <title>Отчёты сравнений — MathQuest</title>
+
+    <link rel="stylesheet"
+          href="https://cdn.jsdelivr.net/npm/reset-css@5.0.1/reset.min.css"/>
+
+    <link rel="stylesheet" th:href="@{/css/tokens.css}"/>
+    <link rel="stylesheet" th:href="@{/css/base.css}"/>
+    <link rel="stylesheet" th:href="@{/css/components.css}"/>
+    <link rel="stylesheet" th:href="@{/css/editor.css}"/>
+    <link rel="stylesheet" th:href="@{/css/history.css}"/>
+</head>
+
+<body>
+
+<main class="editor reports-page">
+    <header class="reports-header">
+
+        <div>
+
+            <h1 class="settings-section__title">
+                Отчёты сравнений
+            </h1>
+
+            <p class="reports-header__subtitle">
+                История исследований опубликованных версий областей
+            </p>
+
+        </div>
+
+        <a th:href="@{/lab4/comparison}"
+           class="logout-button reports-header__link">
+            Новое сравнение
+        </a>
+
+    </header>
+
+    <div th:if="${successMessage != null}"
+         class="reports-message reports-message--success"
+         th:text="${successMessage}">
+    </div>
+
+    <div th:if="${errorMessage != null}"
+         class="reports-message reports-message--error"
+         th:text="${errorMessage}">
+    </div>
+
+    <section class="reports-stats">
+
+        <article class="reports-stat">
+
+            <span class="reports-stat__label">
+                Исследовано точек
+            </span>
+
+            <strong class="reports-stat__value"
+                    th:text="${statistics.totalPoints}">
+                0
+            </strong>
+
+            <span class="reports-stat__description">
+                За все сохранённые сравнения
+            </span>
+
+        </article>
+
+
+        <article class="reports-stat">
+
+            <span class="reports-stat__label">
+                Появилось попаданий
+            </span>
+
+            <strong class="reports-stat__value"
+                    th:text="${statistics.becameHit}">
+                0
+            </strong>
+
+            <span class="reports-stat__description">
+                Промах → попадание
+            </span>
+
+        </article>
+
+
+        <article class="reports-stat">
+
+            <span class="reports-stat__label">
+                Исчезло попаданий
+            </span>
+
+            <strong class="reports-stat__value"
+                    th:text="${statistics.becameMiss}">
+                0
+            </strong>
+
+            <span class="reports-stat__description">
+                Попадание → промах
+            </span>
+
+        </article>
+
+    </section>
+
+    <section class="card reports-history">
+
+        <div class="reports-history__heading">
+
+            <h2 class="history__title">
+                Сохранённые сравнения
+            </h2>
+
+            <span class="reports-history__count"
+                  th:text="|Отчётов: ${#lists.size(reports)}|">
+                Отчётов: 0
+            </span>
+
+        </div>
+
+
+        <div class="history__scroll"
+             th:if="${!#lists.isEmpty(reports)}">
+
+            <table class="history reports-table">
+
+                <thead>
+                <tr>
+                    <th scope="col">Версия A</th>
+                    <th scope="col">Версия B</th>
+                    <th scope="col">R</th>
+                    <th scope="col">Дата запуска</th>
+                    <th scope="col">Результат</th>
+                </tr>
+                </thead>
+
+
+                <tbody>
+
+                <tr th:each="report : ${reports}">
+
+                    <td th:text="|Версия ${report.versionOne}|">
+                        Версия 1
+                    </td>
+
+                    <td th:text="|Версия ${report.versionTwo}|">
+                        Версия 2
+                    </td>
+
+                    <td th:text="${report.r}">
+                        5
+                    </td>
+
+                    <td th:text="${report.createdAtText}">
+                        18.12.2026 12:00
+                    </td>
+
+                    <td>
+
+                        <a class="reports-table__link"
+                           th:href="@{/lab4/comparison/{id}(id=${report.id})}">
+                            Открыть карту →
+                        </a>
+
+                    </td>
+
+                </tr>
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        <div class="reports-empty"
+             th:if="${#lists.isEmpty(reports)}">
+
+            <h3 class="reports-empty__title">
+                Сохранённых сравнений пока нет
+            </h3>
+
+            <p class="reports-empty__description">
+                Проведите первое сравнение двух опубликованных версий.
+                Результаты автоматически появятся здесь.
+            </p>
+
+        </div>
+
+    </section>
+
+    <section class="reports-management">
+
+        <div>
+
+            <h2 class="reports-management__title">
+                Управление историей
+            </h2>
+
+            <p class="reports-management__date">
+
+                Последняя очистка:
+
+                <strong th:if="${lastClearedAtText != null}"
+                        th:text="${lastClearedAtText}">
+                    —
+                </strong>
+
+                <strong th:if="${lastClearedAtText == null}">
+                    Ещё не выполнялась
+                </strong>
+
+            </p>
+
+        </div>
+
+
+        <button type="button"
+                id="openClearDialog"
+                class="reports-clear-button"
+                th:disabled="${#lists.isEmpty(reports)}">
+
+            Очистить мои отчёты
+
+        </button>
+
+    </section>
+
+
+</main>
+
+<dialog id="clearReportsDialog"
+        class="reports-modal"
+        aria-labelledby="clearReportsTitle"
+        aria-describedby="clearReportsDescription">
+
+    <div class="reports-modal__content">
+
+        <h2 id="clearReportsTitle"
+            class="reports-modal__title">
+
+            Очистить историю сравнений?
+
+        </h2>
+
+
+        <p id="clearReportsDescription"
+           class="reports-modal__description">
+
+            Вы собираетесь удалить все сохранённые отчёты сравнений
+            и связанные с ними результаты проверки точек.
+
+        </p>
+
+
+        <div class="reports-modal__warning">
+
+            Это действие нельзя отменить.
+            Опубликованные версии областей и история проверок ЛР3
+            останутся без изменений.
+
+        </div>
+
+
+        <div class="reports-modal__actions">
+
+            <button type="button"
+                    id="cancelClearDialog"
+                    class="reports-modal__cancel">
+
+                Отмена
+
+            </button>
+
+            <form th:action="@{/lab4/reports/clear}"
+                  method="post">
+
+                <input type="hidden"
+                       th:if="${_csrf != null}"
+                       th:name="${_csrf.parameterName}"
+                       th:value="${_csrf.token}"/>
+
+                <button type="submit"
+                        class="reports-modal__confirm">
+
+                    Да, очистить
+
+                </button>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</dialog>
+</body>
+</html>
