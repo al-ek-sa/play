@@ -42,21 +42,21 @@ public record Area(List<Figure> figures) {
         Rectangle rectangle = new Rectangle(
                 origin,
                 transform(new Point(r, BigDecimal.ZERO), rotation, offsetX, offsetY),
-                transform(new Point(r, r), rotation, offsetX, offsetY),
-                transform(new Point(BigDecimal.ZERO, r), rotation, offsetX, offsetY)
+                transform(new Point(r, r.negate()), rotation, offsetX, offsetY),
+                transform(new Point(BigDecimal.ZERO, r.negate()), rotation, offsetX, offsetY)
         );
 
         Triangle triangle = new Triangle(
                 origin,
-                transform(new Point(half, BigDecimal.ZERO), rotation, offsetX, offsetY),
-                transform(new Point(BigDecimal.ZERO, half.negate()), rotation, offsetX, offsetY)
+                transform(new Point(r.negate(), BigDecimal.ZERO), rotation, offsetX, offsetY),
+                transform(new Point(BigDecimal.ZERO, r.negate()), rotation, offsetX, offsetY)
         );
 
         QuarterCircle quarterCircle = QuarterCircle.of(
                 origin,
-                r,
-                180 + rotation.intValue(),
-                270 + rotation.intValue()
+                half,
+                rotation.intValue(),
+                90 + rotation.intValue()
         );
 
         return new Area(List.of(
