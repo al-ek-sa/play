@@ -19,6 +19,8 @@ public class ReportController {
 
         model.addAttribute("statistics", Map.of(
                 "totalPoints", 0L,
+                "bothHit", 0L,
+                "bothMiss", 0L,
                 "becameHit", 0L,
                 "becameMiss", 0L
         ));

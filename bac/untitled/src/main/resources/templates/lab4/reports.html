@@ -27,6 +27,7 @@
         <nav class="lab4-nav" aria-label="Навигация ЛР4">
             <a class="lab4-nav__link" th:href="@{/user.xhtml}">Координатная плоскость</a>
             <a class="lab4-nav__link" th:href="@{/lab4/comparison}">Сравнение</a>
+            <a class="lab4-nav__link" th:href="@{/lab4/reports}" aria-current="page">Отчёты</a>
         </nav>
     </header>
 
@@ -41,73 +42,40 @@
     </div>
 
     <section class="reports-stats">
-        <article class="reports-stat">
-
-            <span class="reports-stat__label">
-                Появилось попаданий
-            </span>
-
-            <strong class="reports-stat__value"
-                    th:text="${statistics.becameHit}">
-                0
-            </strong>
-
-            <span class="reports-stat__description">
-                Промах → попадание
-            </span>
-
-        </article>
-
 
         <article class="reports-stat">
-
-            <span class="reports-stat__label">
-                Исчезло попаданий
-            </span>
-
+            <span class="reports-stat__label">Исследовано точек</span>
             <strong class="reports-stat__value"
-                    th:text="${statistics.becameMiss}">
-                0
-            </strong>
-
-            <span class="reports-stat__description">
-                Попадание → промах
-            </span>
-
+                    th:text="${statistics.totalPoints}">0</strong>
+            <span class="reports-stat__description">За все сохранённые сравнения</span>
         </article>
 
         <article class="reports-stat">
-
-            <span class="reports-stat__label">
-                Попаданий в двух областях
-            </span>
-
+            <span class="reports-stat__label">Попадание в обе версии</span>
             <strong class="reports-stat__value"
-                    th:text="${statistics.becameMiss}">
-                0
-            </strong>
-
-            <span class="reports-stat__description">
-                Попадание → Попадание
-            </span>
-
+                    th:text="${statistics.bothHit}">0</strong>
+            <span class="reports-stat__description">A: попадание · B: попадание</span>
         </article>
 
         <article class="reports-stat">
-
-            <span class="reports-stat__label">
-                Промахов в двух областях
-            </span>
-
+            <span class="reports-stat__label">Промах в обеих версиях</span>
             <strong class="reports-stat__value"
-                    th:text="${statistics.becameMiss}">
-                0
-            </strong>
+                    th:text="${statistics.bothMiss}">0</strong>
+            <span class="reports-stat__description">A: промах · B: промах</span>
+        </article>
 
-            <span class="reports-stat__description">
-                Промах → промах
-            </span>
+        <article class="reports-stat">
+            <span class="reports-stat__label">Появилось попаданий</span>
+            <strong class="reports-stat__value"
+                    th:text="${statistics.becameHit}">0</strong>
+            <span class="reports-stat__description">Промах → попадание</span>
+        </article>
 
+        <article class="reports-stat">
+            <span class="reports-stat__label">Исчезло попаданий</span>
+            <strong class="reports-stat__value"
+                    th:text="${statistics.becameMiss}">0</strong>
+            <span class="reports-stat__description">Попадание → промах</span>
         </article>
 
     </section>
@@ -135,15 +103,17 @@
 
                 <thead>
                 <tr>
-                    <th scope="col">Первая версия</th>
-                    <th scope="col">Вторая версия</th>
+                    <th scope="col">Версия A</th>
+                    <th scope="col">Версия B</th>
                     <th scope="col">R</th>
                     <th scope="col">Дата запуска</th>
                     <th scope="col">Результат</th>
                 </tr>
                 </thead>
 
+
                 <tbody>
+
                 <tr th:each="report : ${reports}">
 
                     <td th:text="|Версия ${report.versionOne}|">

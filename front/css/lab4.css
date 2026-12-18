@@ -876,7 +876,8 @@
 
 .reports-stats {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  align-items: stretch;
   gap: 14px;
   width: 100%;
   min-width: 0;
@@ -887,12 +888,17 @@
   width: 100%;
   min-width: 0;
   min-height: 112px;
-  padding: 16px 17px;
+  padding: 14px 12px;
 }
 
 .reports-stat__value {
   margin: 7px 0 5px;
-  font-size: 25px;
+  font-size: 24px;
+}
+
+.reports-stat__label,
+.reports-stat__description {
+  overflow-wrap: anywhere;
 }
 
 .reports-stat__description {
@@ -1003,10 +1009,11 @@
   font-size: 12px;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.15s ease, opacity 0.15s ease;
+  transition: background 0.15s ease, color 0.15s ease, opacity 0.15s ease;
 }
 
 .reports-clear-button:hover:not(:disabled) {
+  border-color: #111111;
   background: #111111;
   color: #ffffff;
 }
