@@ -3,7 +3,7 @@ package org.example.service.oldService;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
-import org.example.dto.AreaDTO;
+import org.example.dto.oldDto.AreaDTO;
 import org.example.entity.AreaVersionEntity;
 import org.example.entity.UserEntity;
 import org.example.repository.oldRepository.AreaVersionRepository;

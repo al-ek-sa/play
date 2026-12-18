@@ -12,7 +12,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
-import org.example.dto.DraftEditorDTO;
+import org.example.dto.oldDto.DraftEditorDTO;
 import org.example.entity.DraftEditorEntity;
 import org.example.service.oldService.DraftEditorService;
 import org.example.websocket.WebSocketSessionRegistry;

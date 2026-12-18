@@ -13,7 +13,7 @@ import jakarta.validation.constraints.NotNull;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
-import org.example.dto.HitRequestDTO;
+import org.example.dto.oldDto.HitRequestDTO;
 import org.example.service.oldService.HitService;
 import org.example.service.oldService.IdempotencyService;
 

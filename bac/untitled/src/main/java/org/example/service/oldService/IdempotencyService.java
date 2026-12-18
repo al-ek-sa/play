@@ -7,7 +7,7 @@ import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
-import org.example.dto.HitRequestDTO;
+import org.example.dto.oldDto.HitRequestDTO;
 import org.example.exception.IdempotencyConflictException;
 import org.example.repository.oldRepository.IdempotencyRepository;
 

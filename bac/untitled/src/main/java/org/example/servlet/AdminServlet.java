@@ -9,7 +9,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
-import org.example.dto.AreaDTO;
+import org.example.dto.oldDto.AreaDTO;
 import org.example.entity.AreaVersionEntity;
 import org.example.service.oldService.AdminService;
 

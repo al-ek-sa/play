@@ -10,7 +10,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
-import org.example.dto.DraftUserDTO;
+import org.example.dto.oldDto.DraftUserDTO;
 import org.example.entity.DraftUserEntity;
 import org.example.service.oldService.DraftUserService;
 

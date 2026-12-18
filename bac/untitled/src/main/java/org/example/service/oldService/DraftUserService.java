@@ -5,7 +5,7 @@ import jakarta.inject.Inject;
 import jakarta.persistence.OptimisticLockException;
 import jakarta.transaction.Transactional;
 
-import org.example.dto.DraftUserDTO;
+import org.example.dto.oldDto.DraftUserDTO;
 import org.example.entity.DraftUserEntity;
 import org.example.entity.UserEntity;
 import org.example.repository.oldRepository.DraftUserRepository;

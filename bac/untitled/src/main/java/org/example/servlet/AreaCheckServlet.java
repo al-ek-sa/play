@@ -10,7 +10,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import jakarta.validation.ConstraintViolation;
 import jakarta.validation.Validator;
 
-import org.example.dto.HitRequestDTO;
+import org.example.dto.oldDto.HitRequestDTO;
 import org.example.exception.IdempotencyConflictException;
 import org.example.service.oldService.IdempotencyService;
 
