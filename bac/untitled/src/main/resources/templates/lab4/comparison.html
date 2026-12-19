@@ -262,9 +262,9 @@
                             th:classappend="${point.type == 'BECAME_HIT'} ? 'comparison-point-row--became-hit' : (${point.type == 'BECAME_MISS'} ? 'comparison-point-row--became-miss' : '')"
                             th:attr="data-point-index=${stat.index}, data-x=${point.point.x}, data-y=${point.point.y}">
 
-                            <td th:text="${point.point.x}">0</td>
+                            <td th:text="${#numbers.formatDecimal(point.point.x, 1, 'NONE', 2, 'POINT')}">0.00</td>
 
-                            <td th:text="${point.point.y}">0</td>
+                            <td th:text="${#numbers.formatDecimal(point.point.y, 1, 'NONE', 2, 'POINT')}">0.00</td>
 
                             <td th:text="${point.resultOne ? 'Попадание' : 'Промах'}">
                                 Попадание
@@ -333,10 +333,6 @@
                     </button>
 
                 </div>
-
-                <p class="comparison-pagination__hint">
-                    По 8 точек на странице
-                </p>
 
             </div>
 

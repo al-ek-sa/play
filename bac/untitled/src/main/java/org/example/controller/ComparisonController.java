@@ -2,36 +2,29 @@ package org.example.controller;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
-
 import lombok.RequiredArgsConstructor;
-
 import org.example.dto.newDTO.ComparisonPointDTO;
 import org.example.dto.newDTO.ComparisonPointRequestDTO;
 import org.example.dto.newDTO.ReportsStatisticsDTO;
-
 import org.example.entity.AreaVersionEntity;
 import org.example.entity.ComparisonReportsEntity;
 import org.example.entity.UserEntity;
-
 import org.example.repository.newRepository.AreaVersionRepository;
 import org.example.repository.newRepository.ComparisonReportsRepository;
 import org.example.repository.newRepository.UserRepository;
-
 import org.example.service.newService.ComparisonPointService;
 import org.example.service.newService.ComparisonReportsService;
-
+import org.example.service.newService.ComparisonSvgService;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
-
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-import org.springframework.web.servlet.mvc.support.RedirectAttributes;
-
 import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Controller
@@ -42,32 +35,25 @@ public class ComparisonController {
     private final AreaVersionRepository areaVersionRepository;
     private final ComparisonReportsRepository comparisonReportsRepository;
     private final UserRepository userRepository;
-
     private final ComparisonReportsService comparisonReportsService;
     private final ComparisonPointService comparisonPointService;
+    private final ComparisonSvgService comparisonSvgService;
 
     @GetMapping
     public String comparison(
             HttpServletRequest request,
             Model model
     ) {
-        UserEntity user = getCurrentUser(request);
+        UserEntity user = getEnabledUser(request);
 
         if (user == null) {
             return "redirect:/login.xhtml";
         }
 
-        Object savedForm = model.asMap().get("comparisonRequest");
+        ComparisonPointRequestDTO form =
+                new ComparisonPointRequestDTO(0, 0, null);
 
-        ComparisonPointRequestDTO form;
-
-        if (savedForm instanceof ComparisonPointRequestDTO dto) {
-            form = dto;
-        } else {
-            form = new ComparisonPointRequestDTO(0, 0, null);
-        }
-
-        addBaseAttributes(model, form, request);
+        addCommonAttributes(model, request, form);
 
         return "lab4/comparison";
     }
@@ -76,11 +62,10 @@ public class ComparisonController {
     public String compare(
             @ModelAttribute("comparisonPointRequestDTO")
             ComparisonPointRequestDTO form,
-
             HttpServletRequest request,
-            RedirectAttributes redirectAttributes
+            Model model
     ) {
-        UserEntity user = getCurrentUser(request);
+        UserEntity user = getEnabledUser(request);
 
         if (user == null) {
             return "redirect:/login.xhtml";
@@ -88,20 +73,14 @@ public class ComparisonController {
 
         try {
             UUID reportId = comparisonReportsService.compare(form, user);
+
             return "redirect:/lab4/comparison/" + reportId;
 
         } catch (IllegalArgumentException | IllegalStateException exception) {
-            redirectAttributes.addFlashAttribute(
-                    "comparisonRequest",
-                    form
-            );
+            addCommonAttributes(model, request, form);
+            model.addAttribute("errorMessage", exception.getMessage());
 
-            redirectAttributes.addFlashAttribute(
-                    "errorMessage",
-                    exception.getMessage()
-            );
-
-            return "redirect:/lab4/comparison";
+            return "lab4/comparison";
         }
     }
 
@@ -111,21 +90,39 @@ public class ComparisonController {
             HttpServletRequest request,
             Model model
     ) {
-        UserEntity user = getCurrentUser(request);
+        UserEntity user = getEnabledUser(request);
 
         if (user == null) {
             return "redirect:/login.xhtml";
         }
 
-        ComparisonReportsEntity report = comparisonReportsRepository
-                .findByIdAndUser_Id(reportId, user.getId())
-                .orElse(null);
+        Optional<ComparisonReportsEntity> optionalReport =
+                comparisonReportsRepository.findByIdAndUser_Id(
+                        reportId,
+                        user.getId()
+                );
 
-        if (report == null) {
-            return "redirect:/lab4/reports";
+        if (optionalReport.isEmpty()) {
+            return "redirect:/lab4/comparison";
         }
 
-        List<ComparisonPointDTO> points = comparisonPointService.comparisonPoint(reportId);
+        ComparisonReportsEntity report = optionalReport.get();
+
+        List<ComparisonPointDTO> points =
+                comparisonPointService.comparisonPoint(reportId);
+
+        List<ComparisonPointDTO> changedPoints = points.stream()
+                .filter(point -> point.resultOne() != point.resultTwo())
+                .toList();
+
+        ComparisonPointRequestDTO form =
+                new ComparisonPointRequestDTO(
+                        report.getAreaVersionOne().getVersion(),
+                        report.getAreaVersionTwo().getVersion(),
+                        report.getR()
+                );
+
+        addCommonAttributes(model, request, form);
 
         ReportsStatisticsDTO statistics = new ReportsStatisticsDTO(
                 points.size(),
@@ -135,31 +132,56 @@ public class ComparisonController {
                 report.getBecameMissCount()
         );
 
-        ComparisonPointRequestDTO form = new ComparisonPointRequestDTO(
-                report.getAreaVersionOne().getVersion(),
-                report.getAreaVersionTwo().getVersion(),
-                report.getR()
+        model.addAttribute("comparisonPoints", points);
+        model.addAttribute("changedPoints", changedPoints);
+        model.addAttribute("comparisonStats", statistics);
+        model.addAttribute("reportId", reportId);
+
+        model.addAttribute(
+                "comparisonSvg",
+                comparisonSvgService.createComparisonSvg(
+                        points,
+                        report.getAreaVersionOne(),
+                        report.getAreaVersionTwo(),
+                        report.getR()
+                )
         );
 
-        addBaseAttributes(model, form, request);
+        model.addAttribute(
+                "areaOneSvg",
+                comparisonSvgService.createAreaOneSvg(
+                        points,
+                        report.getAreaVersionOne(),
+                        report.getAreaVersionTwo(),
+                        report.getR()
+                )
+        );
 
-        model.addAttribute("comparisonPoints", points);
-        model.addAttribute("comparisonStats", statistics);
-        model.addAttribute("reportId", report.getId());
+        model.addAttribute(
+                "areaTwoSvg",
+                comparisonSvgService.createAreaTwoSvg(
+                        points,
+                        report.getAreaVersionOne(),
+                        report.getAreaVersionTwo(),
+                        report.getR()
+                )
+        );
 
         return "lab4/comparison";
     }
 
-    private void addBaseAttributes(
+    private void addCommonAttributes(
             Model model,
-            ComparisonPointRequestDTO form,
-            HttpServletRequest request
+            HttpServletRequest request,
+            ComparisonPointRequestDTO form
     ) {
-        List<AreaVersionEntity> versions = areaVersionRepository.findAllByOrderByVersionAsc();
+        List<AreaVersionEntity> versions =
+                areaVersionRepository.findAllByOrderByVersionAsc();
 
         model.addAttribute("comparisonPointRequestDTO", form);
         model.addAttribute("publishedVersions", versions);
         model.addAttribute("versionsCount", versions.size());
+
         model.addAttribute("studentName", "Лишик Александра Юрьевна");
         model.addAttribute("groupNumber", "P3206");
         model.addAttribute("variantNumber", "5");
@@ -168,10 +190,23 @@ public class ComparisonController {
                 "csrfToken",
                 request.getAttribute("csrfToken")
         );
+
+        model.addAttribute("comparisonPoints", List.of());
+        model.addAttribute("changedPoints", List.of());
     }
 
-    private UserEntity getCurrentUser(HttpServletRequest request) {
+    private UserEntity getEnabledUser(HttpServletRequest request) {
+        UUID userId = getSessionUserId(request);
 
+        if (userId == null) {
+            return null;
+        }
+
+        return userRepository.findByIdAndEnabledTrue(userId)
+                .orElse(null);
+    }
+
+    private UUID getSessionUserId(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
 
         if (session == null) {
@@ -180,24 +215,18 @@ public class ComparisonController {
 
         Object value = session.getAttribute("userId");
 
-        if (value == null) {
-            return null;
+        if (value instanceof UUID uuid) {
+            return uuid;
         }
 
-        UUID userId;
-
-        try {
-            if (value instanceof UUID uuid) {
-                userId = uuid;
-            } else {
-                userId = UUID.fromString(value.toString());
+        if (value instanceof String stringValue) {
+            try {
+                return UUID.fromString(stringValue);
+            } catch (IllegalArgumentException ignored) {
+                return null;
             }
-
-        } catch (IllegalArgumentException exception) {
-            return null;
         }
 
-        return userRepository.findByIdAndEnabledTrue(userId)
-                .orElse(null);
+        return null;
     }
 }
