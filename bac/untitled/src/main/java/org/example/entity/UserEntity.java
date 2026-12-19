@@ -45,6 +45,9 @@ public class UserEntity {
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
+    @Column(name = "reports_cleared_at")
+    private Instant reportsClearedAt;
+
     public UserEntity(
             String username,
             String passwordHash,

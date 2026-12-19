@@ -11,7 +11,7 @@ import java.security.SecureRandom;
 import java.util.Base64;
 
 @WebFilter(
-        urlPatterns = {"/api/*", "*.xhtml"},
+        urlPatterns = {"/api/*", "*.xhtml", "/lab4/*"},
         dispatcherTypes = {DispatcherType.REQUEST}
 )
 public class CsrfProtectionFilter implements Filter {

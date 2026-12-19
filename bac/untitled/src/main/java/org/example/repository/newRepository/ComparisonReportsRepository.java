@@ -5,20 +5,16 @@ import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
-import java.util.Optional;
 import java.util.UUID;
 
 public interface ComparisonReportsRepository
         extends JpaRepository<ComparisonReportsEntity, UUID> {
 
-    Optional<ComparisonReportsEntity> findByIdAndUser_Id(
-            UUID reportId,
-            UUID userId
-    );
-
     @EntityGraph(attributePaths = {
             "areaVersionOne",
-            "areaVersionTwo"
+             "areaVersionTwo"
     })
     List<ComparisonReportsEntity> findAllByUser_IdOrderByCreatedAtDesc(UUID userId);
+
+    List<ComparisonReportsEntity> findAllByUser_Id(UUID userId);
 }

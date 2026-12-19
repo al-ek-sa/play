@@ -19,6 +19,16 @@ function setupReportsDialog() {
     event.preventDefault();
     dialog.close();
   });
+
+  const clearForm = dialog.querySelector("form");
+  const confirmButton = clearForm?.querySelector('button[type="submit"]');
+
+  clearForm?.addEventListener("submit", () => {
+    if (confirmButton) {
+      confirmButton.disabled = true;
+      confirmButton.textContent = "Очистка";
+    }
+  });
 }
 
 function setupComparisonPointHighlight() {
