@@ -13,23 +13,41 @@
     <link rel="stylesheet" th:href="@{/css/editor.css}"/>
     <link rel="stylesheet" th:href="@{/css/history.css}"/>
     <link rel="stylesheet" th:href="@{/css/lab4.css}"/>
+
     <script defer th:src="@{/js/lab4.js}"></script>
 </head>
 
 <body>
 
 <main class="editor reports-page">
+
     <header class="lab4-header">
+
         <div class="lab4-header__brand">
-            <h1 class="lab4-header__title">Отчёты сравнений</h1>
-            <p class="lab4-header__subtitle">История исследований опубликованных версий областей</p>
+
+            <h1 class="lab4-header__title">
+                Отчёты сравнений
+            </h1>
+
+            <p class="lab4-header__subtitle">
+                История исследований опубликованных версий областей
+            </p>
+
         </div>
+
         <nav class="lab4-nav" aria-label="Навигация ЛР4">
-            <a class="lab4-nav__link" th:href="@{/user.xhtml}">Координатная плоскость</a>
-            <a class="lab4-nav__link" th:href="@{/lab4/comparison}">Сравнение</a>
-            <a class="lab4-nav__link" th:href="@{/lab4/reports}" aria-current="page">Отчёты</a>
+
+            <a class="lab4-nav__link" th:href="@{/user.xhtml}">
+                Координатная плоскость
+            </a>
+
+            <a class="lab4-nav__link" th:href="@{/lab4/comparison}">
+                Сравнение
+            </a>
         </nav>
+
     </header>
+
 
     <div th:if="${successMessage != null}"
          class="reports-message reports-message--success"
@@ -41,44 +59,100 @@
          th:text="${errorMessage}">
     </div>
 
+
     <section class="reports-stats">
 
         <article class="reports-stat">
-            <span class="reports-stat__label">Исследовано точек</span>
+
+            <span class="reports-stat__label">
+                Исследовано точек
+            </span>
+
             <strong class="reports-stat__value"
-                    th:text="${statistics.totalPoints}">0</strong>
-            <span class="reports-stat__description">За все сохранённые сравнения</span>
+                    th:text="${statistics.totalPoints}">
+                0
+            </strong>
+
+            <span class="reports-stat__description">
+                За все сохранённые сравнения
+            </span>
+
         </article>
 
-        <article class="reports-stat">
-            <span class="reports-stat__label">Попадание в обе версии</span>
-            <strong class="reports-stat__value"
-                    th:text="${statistics.bothHit}">0</strong>
-            <span class="reports-stat__description">A: попадание · B: попадание</span>
-        </article>
 
         <article class="reports-stat">
-            <span class="reports-stat__label">Промах в обеих версиях</span>
+
+            <span class="reports-stat__label">
+                Попадание в обе версии
+            </span>
+
             <strong class="reports-stat__value"
-                    th:text="${statistics.bothMiss}">0</strong>
-            <span class="reports-stat__description">A: промах · B: промах</span>
+                    th:text="${statistics.bothHit}">
+                0
+            </strong>
+
+            <span class="reports-stat__description">
+                A: попадание · B: попадание
+            </span>
+
         </article>
 
-        <article class="reports-stat">
-            <span class="reports-stat__label">Появилось попаданий</span>
-            <strong class="reports-stat__value"
-                    th:text="${statistics.becameHit}">0</strong>
-            <span class="reports-stat__description">Промах → попадание</span>
-        </article>
 
         <article class="reports-stat">
-            <span class="reports-stat__label">Исчезло попаданий</span>
+
+            <span class="reports-stat__label">
+                Промах в обеих версиях
+            </span>
+
             <strong class="reports-stat__value"
-                    th:text="${statistics.becameMiss}">0</strong>
-            <span class="reports-stat__description">Попадание → промах</span>
+                    th:text="${statistics.bothMiss}">
+                0
+            </strong>
+
+            <span class="reports-stat__description">
+                A: промах · B: промах
+            </span>
+
+        </article>
+
+
+        <article class="reports-stat">
+
+            <span class="reports-stat__label">
+                Появилось попаданий
+            </span>
+
+            <strong class="reports-stat__value"
+                    th:text="${statistics.becameHit}">
+                0
+            </strong>
+
+            <span class="reports-stat__description">
+                Промах → попадание
+            </span>
+
+        </article>
+
+
+        <article class="reports-stat">
+
+            <span class="reports-stat__label">
+                Исчезло попаданий
+            </span>
+
+            <strong class="reports-stat__value"
+                    th:text="${statistics.becameMiss}">
+                0
+            </strong>
+
+            <span class="reports-stat__description">
+                Попадание → промах
+            </span>
+
         </article>
 
     </section>
+
 
     <section class="card reports-history">
 
@@ -99,9 +173,11 @@
         <div class="history__scroll"
              th:if="${!#lists.isEmpty(reports)}">
 
-            <table class="history reports-table">
+            <table class="history reports-table"
+                   id="reportsTable">
 
                 <thead>
+
                 <tr>
                     <th scope="col">Версия A</th>
                     <th scope="col">Версия B</th>
@@ -109,6 +185,7 @@
                     <th scope="col">Дата запуска</th>
                     <th scope="col">Результат</th>
                 </tr>
+
                 </thead>
 
 
@@ -128,8 +205,8 @@
                         5
                     </td>
 
-                    <td th:text="${report.createdAt}">
-                        18.12.2026 12:00
+                    <td th:text="${report.createdAtText}">
+                        19.12.2026 12:00
                     </td>
 
                     <td>
@@ -149,6 +226,39 @@
 
         </div>
 
+
+        <div class="comparison-pagination"
+             id="reportsPagination"
+             th:if="${#lists.size(reports) > 10}">
+
+            <button class="comparison-pagination__button"
+                    id="reportsPrevPage"
+                    type="button"
+                    aria-label="Предыдущая страница"
+                    disabled>
+                ‹
+            </button>
+
+            <span class="comparison-pagination__info"
+                  id="reportsPageInfo">
+                Страница 1
+            </span>
+
+            <button class="comparison-pagination__button"
+                    id="reportsNextPage"
+                    type="button"
+                    aria-label="Следующая страница">
+                ›
+            </button>
+
+        </div>
+
+        <p class="comparison-pagination__hint"
+           th:if="${#lists.size(reports) > 10}">
+            По 10 отчётов на странице
+        </p>
+
+
         <div class="reports-empty"
              th:if="${#lists.isEmpty(reports)}">
 
@@ -165,6 +275,7 @@
 
     </section>
 
+
     <section class="reports-management">
 
         <div>
@@ -174,7 +285,6 @@
             </h2>
 
             <p class="reports-management__date">
-
                 Последняя очистка:
 
                 <strong th:if="${lastClearedAtText != null}"
@@ -195,15 +305,13 @@
                 id="openClearDialog"
                 class="reports-clear-button"
                 th:disabled="${#lists.isEmpty(reports)}">
-
             Очистить мои отчёты
-
         </button>
 
     </section>
 
-
 </main>
+
 
 <dialog id="clearReportsDialog"
         class="reports-modal"
@@ -214,9 +322,7 @@
 
         <h2 id="clearReportsTitle"
             class="reports-modal__title">
-
             Очистить историю сравнений?
-
         </h2>
 
 
@@ -228,39 +334,24 @@
 
         </p>
 
-
-        <div class="reports-modal__warning">
-
-            Это действие нельзя отменить.
-            Опубликованные версии областей и история проверок ЛР3
-            останутся без изменений.
-
-        </div>
-
-
         <div class="reports-modal__actions">
 
             <button type="button"
                     id="cancelClearDialog"
                     class="reports-modal__cancel">
-
                 Отмена
-
             </button>
 
             <form th:action="@{/lab4/reports/clear}"
                   method="post">
 
                 <input type="hidden"
-                       th:if="${_csrf != null}"
-                       th:name="${_csrf.parameterName}"
-                       th:value="${_csrf.token}"/>
+                       name="_csrf"
+                       th:value="${csrfToken}"/>
 
                 <button type="submit"
                         class="reports-modal__confirm">
-
                     Да, очистить
-
                 </button>
 
             </form>
@@ -270,5 +361,6 @@
     </div>
 
 </dialog>
+
 </body>
 </html>

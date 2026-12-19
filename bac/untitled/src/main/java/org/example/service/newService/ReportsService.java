@@ -41,9 +41,12 @@ public class ReportsService {
 
         ReportsStatisticsDTO statistic = calculateStatistics(reports);
 
+        String date = formatDate(user.getReportsClearedAt());
+
         return new ReportsPageDTO(
                 pageReports,
-                statistic
+                statistic,
+                date
         );
     }
 

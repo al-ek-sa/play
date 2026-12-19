@@ -3,8 +3,10 @@ package org.example.controller;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
+
 import org.example.dto.newDTO.ReportsPageDTO;
 import org.example.service.newService.ReportsService;
+
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,7 +28,6 @@ public class ReportController {
             HttpServletRequest request,
             Model model
     ) {
-
         UUID userId = getSessionUserId(request);
 
         if (!reportsService.isEnabledUser(userId)) {
@@ -37,6 +38,12 @@ public class ReportController {
 
         model.addAttribute("reports", page.pageReports());
         model.addAttribute("statistics", page.statistic());
+        model.addAttribute("lastClearedAtText", page.lastClearedAtText());
+
+        model.addAttribute(
+                "csrfToken",
+                request.getAttribute("csrfToken")
+        );
 
         return "lab4/reports";
     }
@@ -46,7 +53,6 @@ public class ReportController {
             HttpServletRequest request,
             RedirectAttributes redirectAttributes
     ) {
-
         UUID userId = getSessionUserId(request);
 
         if (!reportsService.isEnabledUser(userId)) {
@@ -64,7 +70,6 @@ public class ReportController {
     }
 
     private UUID getSessionUserId(HttpServletRequest request) {
-
         HttpSession session = request.getSession(false);
 
         if (session == null) {

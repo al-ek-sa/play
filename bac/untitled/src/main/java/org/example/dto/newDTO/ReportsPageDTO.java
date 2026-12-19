@@ -4,6 +4,7 @@ import java.util.List;
 
 public record ReportsPageDTO(
         List<ReportListItemDTO> pageReports,
-        ReportsStatisticsDTO statistic
+        ReportsStatisticsDTO statistic,
+        String lastClearedAtText
 ) {
 }

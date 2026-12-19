@@ -20,7 +20,6 @@ import java.util.UUID;
 public class ComparisonReportService {
 
     private final ComparisonReportsRepository comparisonReportsRepository;
-    private final ComparisonPointRepository comparisonPointRepository;
 
     @Transactional
     public UUID save(List<ComparisonPointDTO> points, AreaVersionEntity versionOne, AreaVersionEntity versionTwo, UserEntity user, BigDecimal r) {
