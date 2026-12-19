@@ -11,6 +11,8 @@
         <properties>
             <property name="jakarta.persistence.schema-generation.database.action"
                       value="none"/>
+            <property name="jboss.entity.manager.factory.jndi.name"
+                      value="java:jboss/Lab3EntityManagerFactory"/>
         </properties>
     </persistence-unit>
 

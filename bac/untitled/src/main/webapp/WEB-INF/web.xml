@@ -37,19 +37,14 @@
 
         <init-param>
             <param-name>contextConfigLocation</param-name>
-            <param-value>
-                org.example.config.Lab4WebConfig
-            </param-value>
+            <param-value>org.example.config.Lab4WebConfig</param-value>
         </init-param>
-
-        <load-on-startup>2</load-on-startup>
     </servlet>
 
     <servlet-mapping>
         <servlet-name>lab4</servlet-name>
         <url-pattern>/lab4/*</url-pattern>
     </servlet-mapping>
-
 
     <welcome-file-list>
         <welcome-file>login.xhtml</welcome-file>
