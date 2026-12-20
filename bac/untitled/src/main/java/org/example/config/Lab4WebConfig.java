@@ -5,6 +5,7 @@ import org.flywaydb.core.Flyway;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.DependsOn;
 import org.springframework.data.jpa.repository.config.EnableJpaRepositories;
 import org.springframework.jndi.JndiTemplate;
 import org.springframework.transaction.PlatformTransactionManager;
@@ -36,8 +37,26 @@ import javax.sql.DataSource;
 )
 
 public class Lab4WebConfig {
+    @Bean(name = "dataSource")
+    public DataSource dataSource() throws NamingException {
+        return new JndiTemplate().lookup(
+                "java:jboss/datasources/Lab3DS",
+                DataSource.class
+        );
+    }
+
+    @Bean(initMethod = "migrate")
+    public Flyway flyway(DataSource dataSource) {
+        return Flyway.configure()
+                .dataSource(dataSource)
+                .locations("classpath:db/migration")
+                .baselineOnMigrate(true)
+                .baselineVersion("1")
+                .load();
+    }
 
     @Bean(name = "entityManagerFactory")
+    @DependsOn("flyway")
     public EntityManagerFactory entityManagerFactory() throws NamingException {
         return new JndiTemplate().lookup(
                 "java:jboss/Lab3EntityManagerFactory",
@@ -82,13 +101,5 @@ public class Lab4WebConfig {
         resolver.setCharacterEncoding("UTF-8");
         resolver.setOrder(1);
         return resolver;
-    }
-
-    @Bean(initMethod = "migrate")
-    public Flyway flyway(DataSource dataSource) {
-        return Flyway.configure()
-                .dataSource(dataSource)
-                .locations("classpath:db/migration")
-                .load();
     }
 }

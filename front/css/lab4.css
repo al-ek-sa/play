@@ -1076,8 +1076,8 @@
 }
 
 .reports-table__link:hover {
-  border-color: var(--primary);
-  background: var(--primary-soft);
+  border-color: black;
+  background: black;
 }
 
 .reports-table tr[hidden],
