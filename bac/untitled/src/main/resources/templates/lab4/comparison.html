@@ -277,24 +277,32 @@
                             <td>
                                 <span th:switch="${point.type}">
 
-                                    <span th:case="'BOTH_HIT'">
-                                        Попадание → попадание
-                                    </span>
+                                    <span th:switch="${point.type}">
 
-                                    <span th:case="'BOTH_MISS'">
-                                        Промах → промах
-                                    </span>
+                                        <span th:case="'BOTH_MISS'"
+                                              class="comparison-point-type comparison-point-type--both-miss">
+                                            Промах → промах
+                                        </span>
 
-                                    <span th:case="'BECAME_HIT'">
-                                        Промах → попадание
-                                    </span>
+                                        <span th:case="'BECAME_HIT'"
+                                              class="comparison-point-type comparison-point-type--became-hit">
+                                            Промах → попадание
+                                        </span>
 
-                                    <span th:case="'BECAME_MISS'">
-                                        Попадание → промах
-                                    </span>
+                                        <span th:case="'BECAME_MISS'"
+                                              class="comparison-point-type comparison-point-type--became-miss">
+                                            Попадание → промах
+                                        </span>
 
-                                    <span th:case="*">
-                                        Неизвестный результат
+                                        <span th:case="'BOTH_HIT'"
+                                              class="comparison-point-type comparison-point-type--both-hit">
+                                            Попадание → попадание
+                                        </span>
+
+                                        <span th:case="*">
+                                            Неизвестный результат
+                                        </span>
+
                                     </span>
 
                                 </span>

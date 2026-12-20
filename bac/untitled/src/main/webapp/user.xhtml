@@ -68,6 +68,17 @@
                             type="button">
                         Выйти из аккаунта
                     </button>
+
+                    <h:form id="logoutForm" style="display: none">
+                        <input type="hidden"
+                               name="_csrf"
+                               value="#{requestScope.csrfToken}"/>
+
+                        <h:commandButton
+                                id="logoutSubmit"
+                                action="#{loginBean.logout}"
+                                value="Выйти"/>
+                    </h:form>
                 </nav>
             </header>
 

@@ -27,13 +27,13 @@ public class ComparisonSvgService {
     private static final String GRID_COLOR = "#e5e7eb";
     private static final String AXIS_COLOR = "#4b5563";
 
-    private static final String AREA_ONE_COLOR = "#16a34a";
-    private static final String AREA_TWO_COLOR = "#dc2626";
+    private static final String AREA_ONE_COLOR = "#b2d0f7";
+    private static final String AREA_TWO_COLOR = "#f7b2e5";
 
-    private static final String HIT_COLOR = "#15803d";
-    private static final String MISS_COLOR = "#b91c1c";
-    private static final String BECAME_HIT_COLOR = "#4ade80";
-    private static final String BECAME_MISS_COLOR = "#f87171";
+    private static final String HIT_COLOR = "#bcf7b2";
+    private static final String MISS_COLOR = "#faa0a0";
+    private static final String BECAME_HIT_COLOR = "#7de5fa";
+    private static final String BECAME_MISS_COLOR = "#7d7dfa";
 
     public String createComparisonSvg(
             List<ComparisonPointDTO> points,

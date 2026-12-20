@@ -13,8 +13,8 @@
   --primary-ink: #111111;
   --success: #21865a;
   --success-soft: #e9f5ee;
-  --danger: #b74747;
-  --danger-soft: #f8eded;
+  --danger: #555555;
+  --danger-soft: #eeeeee;
   --warning: #9a6b24;
   --warning-soft: #f8f2e7;
   --ok: #21865a;
@@ -59,8 +59,8 @@ body.dark {
   --primary-ink: #ffffff;
   --success: #66c995;
   --success-soft: #183326;
-  --danger: #e17a7a;
-  --danger-soft: #3a2020;
+  --danger: #c5c5c5;
+  --danger-soft: #303030;
   --warning: #d6ad67;
   --warning-soft: #382d1b;
   --ok: #66c995;
