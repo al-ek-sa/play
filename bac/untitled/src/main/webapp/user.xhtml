@@ -62,22 +62,13 @@
                         Отчёты сравнений
                     </h:outputLink>
 
-                    <button
-                            id="logoutButton"
-                            class="logout-button"
-                            type="button">
-                        Выйти из аккаунта
-                    </button>
-
-                    <h:form id="logoutForm" style="display: none">
-                        <input type="hidden"
-                               name="_csrf"
-                               value="#{requestScope.csrfToken}"/>
-
+                    <h:form id="logoutForm" styleClass="logout-form">
+                        <input type="hidden" name="_csrf" value="#{requestScope.csrfToken}"/>
                         <h:commandButton
-                                id="logoutSubmit"
+                                id="logout"
+                                value="Выйти из аккаунта"
                                 action="#{loginBean.logout}"
-                                value="Выйти"/>
+                                styleClass="logout-button"/>
                     </h:form>
                 </nav>
             </header>

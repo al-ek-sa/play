@@ -64,6 +64,10 @@ public class ReportsService {
         List<ComparisonReportsEntity> reports = reportsRepository.findAllByUser_IdOrderByCreatedAtDesc(user.getId());
 
         reportsRepository.deleteAll(reports);
+
+        user.setReportsClearedAt(Instant.now());
+
+        userRepository.save(user);
     }
 
     private UserEntity requireEnabledUser(UUID userId) {
