@@ -1,7 +1,7 @@
 package org.example.config;
 
 import jakarta.persistence.EntityManagerFactory;
-
+import org.flywaydb.core.Flyway;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.ComponentScan;
 import org.springframework.context.annotation.Configuration;
@@ -18,6 +18,7 @@ import org.thymeleaf.spring6.view.ThymeleafViewResolver;
 import org.thymeleaf.templatemode.TemplateMode;
 
 import javax.naming.NamingException;
+import javax.sql.DataSource;
 
 @Configuration
 @EnableWebMvc
@@ -81,5 +82,13 @@ public class Lab4WebConfig {
         resolver.setCharacterEncoding("UTF-8");
         resolver.setOrder(1);
         return resolver;
+    }
+
+    @Bean(initMethod = "migrate")
+    public Flyway flyway(DataSource dataSource) {
+        return Flyway.configure()
+                .dataSource(dataSource)
+                .locations("classpath:db/migration")
+                .load();
     }
 }
