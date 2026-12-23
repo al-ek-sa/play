@@ -6,12 +6,16 @@ import org.example.dto.newDTO.ComparisonPointRequestDTO;
 import org.example.dto.newDTO.PointDTO;
 import org.example.entity.ComparisonPointEntity;
 import org.example.repository.newRepository.ComparisonPointRepository;
+import org.springframework.stereotype.Component;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.UUID;
 
+/**
+ *  Получение точек конкретного отчета
+ */
 @Service
 @Data
 public class ComparisonPointService {

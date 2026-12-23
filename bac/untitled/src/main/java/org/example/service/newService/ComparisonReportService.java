@@ -15,6 +15,9 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * сохранение в бд отчетов
+ */
 @Service
 @RequiredArgsConstructor
 public class ComparisonReportService {
