@@ -94,3 +94,44 @@ body {
   position: relative;
   z-index: 1;
 }
+
+
+
+.card {
+  width: 800px;
+  max-width: calc(100vw - 30px);
+  padding: 10px;
+  background-image: url('../../img/img.png');
+  background-repeat: repeat;
+  background-size: 100px 100px;
+  border-radius: 8px;
+}
+
+.area_form {
+  width: 450px;
+  max-width: calc(100vw - 30px);
+  padding: 10px;
+  background-image: url('../../img/img.png');
+  background-repeat: repeat;
+  background-size: 100px 100px;
+  border-radius: 8px;
+}
+
+#areaForm {
+  background: white;
+  width: 420px;
+}
+
+#areaForm h1, .history__title {
+  margin: 0 0 15px;
+  text-align: center;
+  font-size: 27px;
+  font-weight: 500;
+  color: #171717;
+}
+
+.table_area {
+  background: white;
+  width: 760px;
+}
+

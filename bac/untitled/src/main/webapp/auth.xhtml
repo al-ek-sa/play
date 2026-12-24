@@ -59,12 +59,12 @@
                     aria-label="Графическое отображение области попаданий">
             </canvas>
         </section>
-        <section>
+        <section class="area_form">
             <h:form id="areaForm"
                     prependId="false"
                     styleClass="settings-form">
                 <input type="hidden" name="_csrf" value="#{requestScope.csrfToken}"/>
-
+                <h1>Создайте новую область</h1>
                 <p:messages id="messages" globalOnly="true"/>
                 <p class="editor-status" id="editorStatus" role="status" aria-live="polite">
                     Загрузка настроек редактора…
@@ -129,6 +129,7 @@
             </h:form>
 
             <section class="card editor-versions-card">
+                <div class="table_area">
                 <div class="history__head">
                     <h2 class="history__title">История опубликованных областей</h2>
                 </div>
@@ -161,6 +162,7 @@
                         Вперёд
                     </button>
                 </nav>
+                </div>
             </section>
 
         </section>
