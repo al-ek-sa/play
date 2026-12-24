@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml"
+      xmlns:h="jakarta.faces.html"
+      lang="ru">
+
+<h:head>
+    <meta name="csrf-token" content="#{requestScope.csrfToken}"/>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+
+    <title>MathQuest — Координатная плоскость</title>
+
+    <script type="module"
+            src="#{facesContext.externalContext.requestContextPath}/js/main.js">
+    </script>
+</h:head>
+
+<h:body>
+    <div class="app">
+        <main id="main" class="page">
+            <header class="user-page-header">
+                <h1 class="page__title">
+                    Координатная плоскость
+                </h1>
+
+                <nav class="header-link-group" aria-label="Навигация">
+                    <h:outputLink
+                            value="#{facesContext.externalContext.requestContextPath}/lab4/comparison"
+                            styleClass="logout-button">
+                        Сравнение областей
+                    </h:outputLink>
+
+                    <h:outputLink
+                            value="#{facesContext.externalContext.requestContextPath}/lab4/reports"
+                            styleClass="logout-button">
+                        Отчёты сравнений
+                    </h:outputLink>
+
+                    <h:form id="logoutForm" styleClass="logout-form">
+                        <input type="hidden" name="_csrf" value="#{requestScope.csrfToken}"/>
+                        <h:commandButton
+                                id="logout"
+                                value="Выйти из аккаунта"
+                                action="#{loginBean.logout}"
+                                styleClass="logout-button"/>
+                    </h:form>
+                </nav>
+            </header>
+
+                    <section id="file" class="batch-upload">
+                        <div class="batch-upload__heading">
+                            <h2>
+                                Пакетная проверка
+                            </h2>
+
+                            <p>
+                                Загрузите JSON-файл с набором точек
+                            </p>
+                        </div>
+
+
+                        <label
+                                class="batch-upload__zone"
+                                for="batchFile">
+                            <input
+                                    type="file"
+                                    id="batchFile"
+                                    accept=".json,application/json"/>
+
+                            <span
+                                    class="batch-upload__upload-icon"
+                                    aria-hidden="true">
+                                ↑
+                            </span>
+
+                            <span class="batch-upload__description">
+                                <span class="batch-upload__main-text">
+                                    Выбрать файл
+                                </span>
+
+                                <span class="batch-upload__sub-text">
+                                    JSON · до 500 точек
+                                </span>
+                            </span>
+                            <span
+                                    class="batch-upload__filename"
+                                    id="fileName">
+                            </span>
+                        </label>
+
+                        <button
+                                id="uploadBatch"
+                                class="batch-upload__button"
+                                type="button">
+                            Загрузить пакет
+                        </button>
+
+                        <div
+                                id="batchStatus"
+                                class="batch-upload__status"
+                                role="status"
+                                aria-live="polite">
+                        </div>
+                    </section>
+        </main>
+    </div>
+</h:body>
+
+</html>
