@@ -11,17 +11,45 @@
 
     <title>Редактор области</title>
 
-    <link rel="stylesheet" href="#{facesContext.externalContext.requestContextPath}/css/tokens.css"/>
-    <link rel="stylesheet" href="#{facesContext.externalContext.requestContextPath}/css/base.css"/>
-    <link rel="stylesheet" href="#{facesContext.externalContext.requestContextPath}/css/components.css"/>
-    <link rel="stylesheet" href="#{facesContext.externalContext.requestContextPath}/css/editor.css"/>
-    <link rel="stylesheet" href="#{facesContext.externalContext.requestContextPath}/css/history.css"/>
+    <link rel="stylesheet" href="#{facesContext.externalContext.requestContextPath}/css/new/editor.css"/>
     <script type="module" src="#{facesContext.externalContext.requestContextPath}/js/main.js"></script>
 </h:head>
 
 <h:body>
 
     <main class="editor">
+        <section class="main_line">
+            <div class="settings-heading-row">
+                <h2 class="settings-section__title">Аккаунт редактора</h2>
+                <h:form id="logoutForm" styleClass="editor-logout-form">
+
+                    <input type="hidden"
+                           name="_csrf"
+                           value="#{requestScope.csrfToken}"/>
+
+                    <h:commandLink
+                            id="logout"
+                            action="#{loginBean.logout}"
+                            styleClass="logout-button"
+                            title="Выйти"
+                            aria-label="Выйти">
+
+                        <h:graphicImage
+                                value="/img/img_8.png"
+                                alt="Выйти"
+                                styleClass="logout-icon"/>
+
+                    </h:commandLink>
+
+                </h:form>
+            </div>
+            </section>
+        <div class="editor-bottom-decoration">
+            <h:graphicImage
+                    value="/img/img_3.png"
+                    alt=""
+                    styleClass="christmas-branch"/>
+        </div>
         <section class="graph-section">
             <h2>Область попаданий</h2>
             <canvas
@@ -31,19 +59,7 @@
                     aria-label="Графическое отображение области попаданий">
             </canvas>
         </section>
-
-        <section class="settings-section">
-            <div class="settings-heading-row">
-                <h2 class="settings-section__title">Настройки области</h2>
-                <h:form id="logoutForm" styleClass="editor-logout-form">
-                    <input type="hidden" name="_csrf" value="#{requestScope.csrfToken}"/>
-                    <h:commandButton
-                            id="logout"
-                            value="Выйти"
-                            action="#{loginBean.logout}"
-                            styleClass="logout-button"/>
-                </h:form>
-            </div>
+        <section>
             <h:form id="areaForm"
                     prependId="false"
                     styleClass="settings-form">
