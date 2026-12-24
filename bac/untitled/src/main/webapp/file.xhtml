@@ -8,7 +8,7 @@
     <meta charset="utf-8"/>
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
 
-    <title>MathQuest — Координатная плоскость</title>
+    <title>MathQuest — Загрузка данных из файла</title>
 
     <script type="module"
             src="#{facesContext.externalContext.requestContextPath}/js/main.js">
@@ -20,31 +20,68 @@
         <main id="main" class="page">
             <header class="user-page-header">
                 <h1 class="page__title">
-                    Координатная плоскость
+                    Загрузка данных из файла
                 </h1>
 
-                <nav class="header-link-group" aria-label="Навигация">
-                    <h:outputLink
-                            value="#{facesContext.externalContext.requestContextPath}/lab4/comparison"
-                            styleClass="logout-button">
-                        Сравнение областей
-                    </h:outputLink>
+                <details class="nav-dropdown">
+                    <summary class="nav-dropdown__toggle">
+                        <h:graphicImage
+                                value="/img/img_4.png"
+                                alt="Выйти"
+                                styleClass="logout-icon"/>
+                    </summary>
 
-                    <h:outputLink
-                            value="#{facesContext.externalContext.requestContextPath}/lab4/reports"
-                            styleClass="logout-button">
-                        Отчёты сравнений
-                    </h:outputLink>
+                    <div class="nav-dropdown__content">
 
-                    <h:form id="logoutForm" styleClass="logout-form">
-                        <input type="hidden" name="_csrf" value="#{requestScope.csrfToken}"/>
-                        <h:commandButton
-                                id="logout"
-                                value="Выйти из аккаунта"
-                                action="#{loginBean.logout}"
-                                styleClass="logout-button"/>
-                    </h:form>
-                </nav>
+                        <h:outputLink
+                                value="#{facesContext.externalContext.requestContextPath}/lab4/comparison"
+                                styleClass="nav-dropdown__link">
+                            <h:graphicImage
+                                    value="/img/img_6.png"
+                                    alt="Сравнение областей"
+                                    styleClass="logout-icon"/>
+                            Сравнение областей
+                        </h:outputLink>
+
+                        <h:outputLink
+                                value="#{facesContext.externalContext.requestContextPath}/file.xhtml"
+                                styleClass="nav-dropdown__link">
+                            Загрузка файла
+                            <h:graphicImage
+                                    value="/img/img_5.png"
+                                    alt="Загрузка файлов"
+                                    styleClass="logout-icon"/>
+                        </h:outputLink>
+
+                        <h:outputLink
+                                value="#{facesContext.externalContext.requestContextPath}/lab4/reports"
+                                styleClass="nav-dropdown__link">
+                            Отчёты сравнений
+                            <h:graphicImage
+                                    value="/img/img_7.png"
+                                    alt="Отчеты сравнений"
+                                    styleClass="logout-icon"/>
+                        </h:outputLink>
+
+                        <div class="nav-dropdown__divider"></div>
+
+                        <h:form id="logoutForm" styleClass="nav-dropdown__logout">
+                            <input type="hidden"
+                                   name="_csrf"
+                                   value="#{requestScope.csrfToken}"/>
+
+                            <h:commandButton
+                                    id="logout"
+                                    value="Выйти из аккаунта"
+                                    action="#{loginBean.logout}"
+                                    styleClass="nav-dropdown__logout-button"/>
+                            <h:graphicImage
+                                    value="/img/img_8.png"
+                                    alt="Выйти"
+                                    styleClass="logout-icon"/>
+                        </h:form>
+                    </div>
+                </details>
             </header>
 
                     <section id="file" class="batch-upload">

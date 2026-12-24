@@ -16,11 +16,10 @@ body {
 }
 
 .auth-page {
-  width: 360px;
   max-width: calc(100vw - 30px);
   padding: 10px;
   background-image: url('../../img/img.png');
-  background-repeat: repeat;
+  background-repeat: no-repeat;
   background-size: 100px 100px;
   border-radius: 8px;
 }

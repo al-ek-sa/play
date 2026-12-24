@@ -52,17 +52,58 @@
 
         </div>
 
-        <nav class="lab4-nav" aria-label="Навигация ЛР4">
+        <details class="nav-dropdown">
 
-            <a class="lab4-nav__link" th:href="@{/user.xhtml}">
-                Координатная плоскость
-            </a>
+            <summary class="nav-dropdown__toggle">
+                <img th:src="@{/img/img_4.png}"
+                     alt="Меню"
+                     class="logout-icon"/>
+            </summary>
 
-            <a class="lab4-nav__link" th:href="@{/lab4/reports}">
-                Отчёты
-            </a>
+            <div class="nav-dropdown__content">
 
-        </nav>
+                <a th:href="@{/user.xhtml}" class="nav-dropdown__link">
+                    Координатная плоскость
+                </a>
+
+                <a th:href="@{/lab4/comparison}" class="nav-dropdown__link">
+                    <img th:src="@{/img/img_6.png}"
+                         alt="Сравнение областей"
+                         class="logout-icon"/>
+                    Сравнение областей
+                </a>
+
+                <a th:href="@{/file.xhtml}" class="nav-dropdown__link">
+                    <img th:src="@{/img/img_5.png}"
+                         alt="Загрузка файлов"
+                         class="logout-icon"/>
+                    Загрузка файла
+                </a>
+
+                <a th:href="@{/lab4/reports}" class="nav-dropdown__link">
+                    <img th:src="@{/img/img_7.png}"
+                         alt="Отчёты сравнений"
+                         class="logout-icon"/>
+                    Отчёты сравнений
+                </a>
+
+                <div class="nav-dropdown__divider"></div>
+
+                <form th:action="@{/logout}" method="post"
+                      class="nav-dropdown__logout">
+
+                    <button type="submit"
+                            class="nav-dropdown__logout-button">
+                        <img th:src="@{/img/img_8.png}"
+                             alt="Выйти"
+                             class="logout-icon"/>
+                        Выйти из аккаунта
+                    </button>
+
+                </form>
+
+            </div>
+        </details>
 
     </header>
 
