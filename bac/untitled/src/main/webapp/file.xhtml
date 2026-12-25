@@ -9,6 +9,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1"/>
 
     <title>MathQuest — Загрузка данных из файла</title>
+    <link rel="stylesheet"
+          href="#{facesContext.externalContext.requestContextPath}/css/new/head.css"/>
 
     <script type="module"
             src="#{facesContext.externalContext.requestContextPath}/js/main.js">
@@ -18,10 +20,11 @@
 <h:body>
     <div class="app">
         <main id="main" class="page">
-            <header class="user-page-header">
-                <h1 class="page__title">
+            <header class="main_line">
+                <div class="settings-heading-row">
+                <h2 class="settings-section__title">
                     Загрузка данных из файла
-                </h1>
+                </h2>
 
                 <details class="nav-dropdown">
                     <summary class="nav-dropdown__toggle">
@@ -63,25 +66,22 @@
                                     styleClass="logout-icon"/>
                         </h:outputLink>
 
-                        <div class="nav-dropdown__divider"></div>
+                        <h:commandLink
+                                id="logout"
+                                action="#{loginBean.logout}"
+                                styleClass="logout-button"
+                                title="Выйти"
+                                aria-label="Выйти">
 
-                        <h:form id="logoutForm" styleClass="nav-dropdown__logout">
-                            <input type="hidden"
-                                   name="_csrf"
-                                   value="#{requestScope.csrfToken}"/>
-
-                            <h:commandButton
-                                    id="logout"
-                                    value="Выйти из аккаунта"
-                                    action="#{loginBean.logout}"
-                                    styleClass="nav-dropdown__logout-button"/>
                             <h:graphicImage
                                     value="/img/img_8.png"
                                     alt="Выйти"
                                     styleClass="logout-icon"/>
-                        </h:form>
+
+                        </h:commandLink>
                     </div>
                 </details>
+                </div>
             </header>
 
                     <section id="file" class="batch-upload">

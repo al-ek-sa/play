@@ -13,28 +13,10 @@
     <title>MathQuest — Координатная плоскость</title>
 
     <link rel="stylesheet"
-          href="#{facesContext.externalContext.requestContextPath}/css/tokens.css"/>
+          href="#{facesContext.externalContext.requestContextPath}/css/new/head.css"/>
 
     <link rel="stylesheet"
-          href="#{facesContext.externalContext.requestContextPath}/css/base.css"/>
-
-    <link rel="stylesheet"
-          href="#{facesContext.externalContext.requestContextPath}/css/components.css"/>
-
-    <link rel="stylesheet"
-          href="#{facesContext.externalContext.requestContextPath}/css/today.css"/>
-
-    <link rel="stylesheet"
-          href="#{facesContext.externalContext.requestContextPath}/css/symbol.css"/>
-
-    <link rel="stylesheet"
-          href="#{facesContext.externalContext.requestContextPath}/css/coords.css"/>
-
-    <link rel="stylesheet"
-          href="#{facesContext.externalContext.requestContextPath}/css/history.css"/>
-
-    <link rel="stylesheet"
-          href="#{facesContext.externalContext.requestContextPath}/css/file.css"/>
+          href="#{facesContext.externalContext.requestContextPath}/css/new/table.css"/>
 
     <script type="module"
             src="#{facesContext.externalContext.requestContextPath}/js/main.js">
@@ -44,10 +26,11 @@
 <h:body>
     <div class="app">
         <main id="main" class="page">
-            <header class="user-page-header">
-                <h1 class="page__title">
+            <header class="main_line">
+                <div class="settings-heading-row">
+                <h2 class="settings-section__title">
                     Координатная плоскость
-                </h1>
+                </h2>
 
                 <details class="nav-dropdown">
                     <summary class="nav-dropdown__toggle">
@@ -89,25 +72,22 @@
                                     styleClass="logout-icon"/>
                         </h:outputLink>
 
-                        <div class="nav-dropdown__divider"></div>
+                        <h:commandLink
+                                id="logout"
+                                action="#{loginBean.logout}"
+                                styleClass="logout-button"
+                                title="Выйти"
+                                aria-label="Выйти">
 
-                        <h:form id="logoutForm" styleClass="nav-dropdown__logout">
-                            <input type="hidden"
-                                   name="_csrf"
-                                   value="#{requestScope.csrfToken}"/>
-
-                            <h:commandButton
-                                    id="logout"
-                                    value="Выйти из аккаунта"
-                                    action="#{loginBean.logout}"
-                                    styleClass="nav-dropdown__logout-button"/>
                             <h:graphicImage
                                     value="/img/img_8.png"
                                     alt="Выйти"
                                     styleClass="logout-icon"/>
-                        </h:form>
+
+                        </h:commandLink>
                     </div>
                 </details>
+                </div>
             </header>
 
             <div class="page__body page__body--coords">
@@ -375,9 +355,6 @@
                                 </button>
                             </div>
                         </div>
-                    </section>
-
-                    <section class="card">
                         <div class="history__head">
                             <h2 class="history__title">
                                 История проверок
@@ -431,10 +408,10 @@
                         </div>
 
 
-                        <div class="history__scroll">
+                        <div>
                             <table
                                     id="history"
-                                    class="history">
+                                    class="table">
 
                                 <thead>
                                 <tr>

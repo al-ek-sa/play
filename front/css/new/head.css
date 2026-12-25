@@ -1,0 +1,24 @@
+.main_line {
+  flex: 0 0 80px;
+  width: 100%;
+  box-sizing: border-box;
+
+  background: #A00000;
+  padding: 0 30px;
+
+  display: flex;
+  align-items: center;
+}
+
+.settings-heading-row {
+  width: 100%;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.settings-section__title {
+  margin: 0;
+  color: white;
+}

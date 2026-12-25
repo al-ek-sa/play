@@ -34,8 +34,6 @@ public class LoginBean implements Serializable {
     private String login;
 
     @NotBlank(message = "Пароль обязателен")
-    @Size(min = 8, max = 128,
-            message = "Пароль должен содержать от 8 до 128 символов")
     private String password;
 
     /**

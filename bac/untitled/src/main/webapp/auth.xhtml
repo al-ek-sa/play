@@ -11,16 +11,28 @@
 
     <title>Редактор области</title>
 
-    <link rel="stylesheet" href="#{facesContext.externalContext.requestContextPath}/css/new/editor.css"/>
-    <script type="module" src="#{facesContext.externalContext.requestContextPath}/js/main.js"></script>
+    <link rel="stylesheet"
+          href="#{facesContext.externalContext.requestContextPath}/css/new/editor.css"/>
+    <link rel="stylesheet"
+          href="#{facesContext.externalContext.requestContextPath}/css/new/table.css"/>
+    <link rel="stylesheet"
+          href="#{facesContext.externalContext.requestContextPath}/css/new/head.css"/>
+
+    <script type="module"
+            src="#{facesContext.externalContext.requestContextPath}/js/main.js">
+    </script>
 </h:head>
 
 <h:body>
 
-    <main class="editor">
+    <main class="">
         <section class="main_line">
             <div class="settings-heading-row">
-                <h2 class="settings-section__title">Аккаунт редактора</h2>
+
+                <h2 class="settings-section__title">
+                    Аккаунт редактора
+                </h2>
+
                 <h:form id="logoutForm" styleClass="editor-logout-form">
 
                     <input type="hidden"
@@ -42,99 +54,146 @@
                     </h:commandLink>
 
                 </h:form>
+
             </div>
-            </section>
+        </section>
+
+
         <div class="editor-bottom-decoration">
             <h:graphicImage
                     value="/img/img_3.png"
                     alt=""
                     styleClass="christmas-branch"/>
         </div>
-        <section class="graph-section">
-            <h2>Область попаданий</h2>
-            <canvas
-                    id="areaCanvas"
-                    width="600"
-                    height="600"
-                    aria-label="Графическое отображение области попаданий">
-            </canvas>
-        </section>
-        <section class="area_form">
-            <h:form id="areaForm"
-                    prependId="false"
-                    styleClass="settings-form">
-                <input type="hidden" name="_csrf" value="#{requestScope.csrfToken}"/>
-                <h1>Создайте новую область</h1>
-                <p:messages id="messages" globalOnly="true"/>
-                <p class="editor-status" id="editorStatus" role="status" aria-live="polite">
-                    Загрузка настроек редактора…
-                </p>
-                <div class="settings-field">
-                    <h:outputLabel
-                            for="offsetY"
-                            value="Смещение по Y"
-                            styleClass="settings-label"/>
-                    <p:inputText
-                            id="offsetY"
-                            value="#{editorBean.offsetY}"
-                            required="true"
-                            label="Смещение по Y"
-                            styleClass="settings-input"/>
-                    <p:message
-                            for="offsetY"
-                            styleClass="field-message"/>
+
+        <div class="editor-workspace">
+
+            <section class="graph-card card">
+
+                <div class="graph-section">
+
+                    <h2>Область попаданий</h2>
+
+                    <canvas
+                            id="areaCanvas"
+                            width="600"
+                            height="600"
+                            aria-label="Графическое отображение области попаданий">
+                    </canvas>
+
                 </div>
 
-                <div class="settings-field">
-                    <h:outputLabel
-                            for="offsetX"
-                            value="Смещение по X"
-                            styleClass="settings-label"/>
-                    <p:inputText
-                            id="offsetX"
-                            value="#{editorBean.offsetX}"
-                            required="true"
-                            label="Смещение по X"
-                            styleClass="settings-input"/>
-                    <p:message
-                            for="offsetX"
-                            styleClass="field-message"/>
-                </div>
+            </section>
 
-                <div class="settings-field">
-                    <h:outputLabel
-                            for="rotation"
-                            value="Угол поворота (градусы)"
-                            styleClass="settings-label"/>
+            <section class="area_form">
 
-                    <p:inputText
-                            id="rotation"
-                            value="#{editorBean.rotation}"
-                            required="true"
-                            label="Угол поворота"
-                            styleClass="settings-input"/>
+                <h:form id="areaForm"
+                        prependId="false"
+                        styleClass="settings-form">
 
-                    <p:message
-                            for="rotation"
-                            styleClass="field-message"/>
-                </div>
+                    <input type="hidden"
+                           name="_csrf"
+                           value="#{requestScope.csrfToken}"/>
 
-                <button
-                        id="saveArea"
-                        class="save-button"
-                        type="submit">
-                    Сохранить изменения
-                </button>
+                    <h1>Создайте новую область</h1>
 
-            </h:form>
+                    <p:messages id="messages" globalOnly="true"/>
 
-            <section class="card editor-versions-card">
-                <div class="table_area">
+                    <p class="editor-status"
+                       id="editorStatus"
+                       role="status"
+                       aria-live="polite">
+                        Загрузка настроек редактора…
+                    </p>
+
+                    <!-- Смещение Y -->
+                    <div class="settings-field">
+
+                        <h:outputLabel
+                                for="offsetY"
+                                value="Смещение по Y"
+                                styleClass="settings-label"/>
+
+                        <p:inputText
+                                id="offsetY"
+                                value="#{editorBean.offsetY}"
+                                required="true"
+                                label="Смещение по Y"
+                                styleClass="settings-input"/>
+
+                        <p:message
+                                for="offsetY"
+                                styleClass="field-message"/>
+
+                    </div>
+
+                    <div class="settings-field">
+
+                        <h:outputLabel
+                                for="offsetX"
+                                value="Смещение по X"
+                                styleClass="settings-label"/>
+
+                        <p:inputText
+                                id="offsetX"
+                                value="#{editorBean.offsetX}"
+                                required="true"
+                                label="Смещение по X"
+                                styleClass="settings-input"/>
+
+                        <p:message
+                                for="offsetX"
+                                styleClass="field-message"/>
+
+                    </div>
+
+                    <div class="settings-field">
+
+                        <h:outputLabel
+                                for="rotation"
+                                value="Угол поворота (градусы)"
+                                styleClass="settings-label"/>
+
+                        <p:inputText
+                                id="rotation"
+                                value="#{editorBean.rotation}"
+                                required="true"
+                                label="Угол поворота"
+                                styleClass="settings-input"/>
+
+                        <p:message
+                                for="rotation"
+                                styleClass="field-message"/>
+
+                    </div>
+
+                    <button
+                            id="saveArea"
+                            class="save-button"
+                            type="submit">
+                        Сохранить изменения
+                    </button>
+
+                </h:form>
+
+            </section>
+
+        </div>
+
+        <section class="card editor-versions-card">
+
+            <div class="table_area">
+
                 <div class="history__head">
-                    <h2 class="history__title">История опубликованных областей</h2>
+                    <h2 class="history__title">
+                        История опубликованных областей
+                    </h2>
                 </div>
+
                 <div class="history__scroll">
-                    <table class="history editor-history-table">
+
+                    <table class="table">
+
                         <thead>
                         <tr>
                             <th scope="col">Версия</th>
@@ -145,48 +204,92 @@
                             <th scope="col">Управление</th>
                         </tr>
                         </thead>
+
                         <tbody id="admin-area-history-body">
+
                         <tr class="history__empty">
-                            <td colspan="6">Загрузка истории версий…</td>
+                            <td colspan="6">
+                                Загрузка истории версий…
+                            </td>
                         </tr>
+
                         </tbody>
+
                     </table>
+
                 </div>
-                <nav class="history-pagination" id="admin-area-history-pagination"
+
+                <nav class="history-pagination"
+                     id="admin-area-history-pagination"
                      aria-label="Страницы истории опубликованных областей">
-                    <button type="button" id="admin-area-history-prev" class="history-pagination__button" disabled="disabled">
+
+                    <button
+                            type="button"
+                            id="admin-area-history-prev"
+                            class="history-pagination__button"
+                            disabled="disabled">
                         Назад
                     </button>
-                    <span id="admin-area-history-page" class="history-pagination__status">Страница 1</span>
-                    <button type="button" id="admin-area-history-next" class="history-pagination__button" disabled="disabled">
+
+                    <span
+                            id="admin-area-history-page"
+                            class="history-pagination__status">
+                        Страница 1
+                    </span>
+
+                    <button
+                            type="button"
+                            id="admin-area-history-next"
+                            class="history-pagination__button"
+                            disabled="disabled">
                         Вперёд
                     </button>
+
                 </nav>
-                </div>
-            </section>
+
+            </div>
 
         </section>
+
     </main>
 
-    <dialog id="draftChangedDialog"
+    <dialog
+            id="draftChangedDialog"
             class="draft-changed-dialog"
             aria-labelledby="draftChangedTitle"
             aria-describedby="draftChangedDescription">
+
         <div class="draft-changed-dialog__content">
-            <h2 id="draftChangedTitle">Черновик изменён в другой вкладке</h2>
+
+            <h2 id="draftChangedTitle">
+                Черновик изменён в другой вкладке
+            </h2>
+
             <p id="draftChangedDescription">
                 В другом окне были сохранены новые значения настроек области.
                 Чтобы продолжить работу с актуальными данными, перезагрузите страницу.
             </p>
+
             <div class="draft-changed-dialog__actions">
-                <button id="closeDraftChangedDialog"
+
+                <button
+                        id="closeDraftChangedDialog"
                         class="draft-changed-dialog__secondary"
-                        type="button">Позже</button>
-                <button id="reloadAfterDraftChange"
+                        type="button">
+                    Позже
+                </button>
+
+                <button
+                        id="reloadAfterDraftChange"
                         class="draft-changed-dialog__primary"
-                        type="button">Перезагрузить страницу</button>
+                        type="button">
+                    Перезагрузить страницу
+                </button>
+
             </div>
+
         </div>
+
     </dialog>
 
 </h:body>

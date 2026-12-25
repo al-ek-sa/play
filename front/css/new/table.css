@@ -1,0 +1,34 @@
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 2px solid #A00000;
+  background: #FFFFFF;
+  color: #333333;
+}
+
+.table thead {
+  background: #A00000;
+  color: #FFFFFF;
+}
+
+.table thead th {
+  background: #A00000;
+  color: #FFFFFF;
+  border: 1px solid #A00000;
+  padding: 12px 10px;
+  text-align: center;
+}
+
+.table tbody td {
+  border: 1px solid #A00000;
+  padding: 10px;
+  text-align: center;
+}
+
+.table tbody tr {
+  border-bottom: 1px solid #A00000;
+}
+
+.table tbody tr:last-child {
+  border-bottom: none;
+}

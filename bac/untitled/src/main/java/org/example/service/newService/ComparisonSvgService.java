@@ -24,11 +24,11 @@ public class ComparisonSvgService {
     private static final double TOP = 25;
     private static final double PLOT_SIZE = 520;
 
-    private static final String GRID_COLOR = "#e5e7eb";
-    private static final String AXIS_COLOR = "#4b5563";
+    private static final String GRID_COLOR = "#5c0701";
+    private static final String AXIS_COLOR = "#5c0701";
 
-    private static final String AREA_ONE_COLOR = "#b2d0f7";
-    private static final String AREA_TWO_COLOR = "#f7b2e5";
+    private static final String AREA_ONE_COLOR = "#a31c12";
+    private static final String AREA_TWO_COLOR = "#0d3d04";
 
     private static final String HIT_COLOR = "#bcf7b2";
     private static final String MISS_COLOR = "#faa0a0";

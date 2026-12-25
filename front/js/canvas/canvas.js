@@ -98,7 +98,6 @@ export function canvas(name) {
   const canvasElement = document.getElementById(name);
 
   if (!canvasElement) {
-    console.error(`Canvas "${name}" не найден`);
     return null;
   }
 
@@ -106,7 +105,6 @@ export function canvas(name) {
   const transform = getTransform(canvasElement);
 
   if (!ctx) {
-    console.error("Не удалось получить Canvas context");
     return null;
   }
 
@@ -267,8 +265,8 @@ export function canvas(name) {
     ctx.globalAlpha = 1;
     ctx.setLineDash([]);
 
-    ctx.strokeStyle = color("--text");
-    ctx.fillStyle = color("--text");
+    ctx.strokeStyle = color("#A00000");
+    ctx.fillStyle = color("#A00000");
     ctx.globalAlpha = 0.1;
 
     ctx.beginPath();
@@ -435,7 +433,7 @@ export function canvas(name) {
     if (areaVersion !== null && areaVersion !== undefined && areaVersion !== "") {
       ctx.save();
       ctx.globalAlpha = 0.75;
-      ctx.fillStyle = color("--text");
+      ctx.fillStyle = color("#A00000");
       ctx.font = "12px Arial";
       ctx.textAlign = "right";
       ctx.fillText(`Версия области: ${areaVersion}`, width - 12, 18);
