@@ -3,21 +3,42 @@ function installCsrfFetchProtection() {
   if (!token || window.__csrfFetchInstalled) return;
 
   const originalFetch = window.fetch.bind(window);
+
   window.fetch = (input, init = {}) => {
     const method = String(
       init.method || (input instanceof Request ? input.method : "GET")
     ).toUpperCase();
 
     const mutating = !["GET", "HEAD", "OPTIONS", "TRACE"].includes(method);
+
     const headers = new Headers(
       init.headers || (input instanceof Request ? input.headers : undefined)
     );
 
-    if (mutating) headers.set("X-CSRF-Token", token);
+    if (mutating) {
+      headers.set("X-CSRF-Token", token);
+    }
+
     return originalFetch(input, { ...init, headers });
   };
 
   window.__csrfFetchInstalled = true;
+}
+
+/**
+ * Фиксирует ширину фонового изображения шапки
+ * при первоначальной загрузке страницы.
+ */
+function setInitialHeaderBackgroundWidth() {
+  const header = document.querySelector(".main_line");
+  if (!header) return;
+
+  const initialWidth = window.innerWidth;
+
+  header.style.setProperty(
+    "--header-bg-width",
+    `${initialWidth}px`
+  );
 }
 
 function findInForm(form, suffix) {
@@ -44,7 +65,10 @@ window.onPointAjax = function onPointAjax(data) {
 
   try {
     const form = document.getElementById("form-lab1");
-    if (!form) throw new Error("После AJAX не найдена форма form-lab1.");
+
+    if (!form) {
+      throw new Error("После AJAX не найдена форма form-lab1.");
+    }
 
     const validationErrors = [
       ...form.querySelectorAll(".field-error")
@@ -52,7 +76,9 @@ window.onPointAjax = function onPointAjax(data) {
 
     if (validationErrors.length > 0) {
       window.dispatchEvent(new CustomEvent("point-request-failed", {
-        detail: { message: validationErrors[0].textContent.trim() }
+        detail: {
+          message: validationErrors[0].textContent.trim()
+        }
       }));
       return;
     }
@@ -69,6 +95,7 @@ window.onPointAjax = function onPointAjax(data) {
     }
 
     const snapshot = window.__activeCanvasPointSnapshot;
+
     const point = snapshot && [snapshot.x, snapshot.y, snapshot.r]
       .every(Number.isFinite)
       ? snapshot
@@ -87,7 +114,9 @@ window.onPointAjax = function onPointAjax(data) {
 
     const readOptionalNumber = suffix => {
       const raw = readOutputText(form, suffix);
+
       if (!raw) return 0;
+
       const value = Number(raw.replace(",", "."));
       return Number.isFinite(value) ? value : 0;
     };
@@ -106,8 +135,11 @@ window.onPointAjax = function onPointAjax(data) {
     }));
   } catch (error) {
     console.error("Ошибка обработки ответа проверки точки:", error);
+
     window.dispatchEvent(new CustomEvent("point-request-failed", {
-      detail: { message: error.message || "Ошибка обработки ответа сервера." }
+      detail: {
+        message: error.message || "Ошибка обработки ответа сервера."
+      }
     }));
   } finally {
     window.__finishCanvasPointRequest?.();
@@ -118,7 +150,9 @@ window.onPointAjaxError = function onPointAjaxError(data) {
   console.error("JSF AJAX request failed:", data);
 
   window.dispatchEvent(new CustomEvent("point-request-failed", {
-    detail: { message: "AJAX-запрос не выполнен. Проверьте соединение и сервер." }
+    detail: {
+      message: "AJAX-запрос не выполнен. Проверьте соединение и сервер."
+    }
   }));
 
   window.__finishCanvasPointRequest?.();
@@ -131,15 +165,21 @@ import { batch } from "./user/file.js";
 document.addEventListener("DOMContentLoaded", () => {
   installCsrfFetchProtection();
 
+  setInitialHeaderBackgroundWidth();
+
   const isEditorPage = Boolean(document.getElementById("areaForm"));
   const isUserPage = Boolean(document.getElementById("form-lab1"));
 
-  if (isEditorPage) auth();
+  if (isEditorPage) {
+    auth();
+  }
 
   if (isUserPage) {
     lab1();
     historyLv();
   }
 
-  if (document.getElementById("file")) batch();
+  if (document.getElementById("file")) {
+    batch();
+  }
 });
