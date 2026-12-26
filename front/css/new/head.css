@@ -241,3 +241,41 @@ body {
   margin-top: 3px;
   padding-top: 12px;
 }
+
+@media (max-width: 600px) {
+  .main_line {
+    padding-right: 16px;
+    padding-left: 16px;
+  }
+
+  .settings-heading-row {
+    height: 70px;
+  }
+
+  .settings-section__title {
+    display: none;
+  }
+
+  .editor-logout-form,
+  .nav-dropdown {
+    margin-left: auto;
+  }
+
+  .nav-dropdown__content {
+    width: min(290px, calc(100vw - 32px));
+  }
+}
+
+@media (max-width: 360px) {
+  .main_line {
+    padding-right: 12px;
+    padding-left: 12px;
+  }
+
+  .logout-button,
+  .logout-icon,
+  .nav-dropdown__toggle {
+    width: 40px;
+    height: 40px;
+  }
+}
