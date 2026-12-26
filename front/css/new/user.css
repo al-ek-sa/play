@@ -1,0 +1,282 @@
+.page__body--coords {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
+  gap: 30px;
+  align-items: stretch;
+  padding: 30px;
+}
+
+.coords__plot,
+.area_form,
+.history-filter {
+  min-width: 0;
+  box-sizing: border-box;
+  background: #fff;
+  border: 10px solid transparent;
+  border-image: repeating-linear-gradient(
+    130deg,
+    #c00000 0,
+    #c00000 9px,
+    #fff 9px,
+    #fff 18px
+  ) 10;
+  box-shadow: 0 5px 15px rgba(100, 0, 0, 0.08);
+}
+
+.coords__plot {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 22px;
+}
+
+.coords__plot::before {
+  content: "Область попаданий";
+  display: block;
+  margin-bottom: 28px;
+  color: #76152e;
+  font-size: 26px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.plot.card {
+  width: 100%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 10px;
+  background: #fff;
+  box-sizing: border-box;
+}
+
+.plot__canvas {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  background: #fff;
+}
+
+.plot-legend {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  flex-wrap: wrap;
+  margin: 18px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.plot-legend__item {
+  color: #76152e;
+  font-size: 14px;
+}
+
+.area_form {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 42px 32px;
+}
+
+.settings-form {
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+}
+
+.settings-form h1 {
+  margin: 0 0 16px;
+  color: #76152e;
+  font-size: 30px;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.point-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.settings-label,
+.point-form__label {
+  color: #222;
+  font-size: 16px;
+  font-weight: 500;
+}
+
+.settings-input,
+.text-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 10px;
+  box-sizing: border-box;
+  background: #fff;
+  color: #555;
+  border: 1px solid #dedede;
+  border-radius: 5px;
+  font-size: 16px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.settings-input:focus,
+.text-input:focus {
+  border-color: #a00000;
+  box-shadow: 0 0 0 2px rgba(160, 0, 0, 0.1);
+}
+
+.button--wide,
+.button--primary {
+  width: 100%;
+  min-height: 46px;
+  padding: 12px 20px;
+  background: #b00000;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.button--wide:hover,
+.button--primary:hover {
+  background: #850000;
+  transform: translateY(-1px);
+}
+
+.canvas-toolbar {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 20px;
+}
+
+.canvas-toolbar__button {
+  padding: 11px 20px;
+  background: #fff;
+  color: #a00000;
+  border: 1px solid #a00000;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.canvas-toolbar__button:hover,
+.canvas-toolbar__button.active {
+  background: #a00000;
+  color: #fff;
+}
+
+.history-filter {
+  grid-column: 1 / -1;
+  padding: 28px;
+}
+
+.filter-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.filter-title,
+.history__title {
+  color: #76152e;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.filter-subtitle {
+  color: #777;
+  font-size: 14px;
+}
+
+.filter-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.filter-tab {
+  cursor: pointer;
+}
+
+.filter-tab input {
+  position: absolute;
+  opacity: 0;
+}
+
+.filter-tab span {
+  display: inline-block;
+  padding: 10px 20px;
+  color: #a00000;
+  background: #fff;
+  border: 1px solid #a00000;
+  border-radius: 7px;
+  font-weight: 600;
+  transition: 0.2s;
+}
+
+.filter-tab input:checked + span,
+.filter-tab:hover span {
+  color: #fff;
+  background: #a00000;
+}
+
+.filter-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.filter-fields {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+}
+
+.filter-fields input,
+.filter-fields select {
+  min-height: 42px;
+  padding: 10px 12px;
+  color: #555;
+  background: #fff;
+  border: 1px solid #dedede;
+  border-radius: 5px;
+  font-size: 15px;
+}
+
+.filter-fields input:focus,
+.filter-fields select:focus {
+  outline: none;
+  border-color: #a00000;
+}
+
+.filter-apply {
+  min-height: 42px;
+  padding: 10px 28px;
+  color: #fff;
+  background: #b00000;
+  border: none;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.filter-apply:hover {
+  background: #850000;
+}
+
+.hidden {
+  display: none !important;
+}

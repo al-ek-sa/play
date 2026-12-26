@@ -9,6 +9,8 @@
 
     <link rel="stylesheet" th:href="@{/css/new/head.css}"/>
 
+    <link rel="stylesheet" th:href="@{/css/new/comparison.css}"/>
+
     <script defer th:src="@{/js/lab4.js}"></script>
 </head>
 
@@ -23,32 +25,6 @@
                 Сравнение областей
             </h2>
 
-            <p class="lab4-header__subtitle">
-                Сравнение опубликованных версий координатной области
-            </p>
-
-            <div class="lab4-header__meta">
-                <span>
-                    ФИО:
-                    <strong th:text="${studentName}">
-                        Лишик Александра Юрьевна
-                    </strong>
-                </span>
-
-                <span>
-                    Группа:
-                    <strong th:text="${groupNumber}">
-                        P3206
-                    </strong>
-                </span>
-
-                <span>
-                    Вариант:
-                    <strong th:text="${variantNumber}">
-                        5
-                    </strong>
-                </span>
-            </div>
 
         </div>
 
@@ -255,10 +231,6 @@
                     <h2 class="comparison-table-panel__title">
                         Все проверенные точки
                     </h2>
-
-                    <p class="comparison-table-panel__subtitle">
-                        Результаты проверки каждой координаты в обеих версиях
-                    </p>
                 </div>
 
                 <span class="comparison-results__count"

@@ -1,0 +1,142 @@
+.batch-upload {
+  width: min(850px, calc(100% - 48px));
+  margin: 55px auto;
+  padding: 45px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 28px;
+  background: #fff;
+  border: 10px solid transparent;
+  border-image: repeating-linear-gradient(
+    130deg,
+    #c00000 0,
+    #c00000 9px,
+    #fff 9px,
+    #fff 18px
+  ) 10;
+  box-shadow: 0 5px 15px rgba(100, 0, 0, 0.08);
+}
+
+.batch-upload__heading {
+  text-align: center;
+}
+
+.batch-upload__heading h2 {
+  margin: 0 0 14px;
+  color: #76152e;
+  font-size: 30px;
+  font-weight: 700;
+}
+
+.batch-upload__heading p {
+  margin: 0;
+  color: #666;
+  font-size: 16px;
+  line-height: 1.5;
+}
+
+.batch-upload__zone {
+  min-height: 240px;
+  padding: 30px;
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  background: #fffafa;
+  border: 2px dashed #c00000;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+
+.batch-upload__zone:hover {
+  background: #fff0f0;
+  border-color: #850000;
+}
+
+.batch-upload__zone input[type="file"] {
+  display: none;
+}
+
+.batch-upload__upload-icon {
+  width: 65px;
+  height: 65px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #a00000;
+  color: white;
+  border-radius: 50%;
+  font-size: 38px;
+  font-weight: 600;
+}
+
+.batch-upload__description {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.batch-upload__main-text {
+  color: #76152e;
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.batch-upload__sub-text {
+  color: #888;
+  font-size: 14px;
+}
+
+.batch-upload__filename {
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  color: #a00000;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.batch-upload__button {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 24px;
+  background: #b00000;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.batch-upload__button:hover {
+  background: #850000;
+  transform: translateY(-1px);
+}
+
+.batch-upload__button:active {
+  transform: translateY(0);
+}
+
+.batch-upload__button:focus-visible {
+  outline: 2px solid #a00000;
+  outline-offset: 3px;
+}
+
+.batch-upload__status {
+  min-height: 24px;
+  color: #76152e;
+  font-size: 14px;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.batch-upload__status:empty {
+  display: none;
+}

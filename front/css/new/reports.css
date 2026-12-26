@@ -1,0 +1,368 @@
+.reports-page {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 30px;
+  color: #333;
+}
+
+.reports-page > .main_line {
+  margin-bottom: 35px;
+}
+
+.reports-stat,
+.reports-history,
+.reports-management {
+  background: #fff;
+  border: 10px solid transparent;
+  border-image: repeating-linear-gradient(
+    130deg,
+    #c00000 0,
+    #c00000 9px,
+    #fff 9px,
+    #fff 18px
+  ) 10;
+  box-shadow: 0 5px 15px rgba(100, 0, 0, 0.08);
+}
+
+.reports-message {
+  margin: 20px 0;
+  padding: 15px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+.reports-message--error {
+  color: #a00000;
+  background: #fff0f0;
+  border: 1px solid #e8b8c0;
+}
+
+.reports-stats {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 18px;
+  margin: 35px 0;
+}
+
+.reports-stat {
+  min-width: 0;
+  min-height: 180px;
+  box-sizing: border-box;
+  padding: 24px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  text-align: center;
+}
+
+.reports-stat__label {
+  color: #76152e;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.reports-stat__value {
+  color: #a00000;
+  font-size: 36px;
+  font-weight: 700;
+}
+
+.reports-stat__description {
+  color: #777;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.reports-history {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 30px;
+}
+
+.reports-history__heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  margin-bottom: 25px;
+}
+
+.reports-history__heading .history__title {
+  margin: 0;
+  color: #76152e;
+  font-size: 26px;
+  font-weight: 700;
+}
+
+.reports-history__count {
+  padding: 9px 16px;
+  color: #a00000;
+  background: #fff1f2;
+  border: 1px solid #e8b8c0;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.history__scroll {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.reports-table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: center;
+}
+
+.reports-table thead {
+  color: #fff;
+  background: #76152e;
+}
+
+.reports-table th {
+  padding: 16px 14px;
+  font-size: 15px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.reports-table td {
+  padding: 16px 14px;
+  color: #555;
+  border: 1px solid #ead3d8;
+  font-size: 14px;
+}
+
+.reports-table tbody tr:nth-child(even) {
+  background: #fcf5f7;
+}
+
+.reports-table tbody tr:hover {
+  background: #fff0f2;
+}
+
+.reports-table__link {
+  display: inline-block;
+  padding: 9px 15px;
+  color: #fff;
+  background: #b00000;
+  border-radius: 7px;
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background 0.2s ease;
+}
+
+.reports-table__link:hover {
+  background: #850000;
+}
+
+.comparison-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 16px;
+  margin-top: 25px;
+}
+
+.comparison-pagination__button {
+  width: 44px;
+  height: 42px;
+  color: #fff;
+  background: #b00000;
+  border: none;
+  border-radius: 8px;
+  font-size: 23px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.comparison-pagination__button:hover:not(:disabled) {
+  background: #850000;
+}
+
+.comparison-pagination__button:disabled {
+  color: #888;
+  background: #ddd;
+  cursor: not-allowed;
+}
+
+.comparison-pagination__info {
+  color: #76152e;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.reports-empty {
+  padding: 45px 25px;
+  background: #fffafa;
+  border: 1px dashed #d7a4ae;
+  border-radius: 9px;
+  text-align: center;
+}
+
+.reports-empty__title {
+  margin: 0 0 14px;
+  color: #76152e;
+  font-size: 22px;
+}
+
+.reports-empty__description {
+  max-width: 600px;
+  margin: 0 auto;
+  color: #777;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.reports-management {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 25px;
+  margin-top: 30px;
+  padding: 28px;
+}
+
+.reports-management__title {
+  margin: 0 0 12px;
+  color: #76152e;
+  font-size: 23px;
+  font-weight: 700;
+}
+
+.reports-management__date {
+  margin: 0;
+  color: #777;
+  font-size: 14px;
+}
+
+.reports-management__date strong {
+  color: #a00000;
+}
+
+.reports-clear-button {
+  min-height: 46px;
+  padding: 12px 24px;
+  color: #fff;
+  background: #b00000;
+  border: 1px solid #b00000;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+.reports-clear-button:hover:not(:disabled) {
+  background: #850000;
+  transform: translateY(-1px);
+}
+
+.reports-clear-button:disabled {
+  color: #888;
+  background: #ddd;
+  border-color: #ddd;
+  cursor: not-allowed;
+}
+
+.reports-modal {
+  width: min(480px, calc(100% - 32px));
+  max-width: 480px;
+  padding: 0;
+  color: #333;
+  background: #fff;
+  border: 8px solid transparent;
+  border-image: repeating-linear-gradient(
+    130deg,
+    #c00000 0,
+    #c00000 8px,
+    #fff 8px,
+    #fff 16px
+  ) 8;
+  box-shadow: 0 12px 40px rgba(60, 0, 0, 0.2);
+}
+
+.reports-modal::backdrop {
+  background: rgba(30, 0, 0, 0.5);
+  backdrop-filter: blur(3px);
+}
+
+.reports-modal__content {
+  padding: 32px;
+}
+
+.reports-modal__title {
+  margin: 0 0 18px;
+  color: #76152e;
+  font-size: 23px;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.reports-modal__description {
+  margin: 0;
+  color: #666;
+  font-size: 15px;
+  line-height: 1.6;
+  text-align: center;
+}
+
+.reports-modal__actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 28px;
+}
+
+.reports-modal__actions form {
+  margin: 0;
+}
+
+.reports-modal__cancel,
+.reports-modal__confirm {
+  min-height: 42px;
+  padding: 10px 20px;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.reports-modal__cancel {
+  color: #a00000;
+  background: #fff;
+  border: 1px solid #a00000;
+}
+
+.reports-modal__cancel:hover {
+  background: #fff0f0;
+}
+
+.reports-modal__confirm {
+  color: #fff;
+  background: #b00000;
+  border: 1px solid #b00000;
+}
+
+.reports-modal__confirm:hover {
+  background: #850000;
+}
+
+.reports-page button:focus-visible,
+.reports-page a:focus-visible,
+.reports-modal button:focus-visible {
+  outline: 2px solid #a00000;
+  outline-offset: 3px;
+}

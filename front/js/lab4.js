@@ -37,7 +37,7 @@ function setupComparisonPagination() {
     table.querySelectorAll("tbody tr.comparison-point-row")
   );
 
-  const pageSize = 6;
+  const pageSize = 9;
   const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
 
   let currentPage = 1;

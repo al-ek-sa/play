@@ -18,6 +18,12 @@
     <link rel="stylesheet"
           href="#{facesContext.externalContext.requestContextPath}/css/new/table.css"/>
 
+    <link rel="stylesheet"
+          href="#{facesContext.externalContext.requestContextPath}/css/new/editor.css"/>
+
+    <link rel="stylesheet"
+          href="#{facesContext.externalContext.requestContextPath}/css/new/user.css"/>
+
     <script type="module"
             src="#{facesContext.externalContext.requestContextPath}/js/main.js">
     </script>
@@ -92,32 +98,6 @@
 
             <div class="page__body page__body--coords">
                 <section class="coords__plot">
-                    <div class="canvas-toolbar"
-                         role="group"
-                         aria-label="Режим взаимодействия с координатной плоскостью">
-                        <button
-                                id="mode-add-point"
-                                class="canvas-toolbar__button active"
-                                type="button"
-                                data-mode="add-point"
-                                aria-pressed="true">
-
-                            <span aria-hidden="true">●</span>
-                            Добавить точку
-                        </button>
-
-                        <button
-                                id="mode-navigation"
-                                class="canvas-toolbar__button"
-                                type="button"
-                                data-mode="navigation"
-                                aria-pressed="false">
-
-                            <span aria-hidden="true">⌖</span>
-                            Масштабирование
-                        </button>
-                    </div>
-
                     <div class="plot card">
                         <canvas
                                 id="canvas"
@@ -139,23 +119,21 @@
                     </ul>
                 </section>
 
-                <div class="coords__side">
-                    <section class="card">
-                        <h2 class="coords__task">
-                            Поставь точку так, чтобы она попала
-                            в закрашенную область
-                        </h2>
-
-                        <h:form
-                                id="form-lab1"
-                                styleClass="point-form"
+                    <section class="area_form">
+                        <h:form id="areaForm"
+                                styleClass="settings-form"
                                 prependId="false"
                                 pt:novalidate="novalidate">
                             <input type="hidden" name="_csrf" value="#{requestScope.csrfToken}"/>
+                            <h1>
+                                Поставь точку так, чтобы она попала
+                                в закрашенную область
+                            </h1>
+
                             <div class="point-form__field">
                                 <label
                                         id="label-r"
-                                        class="point-form__label"
+                                        class="settings-label"
                                         for="field-r">
                                     R
                                 </label>
@@ -163,7 +141,7 @@
                                 <h:inputText
                                         id="field-r"
                                         value="#{userBean.r}"
-                                        styleClass="text-input"
+                                        styleClass="settings-input"
                                         pt:type="text"
                                         pt:inputmode="decimal"
                                         pt:autocomplete="off"
@@ -171,7 +149,7 @@
                                         requiredMessage="R обязателен">
                                     <f:validateBean/>
                                 </h:inputText>
-                                <h:message for="field-r" styleClass="field-error"/>
+                                <h:message for="field-r" styleClass="field-message"/>
                             </div>
 
                             <div class="point-form__field">
@@ -250,7 +228,36 @@
                             </h:panelGroup>
                         </h:form>
                         <div id="server-info" class="point-messages" role="status" aria-live="polite"></div>
+
+                        <div class="canvas-toolbar"
+                             role="group"
+                             aria-label="Режим взаимодействия с координатной плоскостью">
+                            <button
+                                    id="mode-add-point"
+                                    class="canvas-toolbar__button active"
+                                    type="button"
+                                    data-mode="add-point"
+                                    aria-pressed="true">
+
+                                <span aria-hidden="true">●</span>
+                                Добавить точку
+                            </button>
+
+                            <button
+                                    id="mode-navigation"
+                                    class="canvas-toolbar__button"
+                                    type="button"
+                                    data-mode="navigation"
+                                    aria-pressed="false">
+
+                                <span aria-hidden="true">⌖</span>
+                                Масштабирование
+                            </button>
+                        </div>
+
                     </section>
+
+
 
                     <section
                             class="history-filter"
@@ -258,10 +265,6 @@
 
                         <div class="filter-header">
                             <span class="filter-title">
-                                История
-                            </span>
-
-                            <span class="filter-subtitle">
                                 Фильтрация результатов
                             </span>
                         </div>
@@ -433,7 +436,6 @@
                         </div>
                     </section>
                 </div>
-            </div>
         </main>
     </div>
 </h:body>
