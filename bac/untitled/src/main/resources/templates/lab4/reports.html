@@ -10,6 +10,8 @@
     <link rel="stylesheet" th:href="@{/css/new/head.css}"/>
     <link rel="stylesheet" th:href="@{/css/new/reports.css}"/>
 
+    <link rel="stylesheet" th:href="@{/css/new/table.css}"/>
+
     <script defer th:src="@{/js/lab4.js}"></script>
 </head>
 
@@ -18,68 +20,73 @@
 <main class="editor reports-page">
 
     <header class="main_line">
-
         <div class="settings-heading-row">
 
             <h2 class="settings-section__title">
                 Отчёты сравнений
             </h2>
 
+            <details class="nav-dropdown">
+                <summary class="nav-dropdown__toggle">
+                    <img th:src="@{/img/img_4.png}"
+                         alt="Меню"
+                         class="logout-icon"/>
+                </summary>
+
+                <div class="nav-dropdown__content">
+
+                    <a th:href="@{/user.xhtml}"
+                       class="nav-dropdown__link">
+                        <img th:src="@{/img/img_16.png}"
+                             alt=""
+                             class="nav-dropdown__icon"/>
+                        <span>Координатная плоскость</span>
+                    </a>
+
+                    <a th:href="@{/lab4/comparison}"
+                       class="nav-dropdown__link">
+                        <img th:src="@{/img/img_11.png}"
+                             alt=""
+                             class="nav-dropdown__icon"/>
+                        <span>Сравнение областей</span>
+                    </a>
+
+                    <a th:href="@{/file.xhtml}"
+                       class="nav-dropdown__link">
+                        <img th:src="@{/img/img_12.png}"
+                             alt=""
+                             class="nav-dropdown__icon"/>
+                        <span>Загрузка файла</span>
+                    </a>
+
+                    <a th:href="@{/lab4/reports}"
+                       class="nav-dropdown__link nav-dropdown__link--active">
+                        <img th:src="@{/img/img_7.png}"
+                             alt=""
+                             class="nav-dropdown__icon"/>
+                        <span>Отчёты сравнений</span>
+                    </a>
+
+                    <div class="nav-dropdown__divider"></div>
+
+                    <form th:action="@{/logout}"
+                          method="post"
+                          class="nav-dropdown__logout">
+
+                        <button type="submit"
+                                class="nav-dropdown__link nav-dropdown__logout-button">
+                            <img th:src="@{/img/img_9.png}"
+                                 alt=""
+                                 class="nav-dropdown__icon"/>
+                            <span>Выйти</span>
+                        </button>
+
+                    </form>
+
+                </div>
+            </details>
+
         </div>
-
-        <details class="nav-dropdown">
-
-            <summary class="nav-dropdown__toggle">
-                <img th:src="@{/img/img_4.png}"
-                     alt="Меню"
-                     class="logout-icon"/>
-            </summary>
-
-            <div class="nav-dropdown__content">
-
-                <a th:href="@{/user.xhtml}" class="nav-dropdown__link">
-                    Координатная плоскость
-                </a>
-
-                <a th:href="@{/lab4/comparison}" class="nav-dropdown__link">
-                    <img th:src="@{/img/img_6.png}"
-                         alt="Сравнение областей"
-                         class="logout-icon"/>
-                    Сравнение областей
-                </a>
-
-                <a th:href="@{/file.xhtml}" class="nav-dropdown__link">
-                    <img th:src="@{/img/img_5.png}"
-                         alt="Загрузка файлов"
-                         class="logout-icon"/>
-                    Загрузка файла
-                </a>
-
-                <a th:href="@{/lab4/reports}" class="nav-dropdown__link">
-                    <img th:src="@{/img/img_7.png}"
-                         alt="Отчёты сравнений"
-                         class="logout-icon"/>
-                    Отчёты сравнений
-                </a>
-
-                <div class="nav-dropdown__divider"></div>
-
-                <form th:action="@{/logout}" method="post"
-                      class="nav-dropdown__logout">
-
-                    <button type="submit"
-                            class="nav-dropdown__logout-button">
-                        <img th:src="@{/img/img_8.png}"
-                             alt="Выйти"
-                             class="logout-icon"/>
-                        Выйти из аккаунта
-                    </button>
-
-                </form>
-
-            </div>
-        </details>
-
     </header>
 
     <div th:if="${errorMessage != null}"
@@ -201,7 +208,7 @@
         <div class="history__scroll"
              th:if="${!#lists.isEmpty(reports)}">
 
-            <table class="history reports-table"
+            <table class="table"
                    id="reportsTable">
 
                 <thead>
@@ -217,7 +224,7 @@
                 </thead>
 
 
-                <tbody>
+                <tbody id="admin-area-history-body">
 
                 <tr th:each="report : ${reports}">
 
