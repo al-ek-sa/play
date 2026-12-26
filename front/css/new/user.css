@@ -4,6 +4,7 @@
   gap: 30px;
   align-items: stretch;
   padding: 30px;
+  box-sizing: border-box;
 }
 
 .coords__plot,
@@ -27,41 +28,33 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  justify-content: flex-start;
   padding: 22px;
 }
 
-.coords__plot::before {
-  content: "Область попаданий";
-  display: block;
-  margin-bottom: 28px;
-  color: #76152e;
-  font-size: 26px;
-  font-weight: 700;
-  text-align: center;
-}
-
 .plot.card {
-  width: 100%;
   display: flex;
   justify-content: center;
   align-items: center;
+  width: 100%;
+  min-width: 0;
   padding: 10px;
-  background: #fff;
   box-sizing: border-box;
+  background: #fff;
 }
 
 .plot__canvas {
   display: block;
   max-width: 100%;
   height: auto;
-  background: #fff;
 }
 
 .plot-legend {
   display: flex;
   justify-content: center;
-  gap: 24px;
+  align-items: center;
   flex-wrap: wrap;
+  gap: 16px 24px;
   margin: 18px 0 0;
   padding: 0;
   list-style: none;
@@ -83,6 +76,7 @@
   display: flex;
   flex-direction: column;
   gap: 28px;
+  width: 100%;
 }
 
 .settings-form h1 {
@@ -176,107 +170,267 @@
 
 .history-filter {
   grid-column: 1 / -1;
-  padding: 28px;
+  width: 100%;
+  min-width: 0;
+  padding: 28px 32px;
 }
 
 .filter-header {
   display: flex;
   flex-direction: column;
-  gap: 8px;
-  margin-bottom: 20px;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 24px;
+  text-align: center;
 }
 
 .filter-title,
 .history__title {
+  margin: 0;
   color: #76152e;
   font-size: 24px;
   font-weight: 700;
 }
 
 .filter-subtitle {
-  color: #777;
+  margin: 0;
+  color: #888;
   font-size: 14px;
 }
 
 .filter-tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 20px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 14px;
+  width: 100%;
+  margin: 0 0 20px;
 }
 
 .filter-tab {
+  min-width: 0;
   cursor: pointer;
 }
 
 .filter-tab input {
   position: absolute;
   opacity: 0;
+  pointer-events: none;
 }
 
 .filter-tab span {
-  display: inline-block;
-  padding: 10px 20px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 16px;
+  box-sizing: border-box;
   color: #a00000;
   background: #fff;
-  border: 1px solid #a00000;
+  border: 1px solid #d5a0aa;
   border-radius: 7px;
+  font-size: 15px;
   font-weight: 600;
-  transition: 0.2s;
+  transition: 0.2s ease;
 }
 
 .filter-tab input:checked + span,
 .filter-tab:hover span {
   color: #fff;
   background: #a00000;
+  border-color: #a00000;
 }
 
 .filter-content {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 180px;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
 }
 
 .filter-fields {
+  grid-column: 1;
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
   gap: 12px;
+  min-width: 0;
 }
 
 .filter-fields input,
 .filter-fields select {
-  min-height: 42px;
-  padding: 10px 12px;
+  flex: 1 1 0;
+  width: 100%;
+  min-width: 0;
+  min-height: 46px;
+  padding: 11px 15px;
+  box-sizing: border-box;
   color: #555;
   background: #fff;
   border: 1px solid #dedede;
-  border-radius: 5px;
+  border-radius: 7px;
   font-size: 15px;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .filter-fields input:focus,
 .filter-fields select:focus {
   outline: none;
   border-color: #a00000;
+  box-shadow: 0 0 0 3px rgba(160, 0, 0, 0.08);
+}
+
+.date-separator {
+  flex: 0 0 auto;
+  color: #76152e;
+}
+
+.filter-actions {
+  grid-column: 2;
+  display: flex;
+  min-width: 0;
+  width: 100%;
 }
 
 .filter-apply {
-  min-height: 42px;
-  padding: 10px 28px;
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 16px;
   color: #fff;
   background: #b00000;
   border: none;
   border-radius: 7px;
-  font-size: 14px;
+  font-size: 15px;
   font-weight: 700;
+  white-space: nowrap;
   cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
 }
 
 .filter-apply:hover {
   background: #850000;
+  transform: translateY(-1px);
+}
+
+.history__title {
+  margin: 28px 0 18px;
+  text-align: center;
 }
 
 .hidden {
   display: none !important;
+}
+
+.area_form button[type="submit"],
+.area_form input[type="submit"] {
+  width: 100%;
+  min-height: 48px;
+  padding: 12px 20px;
+  color: #fff;
+  background: #b00000;
+  border: 1px solid #b00000;
+  border-radius: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, transform 0.2s;
+}
+
+.area_form button[type="submit"]:hover,
+.area_form input[type="submit"]:hover {
+  background: #850000;
+  transform: translateY(-1px);
+}
+
+.canvas-toolbar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 0;
+  padding-top: 18px;
+  position: relative;
+}
+
+.canvas-toolbar::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 7px;
+  background: repeating-linear-gradient(
+    130deg,
+    #c00000 0,
+    #c00000 8px,
+    #fff 8px,
+    #fff 16px
+  );
+}
+
+.canvas-toolbar__button {
+  flex: 0 1 auto;
+  min-width: 170px;
+  min-height: 48px;
+  padding: 11px 20px;
+  background: #fff;
+  color: #a00000;
+  border: 1px solid #a00000;
+  border-radius: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.canvas-toolbar__button:hover,
+.canvas-toolbar__button.active {
+  background: #a00000;
+  color: #fff;
+}
+
+.history-filter button,
+.history-filter .pagination button,
+.history-filter [class*="pagination"] button {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 7px 12px;
+  color: #a00000;
+  background: #fff;
+  border: 1px solid #c00000;
+  border-radius: 7px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s, color 0.2s;
+}
+
+.history-filter button:hover:not(:disabled),
+.history-filter .pagination button:hover:not(:disabled) {
+  color: #fff;
+  background: #a00000;
+}
+
+.history-filter button:disabled,
+.history-filter .pagination button:disabled {
+  color: #999;
+  background: #eee;
+  border-color: #ddd;
+  cursor: not-allowed;
+}
+
+.history-filter button[id*="clear"],
+.history-filter button[id*="Clear"] {
+  padding: 7px 14px;
+  color: #a00000;
+  background: #fff;
+  border: 1px solid #c00000;
+  border-radius: 7px;
+}
+
+.history-filter button[id*="clear"]:hover,
+.history-filter button[id*="Clear"]:hover {
+  color: #fff;
+  background: #a00000;
 }

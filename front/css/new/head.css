@@ -92,3 +92,152 @@ main {
   height: 45px;
   object-fit: contain;
 }
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  min-height: 100vh;
+  display: block;
+  background-image: url('../../img/img_15.png');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: cover;
+  background-attachment: fixed;
+  font-family: Arial, sans-serif;
+}
+
+.app {
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+}
+
+.page {
+  position: relative;
+  width: 100%;
+  min-height: 100vh;
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+.nav-dropdown {
+  position: relative;
+  z-index: 100;
+  margin-left: auto;
+}
+
+.nav-dropdown__toggle {
+  width: 45px;
+  height: 45px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  list-style: none;
+  border-radius: 8px;
+  transition: background 0.2s ease;
+}
+
+.nav-dropdown__toggle::-webkit-details-marker {
+  display: none;
+}
+
+.nav-dropdown__toggle::marker {
+  content: "";
+}
+
+.nav-dropdown__toggle:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+.nav-dropdown__content {
+  position: absolute;
+  top: calc(100% + 12px);
+  right: 0;
+
+  width: 290px;
+  padding: 10px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+
+  box-sizing: border-box;
+  background: #fff;
+
+  border: 7px solid transparent;
+  border-radius: 14px;
+  border-image: repeating-linear-gradient(
+    130deg,
+    #c00000 0,
+    #c00000 7px,
+    #fff 7px,
+    #fff 14px
+  ) 7;
+
+  box-shadow: 0 8px 24px rgba(100, 0, 0, 0.15);
+}
+
+.nav-dropdown:not([open]) .nav-dropdown__content {
+  display: none;
+}
+
+.nav-dropdown__link {
+  min-height: 48px;
+  width: 100%;
+  padding: 9px 12px;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  box-sizing: border-box;
+  color: #76152e;
+  background: #fff;
+
+  border: none;
+  border-radius: 7px;
+
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+  font-weight: 600;
+  text-decoration: none;
+
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.nav-dropdown__icon {
+  display: block;
+  flex: 0 0 27px;
+  width: 27px;
+  height: 27px;
+  object-fit: contain;
+}
+
+.nav-dropdown__link:hover {
+  border: 1px solid #a00000;
+}
+
+.nav-dropdown__link--active {
+  color: #fff;
+  background: #a00000;
+}
+
+.nav-dropdown__link--active:hover {
+  border: 1px solid #850000;
+}
+
+.nav-dropdown__logout {
+  border-top: 1px solid #f0d9de;
+  border-radius: 0 0 7px 7px;
+  margin-top: 3px;
+  padding-top: 12px;
+}

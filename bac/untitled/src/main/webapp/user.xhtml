@@ -38,61 +38,71 @@
                     Координатная плоскость
                 </h2>
 
-                <details class="nav-dropdown">
-                    <summary class="nav-dropdown__toggle">
-                        <h:graphicImage
-                                value="/img/img_4.png"
-                                alt="Выйти"
-                                styleClass="logout-icon"/>
-                    </summary>
-
-                    <div class="nav-dropdown__content">
-
-                        <h:outputLink
-                                value="#{facesContext.externalContext.requestContextPath}/lab4/comparison"
-                                styleClass="nav-dropdown__link">
+                    <details class="nav-dropdown">
+                        <summary class="nav-dropdown__toggle">
                             <h:graphicImage
-                                    value="/img/img_6.png"
-                                    alt="Сравнение областей"
+                                    value="/img/img_4.png"
+                                    alt="Меню"
                                     styleClass="logout-icon"/>
-                            Сравнение областей
-                        </h:outputLink>
+                        </summary>
 
-                        <h:outputLink
-                                value="#{facesContext.externalContext.requestContextPath}/file.xhtml"
-                                styleClass="nav-dropdown__link">
-                            Загрузка файла
-                            <h:graphicImage
-                                    value="/img/img_5.png"
-                                    alt="Загрузка файлов"
-                                    styleClass="logout-icon"/>
-                        </h:outputLink>
+                        <div class="nav-dropdown__content">
+                            <h:outputLink
+                                    value="#{facesContext.externalContext.requestContextPath}/user.xhtml"
+                                    styleClass="nav-dropdown__link nav-dropdown__link--active">
+                                <h:graphicImage
+                                        value="/img/img_17.png"
+                                        alt=""
+                                        styleClass="nav-dropdown__icon"/>
+                                <span>Координатная плоскость</span>
+                            </h:outputLink>
 
-                        <h:outputLink
-                                value="#{facesContext.externalContext.requestContextPath}/lab4/reports"
-                                styleClass="nav-dropdown__link">
-                            Отчёты сравнений
-                            <h:graphicImage
-                                    value="/img/img_7.png"
-                                    alt="Отчеты сравнений"
-                                    styleClass="logout-icon"/>
-                        </h:outputLink>
+                            <h:outputLink
+                                    value="#{facesContext.externalContext.requestContextPath}/lab4/comparison"
+                                    styleClass="nav-dropdown__link">
+                                <h:graphicImage
+                                        value="/img/img_11.png"
+                                        alt=""
+                                        styleClass="nav-dropdown__icon"/>
+                                <span>Сравнение областей</span>
+                            </h:outputLink>
 
-                        <h:commandLink
-                                id="logout"
-                                action="#{loginBean.logout}"
-                                styleClass="logout-button"
-                                title="Выйти"
-                                aria-label="Выйти">
+                            <h:outputLink
+                                    value="#{facesContext.externalContext.requestContextPath}/file.xhtml"
+                                    styleClass="nav-dropdown__link">
+                                <h:graphicImage
+                                        value="/img/img_12.png"
+                                        alt=""
+                                        styleClass="nav-dropdown__icon"/>
+                                <span>Загрузка файла</span>
+                            </h:outputLink>
 
-                            <h:graphicImage
-                                    value="/img/img_8.png"
-                                    alt="Выйти"
-                                    styleClass="logout-icon"/>
+                            <h:outputLink
+                                    value="#{facesContext.externalContext.requestContextPath}/lab4/reports"
+                                    styleClass="nav-dropdown__link">
+                                <h:graphicImage
+                                        value="/img/img_10.png"
+                                        alt=""
+                                        styleClass="nav-dropdown__icon"/>
+                                <span>Отчёты сравнений</span>
+                            </h:outputLink>
 
-                        </h:commandLink>
-                    </div>
-                </details>
+                            <h:commandLink
+                                    id="logout"
+                                    action="#{loginBean.logout}"
+                                    styleClass="nav-dropdown__link nav-dropdown__logout"
+                                    title="Выйти"
+                                    aria-label="Выйти">
+
+                                <h:graphicImage
+                                        value="/img/img_9.png"
+                                        alt=""
+                                        styleClass="nav-dropdown__icon"/>
+                                <span>Выйти</span>
+                            </h:commandLink>
+
+                        </div>
+                    </details>
                 </div>
             </header>
 
@@ -304,9 +314,7 @@
                         </div>
 
                         <div class="filter-content">
-                            <div
-                                    class="filter-fields"
-                                    id="version-filter">
+                            <div class="filter-fields" id="version-filter">
                                 <input
                                         type="number"
                                         id="area-version"
@@ -314,39 +322,21 @@
                                         placeholder="Номер версии"/>
                             </div>
 
-
-                            <div
-                                    class="filter-fields hidden"
-                                    id="result-filter"
-                                    hidden="hidden">
-
+                            <div class="filter-fields hidden"
+                                 id="result-filter"
+                                 hidden="hidden">
                                 <select id="hit-result">
-                                    <option value="true">
-                                        Попадание
-                                    </option>
-
-                                    <option value="false">
-                                        Промах
-                                    </option>
+                                    <option value="true">Попадание</option>
+                                    <option value="false">Промах</option>
                                 </select>
                             </div>
 
-                            <div
-                                    class="filter-fields hidden"
-                                    id="time-filter"
-                                    hidden="hidden">
-
-                                <input
-                                        type="datetime-local"
-                                        id="date-from"/>
-
-                                <span class="date-separator">
-                                    —
-                                </span>
-
-                                <input
-                                        type="datetime-local"
-                                        id="date-to"/>
+                            <div class="filter-fields hidden"
+                                 id="time-filter"
+                                 hidden="hidden">
+                                <input type="datetime-local" id="date-from"/>
+                                <span class="date-separator">—</span>
+                                <input type="datetime-local" id="date-to"/>
                             </div>
 
                             <div class="filter-actions">
