@@ -12,16 +12,16 @@
 .history-filter {
   min-width: 0;
   box-sizing: border-box;
-  background: #fff;
-  border: 10px solid transparent;
-  border-image: repeating-linear-gradient(
-    130deg,
-    #c00000 0,
-    #c00000 9px,
-    #fff 9px,
-    #fff 18px
-  ) 10;
-  box-shadow: 0 5px 15px rgba(100, 0, 0, 0.08);
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    repeating-linear-gradient(
+      135deg,
+      #bd0000 0 8px,
+      #fff 8px 16px
+    ) border-box;
+  border: 8px solid transparent;
+  border-radius: 22px;
+  box-shadow: 0 8px 24px rgba(90, 20, 35, 0.08);
 }
 
 .coords__plot {
@@ -29,7 +29,22 @@
   flex-direction: column;
   align-items: center;
   justify-content: flex-start;
-  padding: 22px;
+  padding: 24px;
+  overflow: hidden;
+}
+
+.plot-title {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 34px;
+  margin: 0 0 24px;
+  color: #76152e;
+  font-size: 25px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
 }
 
 .plot.card {
@@ -41,12 +56,15 @@
   padding: 10px;
   box-sizing: border-box;
   background: #fff;
+  border-radius: 14px;
+  overflow: hidden;
 }
 
 .plot__canvas {
   display: block;
   max-width: 100%;
   height: auto;
+  border-radius: 10px;
 }
 
 .plot-legend {
@@ -54,7 +72,7 @@
   justify-content: center;
   align-items: center;
   flex-wrap: wrap;
-  gap: 16px 24px;
+  gap: 12px 24px;
   margin: 18px 0 0;
   padding: 0;
   list-style: none;
@@ -68,21 +86,31 @@
 .area_form {
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  padding: 42px 32px;
+  justify-content: flex-start;
+  align-items: stretch;
+  min-width: 0;
+  padding: 24px 36px;
 }
 
 .settings-form {
   display: flex;
   flex-direction: column;
-  gap: 28px;
+  justify-content: flex-start;
+  align-items: stretch;
   width: 100%;
+  gap: 20px;
 }
 
 .settings-form h1 {
-  margin: 0 0 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  min-height: 34px;
+  margin: 0 0 24px;
   color: #76152e;
-  font-size: 30px;
+  font-size: 27px;
+  font-weight: 700;
   line-height: 1.3;
   text-align: center;
 }
@@ -90,82 +118,127 @@
 .point-form__field {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
+  width: 100%;
 }
 
 .settings-label,
 .point-form__label {
-  color: #222;
-  font-size: 16px;
-  font-weight: 500;
+  color: #76152e;
+  font-size: 15px;
+  font-weight: 600;
 }
 
 .settings-input,
 .text-input {
+  display: block;
   width: 100%;
-  min-height: 44px;
-  padding: 10px;
+  min-height: 48px;
+  padding: 10px 14px;
   box-sizing: border-box;
+  color: #333;
   background: #fff;
-  color: #555;
-  border: 1px solid #dedede;
-  border-radius: 5px;
-  font-size: 16px;
+  border: 1px solid #e4d5d9;
+  border-radius: 10px;
+  font-size: 15px;
   outline: none;
   transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.settings-input:hover,
+.text-input:hover {
+  border-color: #c58b98;
 }
 
 .settings-input:focus,
 .text-input:focus {
   border-color: #a00000;
-  box-shadow: 0 0 0 2px rgba(160, 0, 0, 0.1);
+  box-shadow: 0 0 0 3px rgba(160, 0, 0, 0.08);
 }
 
-.button--wide,
-.button--primary {
+.settings-form button[type="submit"],
+.settings-form input[type="submit"],
+.settings-form .button--wide,
+.settings-form .button--primary {
+  display: flex;
+  justify-content: center;
+  align-items: center;
   width: 100%;
-  min-height: 46px;
+  min-height: 50px;
+  margin-top: 6px;
   padding: 12px 20px;
-  background: #b00000;
-  color: #fff;
-  border: none;
-  border-radius: 8px;
+  color: #fff !important;
+  background: #ad0000 !important;
+  border: 1px solid #ad0000 !important;
+  border-radius: 10px;
   font-size: 15px;
   font-weight: 700;
   cursor: pointer;
-  transition: background 0.2s, transform 0.2s;
+  transition: background 0.2s, box-shadow 0.2s, transform 0.2s;
 }
 
-.button--wide:hover,
-.button--primary:hover {
-  background: #850000;
+.settings-form button[type="submit"]:hover,
+.settings-form input[type="submit"]:hover,
+.settings-form .button--wide:hover,
+.settings-form .button--primary:hover {
+  color: #fff !important;
+  background: #850000 !important;
+  border-color: #850000 !important;
+  box-shadow: 0 4px 12px rgba(173, 0, 0, 0.18);
   transform: translateY(-1px);
+}
+
+.settings-form button[type="submit"]:active {
+  transform: translateY(0);
+}
+
+.point-messages {
+  margin-top: 8px;
+  color: #a00000;
+  font-size: 14px;
+  text-align: center;
 }
 
 .canvas-toolbar {
   display: flex;
   justify-content: center;
+  align-items: center;
   flex-wrap: wrap;
   gap: 12px;
-  margin-top: 20px;
+  width: 100%;
+  margin-top: 22px;
+  padding-top: 18px;
+  box-sizing: border-box;
+  border-top: 1px solid #f0dfe3;
 }
 
 .canvas-toolbar__button {
-  padding: 11px 20px;
-  background: #fff;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  flex: 1 1 160px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 10px 16px;
   color: #a00000;
-  border: 1px solid #a00000;
-  border-radius: 8px;
+  background: #fff;
+  border: 1px solid #bd0000;
+  border-radius: 10px;
   font-size: 14px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s, color 0.2s;
+  transition: background 0.2s, color 0.2s, transform 0.2s;
 }
 
 .canvas-toolbar__button:hover,
 .canvas-toolbar__button.active {
-  background: #a00000;
   color: #fff;
+  background: #a00000;
+  border-color: #a00000;
+}
+
+.canvas-toolbar__button:active {
+  transform: scale(0.98);
 }
 
 .history-filter {
@@ -173,6 +246,7 @@
   width: 100%;
   min-width: 0;
   padding: 28px 32px;
+  overflow: hidden;
 }
 
 .filter-header {
@@ -227,11 +301,11 @@
   box-sizing: border-box;
   color: #a00000;
   background: #fff;
-  border: 1px solid #d5a0aa;
-  border-radius: 7px;
+  border: 1px solid #e2c6cd;
+  border-radius: 10px;
   font-size: 15px;
   font-weight: 600;
-  transition: 0.2s ease;
+  transition: background 0.2s, color 0.2s, border-color 0.2s;
 }
 
 .filter-tab input:checked + span,
@@ -267,15 +341,15 @@
   box-sizing: border-box;
   color: #555;
   background: #fff;
-  border: 1px solid #dedede;
-  border-radius: 7px;
+  border: 1px solid #e4d5d9;
+  border-radius: 10px;
   font-size: 15px;
+  outline: none;
   transition: border-color 0.2s, box-shadow 0.2s;
 }
 
 .filter-fields input:focus,
 .filter-fields select:focus {
-  outline: none;
   border-color: #a00000;
   box-shadow: 0 0 0 3px rgba(160, 0, 0, 0.08);
 }
@@ -297,9 +371,9 @@
   min-height: 46px;
   padding: 10px 16px;
   color: #fff;
-  background: #b00000;
-  border: none;
-  border-radius: 7px;
+  background: #ad0000;
+  border: 1px solid #ad0000;
+  border-radius: 10px;
   font-size: 15px;
   font-weight: 700;
   white-space: nowrap;
@@ -308,6 +382,7 @@
 }
 
 .filter-apply:hover {
+  color: #fff;
   background: #850000;
   transform: translateY(-1px);
 }
@@ -317,89 +392,16 @@
   text-align: center;
 }
 
-.hidden {
-  display: none !important;
-}
-
-.area_form button[type="submit"],
-.area_form input[type="submit"] {
-  width: 100%;
-  min-height: 48px;
-  padding: 12px 20px;
-  color: #fff;
-  background: #b00000;
-  border: 1px solid #b00000;
-  border-radius: 8px;
-  font-size: 15px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.2s, transform 0.2s;
-}
-
-.area_form button[type="submit"]:hover,
-.area_form input[type="submit"]:hover {
-  background: #850000;
-  transform: translateY(-1px);
-}
-
-.canvas-toolbar {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 0;
-  padding-top: 18px;
-  position: relative;
-}
-
-.canvas-toolbar::before {
-  content: "";
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 7px;
-  background: repeating-linear-gradient(
-    130deg,
-    #c00000 0,
-    #c00000 8px,
-    #fff 8px,
-    #fff 16px
-  );
-}
-
-.canvas-toolbar__button {
-  flex: 0 1 auto;
-  min-width: 170px;
-  min-height: 48px;
-  padding: 11px 20px;
-  background: #fff;
-  color: #a00000;
-  border: 1px solid #a00000;
-  border-radius: 8px;
-  font-size: 14px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: background 0.2s, color 0.2s;
-}
-
-.canvas-toolbar__button:hover,
-.canvas-toolbar__button.active {
-  background: #a00000;
-  color: #fff;
-}
-
 .history-filter button,
 .history-filter .pagination button,
 .history-filter [class*="pagination"] button {
-  min-width: 36px;
-  min-height: 36px;
+  min-width: 38px;
+  min-height: 38px;
   padding: 7px 12px;
   color: #a00000;
   background: #fff;
-  border: 1px solid #c00000;
-  border-radius: 7px;
+  border: 1px solid #bd0000;
+  border-radius: 9px;
   font-size: 14px;
   font-weight: 700;
   cursor: pointer;
@@ -415,22 +417,111 @@
 .history-filter button:disabled,
 .history-filter .pagination button:disabled {
   color: #999;
-  background: #eee;
-  border-color: #ddd;
+  background: #f2f0f0;
+  border-color: #dedede;
   cursor: not-allowed;
 }
 
 .history-filter button[id*="clear"],
 .history-filter button[id*="Clear"] {
-  padding: 7px 14px;
+  padding: 8px 16px;
   color: #a00000;
   background: #fff;
-  border: 1px solid #c00000;
-  border-radius: 7px;
+  border: 1px solid #bd0000;
+  border-radius: 9px;
 }
 
 .history-filter button[id*="clear"]:hover,
 .history-filter button[id*="Clear"]:hover {
   color: #fff;
   background: #a00000;
+}
+
+.history-filter .table {
+  width: 100%;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.history__empty {
+  text-align: center;
+}
+
+.hidden {
+  display: none !important;
+}
+
+@media (max-width: 1000px) {
+  .page__body--coords {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 24px;
+    padding: 20px;
+  }
+
+  .history-filter {
+    grid-column: 1;
+  }
+
+  .area_form {
+    padding: 24px 32px;
+  }
+
+  .settings-form h1 {
+    font-size: 25px;
+  }
+}
+
+@media (max-width: 650px) {
+  .page__body--coords {
+    padding: 12px;
+    gap: 18px;
+  }
+
+  .coords__plot,
+  .area_form,
+  .history-filter {
+    border-width: 7px;
+    border-radius: 18px;
+    padding: 20px 16px;
+  }
+
+  .plot-title,
+  .filter-title,
+  .history__title {
+    font-size: 21px;
+  }
+
+  .settings-form h1 {
+    font-size: 22px;
+  }
+
+  .settings-form {
+    gap: 16px;
+  }
+
+  .filter-tabs {
+    gap: 8px;
+  }
+
+  .filter-tab span {
+    padding: 9px 5px;
+    font-size: 13px;
+  }
+
+  .filter-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .filter-fields,
+  .filter-actions {
+    grid-column: 1;
+  }
+
+  .filter-fields {
+    flex-wrap: wrap;
+  }
+
+  .canvas-toolbar__button {
+    flex: 1 1 100%;
+  }
 }

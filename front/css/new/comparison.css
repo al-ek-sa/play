@@ -776,3 +776,80 @@
 .settings-form .comparison-error {
   grid-column: 1 / -1;
 }
+
+.comparison-page {
+  padding: 0;
+}
+
+.comparison-page > .main_line {
+  width: 100%;
+  margin: 0;
+}
+
+.comparison-page > .comparison-workspace {
+  margin: 0 24px 24px;
+}
+
+.comparison-page .graph-section,
+.comparison-page .comparison-table-panel,
+.comparison-page .settings-section,
+.comparison-page .comparison-results {
+  border: 7px solid transparent;
+  border-image: none;
+  border-radius: 18px;
+  background:
+    linear-gradient(#fff, #fff) padding-box,
+    repeating-linear-gradient(
+      130deg,
+      #c00000 0,
+      #c00000 9px,
+      #fff 9px,
+      #fff 18px
+    ) border-box;
+  overflow: hidden;
+}
+
+.comparison-page .comparison-graph-card,
+.comparison-page .comparison-empty,
+.comparison-page .comparison-table-empty,
+.comparison-page .versions-info,
+.comparison-page .comparison-stat,
+.comparison-page .comparison-total,
+.comparison-page .comparison-results__count,
+.comparison-page .version-chip,
+.comparison-page .settings-input,
+.comparison-page .comparison-point-type,
+.comparison-page .comparison-pagination__button,
+.comparison-page .available-versions__arrow,
+.comparison-page .save-button,
+.comparison-page .comparison-report-link {
+  border-radius: 12px;
+}
+
+.comparison-page .comparison-graph-card {
+  overflow: hidden;
+}
+
+.comparison-page .comparison-table-scroll {
+  overflow: auto;
+  border-radius: 10px;
+}
+
+@media (max-width: 900px) {
+  .comparison-page > .comparison-workspace {
+    margin: 0 14px 18px;
+  }
+}
+
+@media (max-width: 600px) {
+  .comparison-page > .comparison-workspace {
+    margin: 0 8px 12px;
+  }
+}
+
+.comparison-page > .settings-section {
+  width: calc(100% - 48px);
+  margin: 24px auto;
+  box-sizing: border-box;
+  border-radius: 18px;
+}

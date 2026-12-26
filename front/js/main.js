@@ -25,19 +25,13 @@ function installCsrfFetchProtection() {
   window.__csrfFetchInstalled = true;
 }
 
-/**
- * Фиксирует ширину фонового изображения шапки
- * при первоначальной загрузке страницы.
- */
 function setInitialHeaderBackgroundWidth() {
   const header = document.querySelector(".main_line");
   if (!header) return;
 
-  const initialWidth = window.innerWidth;
-
   header.style.setProperty(
     "--header-bg-width",
-    `${initialWidth}px`
+    `${window.innerWidth}px`
   );
 }
 
@@ -64,10 +58,10 @@ window.onPointAjax = function onPointAjax(data) {
   if (data.status !== "success") return;
 
   try {
-    const form = document.getElementById("form-lab1");
+    const form = document.getElementById("areaForm");
 
     if (!form) {
-      throw new Error("После AJAX не найдена форма form-lab1.");
+      throw new Error("После AJAX не найдена форма areaForm.");
     }
 
     const validationErrors = [
@@ -114,7 +108,6 @@ window.onPointAjax = function onPointAjax(data) {
 
     const readOptionalNumber = suffix => {
       const raw = readOutputText(form, suffix);
-
       if (!raw) return 0;
 
       const value = Number(raw.replace(",", "."));
@@ -164,11 +157,15 @@ import { batch } from "./user/file.js";
 
 document.addEventListener("DOMContentLoaded", () => {
   installCsrfFetchProtection();
-
   setInitialHeaderBackgroundWidth();
 
-  const isEditorPage = Boolean(document.getElementById("areaForm"));
-  const isUserPage = Boolean(document.getElementById("form-lab1"));
+  const userForm = document.getElementById("areaForm");
+  const isEditorPage = Boolean(
+    userForm && document.getElementById("areaCanvas")
+  );
+  const isUserPage = Boolean(
+    userForm && document.getElementById("canvas")
+  );
 
   if (isEditorPage) {
     auth();

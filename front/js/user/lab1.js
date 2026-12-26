@@ -8,7 +8,8 @@ import { history } from "../history/history.js";
 import { userDraft } from "./draft.js";
 
 export function lab1() {
-  if (!document.getElementById("form-lab1")) return;
+  const form = document.getElementById("areaForm");
+  if (!form || !document.getElementById("canvas")) return;
 
   const historyController = history();
   const drawCanvas = canvas("canvas");
@@ -20,12 +21,13 @@ export function lab1() {
 
   if (!drawCanvas || !canvasElement) return;
 
-  const getForm = () => document.getElementById("form-lab1");
+  const getForm = () => document.getElementById("areaForm");
 
   const getInput = name => {
-    const form = getForm();
-    return form?.querySelector(`#field-${name}`)
-      || form?.querySelector(`[id$="field-${name}"]`)
+    const currentForm = getForm();
+
+    return currentForm?.querySelector(`#field-${name}`)
+      || currentForm?.querySelector(`[id$="field-${name}"]`)
       || null;
   };
 
@@ -50,6 +52,7 @@ export function lab1() {
 
   addPointButton?.addEventListener("click", () => setMode("add-point"));
   navigationButton?.addEventListener("click", () => setMode("navigation"));
+
   setMode("add-point");
 
   const draft = userDraft({
@@ -71,9 +74,15 @@ export function lab1() {
     const value = Number(raw);
 
     if (!Number.isFinite(value)) return "Введите число";
-    if (minExclusive && value <= min) return `Значение должно быть больше ${min}`;
-    if (!minExclusive && value < min) return `Значение должно быть не меньше ${min}`;
-    if (value > max) return `Значение должно быть не больше ${max}`;
+    if (minExclusive && value <= min) {
+      return `Значение должно быть больше ${min}`;
+    }
+    if (!minExclusive && value < min) {
+      return `Значение должно быть не меньше ${min}`;
+    }
+    if (value > max) {
+      return `Значение должно быть не больше ${max}`;
+    }
 
     return "";
   }
@@ -100,6 +109,7 @@ export function lab1() {
     if (pointRequestInFlight || pointQueue.length === 0) return;
 
     const snapshot = pointQueue.shift();
+
     const xInput = getInput("x");
     const yInput = getInput("y");
     const rInput = getInput("r");
@@ -127,6 +137,7 @@ export function lab1() {
 
     pointRequestInFlight = true;
     window.__activeCanvasPointSnapshot = { ...snapshot };
+
     showStatus("Проверка точки…");
 
     try {
@@ -226,7 +237,11 @@ export function lab1() {
       result.version
     );
 
-    showStatus(result.hit ? "Точка попала в область" : "Точка не попала в область");
+    showStatus(
+      result.hit
+        ? "Точка попала в область"
+        : "Точка не попала в область"
+    );
 
     try {
       await historyController.refresh();
@@ -240,7 +255,9 @@ export function lab1() {
   document.addEventListener("input", event => {
     const target = event.target;
 
-    if (!target?.matches?.("#form-lab1 #field-x, #form-lab1 #field-y, #form-lab1 #field-r")) {
+    if (!target?.matches?.(
+      "#areaForm #field-x, #areaForm #field-y, #areaForm #field-r"
+    )) {
       return;
     }
 
@@ -252,6 +269,7 @@ export function lab1() {
       redrawPreview(x, y, r);
     } else {
       const previous = readLastAreaState();
+
       drawCanvas(
         undefined,
         undefined,
@@ -271,9 +289,11 @@ export function lab1() {
 
     const coordinates = canvasCoordinates(canvasElement, event);
 
-    if (!coordinates
-      || !Number.isFinite(coordinates.x)
-      || !Number.isFinite(coordinates.y)) {
+    if (
+      !coordinates ||
+      !Number.isFinite(coordinates.x) ||
+      !Number.isFinite(coordinates.y)
+    ) {
       return;
     }
 
@@ -313,9 +333,11 @@ export function lab1() {
 
   const lastVersion = readLastAreaState();
 
-  if (Number.isFinite(lastVersion.x)
-    && Number.isFinite(lastVersion.y)
-    && Number.isFinite(lastVersion.r)) {
+  if (
+    Number.isFinite(lastVersion.x) &&
+    Number.isFinite(lastVersion.y) &&
+    Number.isFinite(lastVersion.r)
+  ) {
     drawCanvas(
       lastVersion.x,
       lastVersion.y,
@@ -360,7 +382,6 @@ export function historyLv() {
     if (x === undefined || y === undefined || r === undefined) return;
 
     const drawCanvas = canvas("canvas");
-
     if (!drawCanvas) return;
 
     drawCanvas(

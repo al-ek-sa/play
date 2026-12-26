@@ -34,9 +34,10 @@
         <main id="main" class="page">
             <header class="main_line">
                 <div class="settings-heading-row">
-                <h2 class="settings-section__title">
-                    Координатная плоскость
-                </h2>
+
+                    <h2 class="settings-section__title">
+                        Координатная плоскость
+                    </h2>
 
                     <details class="nav-dropdown">
                         <summary class="nav-dropdown__toggle">
@@ -47,43 +48,52 @@
                         </summary>
 
                         <div class="nav-dropdown__content">
+
                             <h:outputLink
                                     value="#{facesContext.externalContext.requestContextPath}/user.xhtml"
                                     styleClass="nav-dropdown__link nav-dropdown__link--active">
+
                                 <h:graphicImage
                                         value="/img/img_17.png"
                                         alt=""
                                         styleClass="nav-dropdown__icon"/>
+
                                 <span>Координатная плоскость</span>
                             </h:outputLink>
 
                             <h:outputLink
                                     value="#{facesContext.externalContext.requestContextPath}/lab4/comparison"
                                     styleClass="nav-dropdown__link">
+
                                 <h:graphicImage
                                         value="/img/img_11.png"
                                         alt=""
                                         styleClass="nav-dropdown__icon"/>
+
                                 <span>Сравнение областей</span>
                             </h:outputLink>
 
                             <h:outputLink
                                     value="#{facesContext.externalContext.requestContextPath}/file.xhtml"
                                     styleClass="nav-dropdown__link">
+
                                 <h:graphicImage
                                         value="/img/img_12.png"
                                         alt=""
                                         styleClass="nav-dropdown__icon"/>
+
                                 <span>Загрузка файла</span>
                             </h:outputLink>
 
                             <h:outputLink
                                     value="#{facesContext.externalContext.requestContextPath}/lab4/reports"
                                     styleClass="nav-dropdown__link">
+
                                 <h:graphicImage
                                         value="/img/img_10.png"
                                         alt=""
                                         styleClass="nav-dropdown__icon"/>
+
                                 <span>Отчёты сравнений</span>
                             </h:outputLink>
 
@@ -98,6 +108,7 @@
                                         value="/img/img_9.png"
                                         alt=""
                                         styleClass="nav-dropdown__icon"/>
+
                                 <span>Выйти</span>
                             </h:commandLink>
 
@@ -107,17 +118,24 @@
             </header>
 
             <div class="page__body page__body--coords">
+
                 <section class="coords__plot">
+
+                    <h2 class="plot-title">
+                        Координатная плоскость
+                    </h2>
+
                     <div class="plot card">
                         <canvas
                                 id="canvas"
                                 class="plot__canvas"
-                                width="460"
-                                height="460"
+                                width="500"
+                                height="500"
                                 role="img"
                                 aria-label="Интерактивная координатная плоскость">
                         </canvas>
                     </div>
+
                     <ul class="plot-legend" role="list">
                         <li class="plot-legend__item">
                             попала в область
@@ -127,305 +145,337 @@
                             мимо
                         </li>
                     </ul>
+
                 </section>
 
-                    <section class="area_form">
-                        <h:form id="areaForm"
-                                styleClass="settings-form"
-                                prependId="false"
-                                pt:novalidate="novalidate">
-                            <input type="hidden" name="_csrf" value="#{requestScope.csrfToken}"/>
-                            <h1>
-                                Поставь точку так, чтобы она попала
-                                в закрашенную область
-                            </h1>
+                <section class="area_form">
 
-                            <div class="point-form__field">
-                                <label
-                                        id="label-r"
-                                        class="settings-label"
-                                        for="field-r">
-                                    R
-                                </label>
+                    <h:form id="areaForm"
+                            styleClass="settings-form"
+                            prependId="false"
+                            pt:novalidate="novalidate">
 
-                                <h:inputText
-                                        id="field-r"
-                                        value="#{userBean.r}"
-                                        styleClass="settings-input"
-                                        pt:type="text"
-                                        pt:inputmode="decimal"
-                                        pt:autocomplete="off"
-                                        required="true"
-                                        requiredMessage="R обязателен">
-                                    <f:validateBean/>
-                                </h:inputText>
-                                <h:message for="field-r" styleClass="field-message"/>
-                            </div>
+                        <input type="hidden"
+                               name="_csrf"
+                               value="#{requestScope.csrfToken}"/>
 
-                            <div class="point-form__field">
-                                <label
-                                        id="label-x"
-                                        class="point-form__label"
-                                        for="field-x">
-                                    X
-                                </label>
+                        <h1>
+                            Поставь точку так, чтобы она попала
+                            в закрашенную область
+                        </h1>
 
-                                <h:selectOneMenu
-                                        id="field-x"
-                                        value="#{userBean.x}"
-                                        styleClass="text-input"
-                                        required="true"
-                                        requiredMessage="Необходимо выбрать X">
+                        <div class="point-form__field">
 
-                                    <f:selectItem itemValue="-2" itemLabel="-2"/>
-                                    <f:selectItem itemValue="-1.5" itemLabel="-1.5"/>
-                                    <f:selectItem itemValue="-1" itemLabel="-1"/>
-                                    <f:selectItem itemValue="-0.5" itemLabel="-0.5"/>
-                                    <f:selectItem itemValue="0" itemLabel="0"/>
-                                    <f:selectItem itemValue="0.5" itemLabel="0.5"/>
-                                    <f:selectItem itemValue="1" itemLabel="1"/>
-                                    <f:selectItem itemValue="1.5" itemLabel="1.5"/>
-                                    <f:selectItem itemValue="2" itemLabel="2"/>
+                            <label
+                                    id="label-r"
+                                    class="settings-label"
+                                    for="field-r">
+                                R
+                            </label>
 
-                                    <f:validateBean/>
-                                </h:selectOneMenu>
+                            <h:inputText
+                                    id="field-r"
+                                    value="#{userBean.r}"
+                                    styleClass="settings-input"
+                                    pt:type="text"
+                                    pt:inputmode="decimal"
+                                    pt:autocomplete="off"
+                                    required="true"
+                                    requiredMessage="R обязателен">
 
-                                <h:message for="field-x" styleClass="field-error"/>
-                            </div>
+                                <f:validateBean/>
+                            </h:inputText>
 
-                            <div class="point-form__field">
-                                <label
-                                        id="label-y"
-                                        class="point-form__label"
-                                        for="field-y">
-                                    Y
-                                </label>
+                            <h:message
+                                    for="field-r"
+                                    styleClass="field-message"/>
 
-                                <h:inputText
-                                        id="field-y"
-                                        value="#{userBean.y}"
-                                        styleClass="text-input"
-                                        pt:type="text"
-                                        pt:inputmode="decimal"
-                                        pt:autocomplete="off"
-                                        required="true"
-                                        requiredMessage="Y обязателен">
-                                    <f:validateBean/>
-                                </h:inputText>
-                                <h:message for="field-y" styleClass="field-error"/>
-                            </div>
+                        </div>
 
+                        <div class="point-form__field">
 
-                            <h:commandButton
-                                    id="checkPoint"
-                                    value="Проверить точку"
-                                    action="#{userBean.checkPoint}"
-                                    styleClass="button button--wide button--primary">
-                                <f:ajax execute="@form"
-                                        render="@form"
-                                        onevent="window.onPointAjax"
-                                        onerror="window.onPointAjaxError"/>
-                            </h:commandButton>
-                            <h:messages id="pointMessages"
-                                        globalOnly="true"
-                                        styleClass="point-messages"/>
-                            <h:panelGroup id="pointResult" layout="block" style="display:none">
-                                <h:outputText id="lastHitValue" value="#{userBean.lastHit}"/>
-                                <h:outputText id="lastOffsetXValue" value="#{userBean.lastOffsetX}"/>
-                                <h:outputText id="lastOffsetYValue" value="#{userBean.lastOffsetY}"/>
-                                <h:outputText id="lastRotationValue" value="#{userBean.lastRotation}"/>
-                                <h:outputText id="lastAreaVersionValue" value="#{userBean.lastAreaVersion}"/>
-                            </h:panelGroup>
-                        </h:form>
-                        <div id="server-info" class="point-messages" role="status" aria-live="polite"></div>
+                            <label
+                                    id="label-x"
+                                    class="point-form__label"
+                                    for="field-x">
+                                X
+                            </label>
 
-                        <div class="canvas-toolbar"
-                             role="group"
-                             aria-label="Режим взаимодействия с координатной плоскостью">
+                            <h:selectOneMenu
+                                    id="field-x"
+                                    value="#{userBean.x}"
+                                    styleClass="text-input"
+                                    required="true"
+                                    requiredMessage="Необходимо выбрать X">
+
+                                <f:selectItem itemValue="-2" itemLabel="-2"/>
+                                <f:selectItem itemValue="-1.5" itemLabel="-1.5"/>
+                                <f:selectItem itemValue="-1" itemLabel="-1"/>
+                                <f:selectItem itemValue="-0.5" itemLabel="-0.5"/>
+                                <f:selectItem itemValue="0" itemLabel="0"/>
+                                <f:selectItem itemValue="0.5" itemLabel="0.5"/>
+                                <f:selectItem itemValue="1" itemLabel="1"/>
+                                <f:selectItem itemValue="1.5" itemLabel="1.5"/>
+                                <f:selectItem itemValue="2" itemLabel="2"/>
+
+                                <f:validateBean/>
+                            </h:selectOneMenu>
+
+                            <h:message
+                                    for="field-x"
+                                    styleClass="field-error"/>
+
+                        </div>
+
+                        <div class="point-form__field">
+
+                            <label
+                                    id="label-y"
+                                    class="point-form__label"
+                                    for="field-y">
+                                Y
+                            </label>
+
+                            <h:inputText
+                                    id="field-y"
+                                    value="#{userBean.y}"
+                                    styleClass="text-input"
+                                    pt:type="text"
+                                    pt:inputmode="decimal"
+                                    pt:autocomplete="off"
+                                    required="true"
+                                    requiredMessage="Y обязателен">
+
+                                <f:validateBean/>
+                            </h:inputText>
+
+                            <h:message
+                                    for="field-y"
+                                    styleClass="field-error"/>
+
+                        </div>
+
+                        <h:commandButton
+                                id="checkPoint"
+                                value="Проверить точку"
+                                action="#{userBean.checkPoint}"
+                                styleClass="button button--wide button--primary">
+
+                            <f:ajax
+                                    execute="@form"
+                                    render="@form"
+                                    onevent="window.onPointAjax"
+                                    onerror="window.onPointAjaxError"/>
+
+                        </h:commandButton>
+
+                        <h:messages
+                                id="pointMessages"
+                                globalOnly="true"
+                                styleClass="point-messages"/>
+
+                    </h:form>
+
+                    <div class="canvas-toolbar"
+                         role="group"
+                         aria-label="Режим взаимодействия с координатной плоскостью">
+
+                        <button
+                                id="mode-add-point"
+                                class="canvas-toolbar__button active"
+                                type="button"
+                                data-mode="add-point"
+                                aria-pressed="true">
+
+                            <span aria-hidden="true">●</span>
+                            Добавить точку
+                        </button>
+
+                        <button
+                                id="mode-navigation"
+                                class="canvas-toolbar__button"
+                                type="button"
+                                data-mode="navigation"
+                                aria-pressed="false">
+
+                            <span aria-hidden="true">⌖</span>
+                            Масштабирование
+                        </button>
+
+                    </div>
+
+                </section>
+
+                <section class="history-filter"
+                         id="history-filter">
+
+                    <div class="filter-header">
+                        <span class="filter-title">
+                            Фильтрация результатов
+                        </span>
+                    </div>
+
+                    <div class="filter-tabs">
+
+                        <label class="filter-tab">
+                            <input
+                                    type="radio"
+                                    name="history-filter"
+                                    value="version"/>
+
+                            <span>Версия</span>
+                        </label>
+
+                        <label class="filter-tab">
+                            <input
+                                    type="radio"
+                                    name="history-filter"
+                                    value="result"
+                                    checked="checked"/>
+
+                            <span>Результат</span>
+                        </label>
+
+                        <label class="filter-tab">
+                            <input
+                                    type="radio"
+                                    name="history-filter"
+                                    value="time"/>
+
+                            <span>Период</span>
+                        </label>
+
+                    </div>
+
+                    <div class="filter-content">
+
+                        <div class="filter-fields"
+                             id="version-filter">
+
+                            <input
+                                    type="number"
+                                    id="area-version"
+                                    min="1"
+                                    placeholder="Номер версии"/>
+                        </div>
+
+                        <div class="filter-fields hidden"
+                             id="result-filter"
+                             hidden="hidden">
+
+                            <select id="hit-result">
+                                <option value="true">Попадание</option>
+                                <option value="false">Промах</option>
+                            </select>
+                        </div>
+
+                        <div class="filter-fields hidden"
+                             id="time-filter"
+                             hidden="hidden">
+
+                            <input
+                                    type="datetime-local"
+                                    id="date-from"/>
+
+                            <span class="date-separator">—</span>
+
+                            <input
+                                    type="datetime-local"
+                                    id="date-to"/>
+                        </div>
+
+                        <div class="filter-actions">
                             <button
-                                    id="mode-add-point"
-                                    class="canvas-toolbar__button active"
-                                    type="button"
-                                    data-mode="add-point"
-                                    aria-pressed="true">
-
-                                <span aria-hidden="true">●</span>
-                                Добавить точку
+                                    class="filter-apply"
+                                    id="apply-history-filter"
+                                    type="button">
+                                Применить
                             </button>
+                        </div>
+
+                    </div>
+
+                    <div class="history__head">
+
+                        <h2 class="history__title">
+                            История проверок
+                        </h2>
+
+                        <div class="history__pager">
 
                             <button
-                                    id="mode-navigation"
-                                    class="canvas-toolbar__button"
+                                    id="history-prev"
+                                    class="history__page-button"
                                     type="button"
-                                    data-mode="navigation"
-                                    aria-pressed="false">
-
-                                <span aria-hidden="true">⌖</span>
-                                Масштабирование
-                            </button>
-                        </div>
-
-                    </section>
-
-
-
-                    <section
-                            class="history-filter"
-                            id="history-filter">
-
-                        <div class="filter-header">
-                            <span class="filter-title">
-                                Фильтрация результатов
-                            </span>
-                        </div>
-
-                        <div class="filter-tabs">
-                            <label class="filter-tab">
-                                <input
-                                        type="radio"
-                                        name="history-filter"
-                                        value="version"/>
-                                <span>
-                                    Версия
-                                </span>
-                            </label>
-
-                            <label class="filter-tab">
-                                <input
-                                        type="radio"
-                                        name="history-filter"
-                                        value="result"
-                                        checked="checked"/>
-
-                                <span>
-                                    Результат
-                                </span>
-                            </label>
-
-                            <label class="filter-tab">
-                                <input
-                                        type="radio"
-                                        name="history-filter"
-                                        value="time"/>
-                                <span>
-                                    Период
-                                </span>
-                            </label>
-                        </div>
-
-                        <div class="filter-content">
-                            <div class="filter-fields" id="version-filter">
-                                <input
-                                        type="number"
-                                        id="area-version"
-                                        min="1"
-                                        placeholder="Номер версии"/>
-                            </div>
-
-                            <div class="filter-fields hidden"
-                                 id="result-filter"
-                                 hidden="hidden">
-                                <select id="hit-result">
-                                    <option value="true">Попадание</option>
-                                    <option value="false">Промах</option>
-                                </select>
-                            </div>
-
-                            <div class="filter-fields hidden"
-                                 id="time-filter"
-                                 hidden="hidden">
-                                <input type="datetime-local" id="date-from"/>
-                                <span class="date-separator">—</span>
-                                <input type="datetime-local" id="date-to"/>
-                            </div>
-
-                            <div class="filter-actions">
-                                <button
-                                        class="filter-apply"
-                                        id="apply-history-filter"
-                                        type="button">
-                                    Применить
-                                </button>
-                            </div>
-                        </div>
-                        <div class="history__head">
-                            <h2 class="history__title">
-                                История проверок
-                            </h2>
-
-                            <div class="history__pager">
-                                <button
-                                        id="history-prev"
-                                        class="history__page-button"
-                                        type="button"
-                                        aria-label="Предыдущая страница">
-                                    <span
-                                            class="icon icon--m"
-                                            aria-hidden="true">
-                                        ‹
-                                    </span>
-                                </button>
-
+                                    aria-label="Предыдущая страница">
 
                                 <span
-                                        id="history-page"
-                                        class="history__page-info"
-                                        aria-live="polite">
-                                    1 / 1
+                                        class="icon icon--m"
+                                        aria-hidden="true">
+                                    ‹
                                 </span>
+                            </button>
 
+                            <span
+                                    id="history-page"
+                                    class="history__page-info"
+                                    aria-live="polite">
+                                1 / 1
+                            </span>
 
-                                <button
-                                        id="history-next"
-                                        class="history__page-button"
-                                        type="button"
-                                        aria-label="Следующая страница">
+                            <button
+                                    id="history-next"
+                                    class="history__page-button"
+                                    type="button"
+                                    aria-label="Следующая страница">
 
-                                    <span
-                                            class="icon icon--m"
-                                            aria-hidden="true">
-                                        ›
-                                    </span>
-                                </button>
+                                <span
+                                        class="icon icon--m"
+                                        aria-hidden="true">
+                                    ›
+                                </span>
+                            </button>
 
+                            <button
+                                    id="history-clear"
+                                    class="history__clear"
+                                    type="button"
+                                    aria-label="Очистить историю проверок">
+                                Очистить
+                            </button>
 
-                                <button
-                                        id="history-clear"
-                                        class="history__clear"
-                                        type="button"
-                                        aria-label="Очистить историю проверок">
-
-                                    Очистить
-                                </button>
-                            </div>
                         </div>
+                    </div>
 
+                    <div>
+                        <table
+                                id="history"
+                                class="table">
 
-                        <div>
-                            <table
-                                    id="history"
-                                    class="table">
+                            <thead>
+                            <tr>
+                                <th scope="col">X</th>
+                                <th scope="col">Y</th>
+                                <th scope="col">R</th>
+                                <th scope="col">Итог</th>
+                                <th scope="col">Время</th>
+                            </tr>
+                            </thead>
 
-                                <thead>
-                                <tr>
-                                    <th scope="col">X</th>
-                                    <th scope="col">Y</th>
-                                    <th scope="col">R</th>
-                                    <th scope="col">Итог</th>
-                                    <th scope="col">Время</th>
-                                </tr>
-                                </thead>
-                                <tbody id="history-body">
-                                <tr class="history__empty">
-                                    <td colspan="5">
-                                        Пока нет проверок
-                                    </td>
-                                </tr>
-                                </tbody>
-                            </table>
-                        </div>
-                    </section>
-                </div>
+                            <tbody id="history-body">
+                            <tr class="history__empty">
+                                <td colspan="5">
+                                    Пока нет проверок
+                                </td>
+                            </tr>
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                </section>
+
+            </div>
         </main>
     </div>
 </h:body>

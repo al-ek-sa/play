@@ -7,180 +7,547 @@ body {
   min-height: 100vh;
 }
 
-.editor {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
+main {
   width: 100%;
-  min-height: 100vh;
+  min-width: 0;
   padding-bottom: 40px;
 }
 
 .editor-workspace {
   display: grid;
-  grid-template-columns: minmax(0, 600px) minmax(350px, 450px);
+  grid-template-columns: minmax(0, 1.2fr) minmax(350px, 0.9fr);
   align-items: stretch;
-  justify-content: center;
-  gap: 40px;
+  gap: 30px;
 
-  width: 100%;
-  max-width: 1150px;
-  margin: 65px auto 35px;
-  padding: 0 15px;
+  width: calc(100% - 60px);
+  margin: 30px 30px 35px;
 }
 
 .graph-card,
 .area_form,
 .editor-versions-card {
-  background: repeating-linear-gradient(
-    125deg,
-    #c90000 0,
-    #c90000 9px,
-    #ffffff 9px,
-    #ffffff 18px
-  );
-
+  min-width: 0;
   padding: 9px;
   border: none;
-  border-radius: 12px;
-  box-shadow: 0 4px 14px rgba(112, 16, 43, 0.10);
+  border-radius: 22px;
+
+  background:
+    repeating-linear-gradient(
+      125deg,
+      #c90000 0,
+      #c90000 9px,
+      #ffffff 9px,
+      #ffffff 18px
+    );
+
+  box-shadow: 0 5px 16px rgba(112, 16, 43, 0.10);
 }
 
 .graph-card,
 .area_form {
-  height: 680px;
   min-height: 680px;
-  width: 100%;
-  min-width: 0;
+  height: 680px;
 }
 
 .graph-section {
-  width: 100%;
-  height: 100%;
-  padding: 16px;
-  background: #ffffff;
-  border-radius: 5px;
-
   display: flex;
   flex-direction: column;
   align-items: center;
+
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 24px;
+
+  background: #ffffff;
+  border-radius: 15px;
 }
 
 .graph-section h2 {
-  margin: 0 0 15px;
-  text-align: center;
-  color: #70102B;
+  width: 100%;
+  margin: 0 0 20px;
+
+  color: #70102b;
   font-size: 25px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
 }
 
 #areaCanvas {
   display: block;
+
   width: 100%;
-  max-width: 600px;
+  max-width: 550px;
   height: auto;
   aspect-ratio: 1 / 1;
+
   margin: auto;
 
   background: #ffffff;
   border: none;
-  border-radius: 4px;
+  border-radius: 12px;
 }
 
 .area_form {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 #areaForm {
-  width: 100%;
-  height: 100%;
-  padding: 25px;
-
   display: flex;
   flex-direction: column;
   justify-content: center;
-
+  gap: 20px;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  padding: 32px;
   background: #ffffff;
-  border: none;
-  border-radius: 5px;
+  border-radius: 15px;
 }
 
 #areaForm h1 {
-  margin: 0 0 22px;
+  margin: 0 0 10px;
+  color: #70102b;
+  font-size: 28px;
+  font-weight: 700;
+  line-height: 1.3;
   text-align: center;
-  color: #70102B;
+}
+
+.editor-status {
+  margin: 0;
+  padding: 10px 14px;
+  color: #70102b;
+  background: #fff6f7;
+  border: 1px solid #f0d6dc;
+  border-radius: 10px;
+  font-size: 14px;
+  line-height: 1.5;
 }
 
 .settings-field {
   display: flex;
   flex-direction: column;
-  gap: 7px;
-  margin-bottom: 18px;
+  gap: 8px;
+
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+}
+
+.settings-label {
+  color: #70102b;
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .settings-input {
+  display: block;
   width: 100%;
-  min-height: 42px;
-  padding: 9px 12px;
+  min-width: 0;
+  min-height: 46px;
+  padding: 11px 14px;
+  color: #333333;
   background: #ffffff;
-  color: #222222;
   border: 1px solid #dddddd;
-  border-radius: 6px;
+  border-radius: 10px;
+  font-size: 16px;
+  outline: none;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.settings-input:hover {
+  border-color: #c98b98;
 }
 
 .settings-input:focus {
-  border-color: #A00000;
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(160, 0, 0, 0.12);
+  border-color: #a00000;
+  box-shadow: 0 0 0 3px rgba(160, 0, 0, 0.10);
 }
 
-.save-button,
-.history-pagination__button {
-  min-height: 42px;
-  padding: 10px 18px;
-  background: #A00000;
-  color: #ffffff;
-  border: 1px solid #A00000;
-  border-radius: 7px;
-  font-weight: 600;
-  cursor: pointer;
+.field-message {
+  color: #b00020;
+  font-size: 13px;
+}
+
+#areaForm .ui-messages,
+#areaForm .ui-message {
+  border-radius: 9px;
 }
 
 .save-button {
+  display: block;
   width: 100%;
+  min-height: 48px;
   margin-top: 5px;
+  padding: 12px 20px;
+  color: #ffffff;
+  background: #b00000;
+  border: 1px solid #b00000;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
 
-.save-button:hover,
-.history-pagination__button:not(:disabled):hover {
-  background: #70102B;
+.save-button:hover {
+  background: #850000;
+  box-shadow: 0 4px 10px rgba(160, 0, 0, 0.18);
+  transform: translateY(-1px);
+}
+
+.save-button:active {
+  transform: translateY(0);
 }
 
 .editor-versions-card {
-  width: calc(100% - 30px);
-  max-width: 1120px;
-  margin: 0 auto;
+  width: calc(100% - 60px);
+  margin: 0 30px 30px;
   padding: 9px;
 }
 
 .table_area {
   width: 100%;
-  padding: 20px;
+  min-width: 0;
+  padding: 28px;
   background: #ffffff;
-  border-radius: 5px;
+  border-radius: 15px;
 }
 
 .history__head {
-  margin-bottom: 20px;
+  margin: 0 0 22px;
 }
 
 .history__title {
   margin: 0;
-  text-align: center;
-  color: #70102B;
+  color: #70102b;
   font-size: 25px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
 }
 
-.editor-versions-card {
-  margin-bottom: 0;
+.history__scroll {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 10px;
+}
+
+.history__scroll .table {
+  width: 100%;
+  min-width: 650px;
+  border-collapse: separate;
+  border-spacing: 0;
+  overflow: hidden;
+}
+
+.history__scroll .table th {
+  padding: 15px 12px;
+
+  color: #ffffff;
+  background: #a00000;
+
+  font-size: 15px;
+  font-weight: 700;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.history__scroll .table td {
+  padding: 14px 12px;
+
+  color: #444444;
+  background: #ffffff;
+  border-bottom: 1px solid #ead5da;
+
+  font-size: 14px;
+  text-align: center;
+}
+
+.history__scroll .table tbody tr:nth-child(even) td {
+  background: #fff6f7;
+}
+
+.history__scroll .table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.history__empty td {
+  padding: 22px !important;
+  color: #888888 !important;
+  text-align: center;
+}
+
+.history-pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+
+  margin-top: 22px;
+}
+
+.history-pagination__button {
+  min-width: 100px;
+  min-height: 40px;
+  padding: 9px 16px;
+
+  color: #a00000;
+  background: #ffffff;
+  border: 1px solid #a00000;
+  border-radius: 9px;
+
+  font-size: 14px;
+  font-weight: 700;
+
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.history-pagination__button:not(:disabled):hover {
+  color: #ffffff;
+  background: #a00000;
+}
+
+.history-pagination__button:disabled {
+  color: #999999;
+  background: #eeeeee;
+  border-color: #dddddd;
+  cursor: not-allowed;
+}
+
+.history-pagination__status {
+  color: #70102b;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.draft-changed-dialog {
+  width: min(480px, calc(100% - 32px));
+  max-width: 480px;
+  padding: 0;
+
+  background: #ffffff;
+  border: none;
+  border-radius: 18px;
+
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.2);
+}
+
+.draft-changed-dialog::backdrop {
+  background: rgba(30, 10, 15, 0.45);
+  backdrop-filter: blur(3px);
+}
+
+.draft-changed-dialog__content {
+  padding: 28px;
+}
+
+.draft-changed-dialog__content h2 {
+  margin: 0 0 14px;
+
+  color: #70102b;
+  font-size: 21px;
+  line-height: 1.3;
+}
+
+.draft-changed-dialog__content p {
+  margin: 0;
+
+  color: #555555;
+  font-size: 15px;
+  line-height: 1.6;
+}
+
+.draft-changed-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  flex-wrap: wrap;
+  gap: 10px;
+
+  margin-top: 24px;
+}
+
+.draft-changed-dialog__actions button {
+  min-height: 42px;
+  padding: 10px 16px;
+
+  border-radius: 9px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.draft-changed-dialog__secondary {
+  color: #a00000;
+  background: #ffffff;
+  border: 1px solid #a00000;
+}
+
+.draft-changed-dialog__primary {
+  color: #ffffff;
+  background: #a00000;
+  border: 1px solid #a00000;
+}
+
+.draft-changed-dialog__primary:hover {
+  background: #850000;
+}
+
+@media (max-width: 1000px) {
+  .editor-workspace {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 0.9fr);
+    gap: 22px;
+  }
+
+  .graph-card,
+  .area_form {
+    min-height: 600px;
+    height: 600px;
+  }
+
+  .graph-section {
+    padding: 18px;
+  }
+
+  #areaForm {
+    padding: 24px;
+    gap: 16px;
+  }
+
+  #areaForm h1 {
+    font-size: 24px;
+  }
+
+  .table_area {
+    padding: 22px;
+  }
+}
+
+@media (max-width: 750px) {
+  .editor-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 22px;
+
+    width: calc(100% - 48px);
+    margin: 24px 24px 28px;
+  }
+
+  .graph-card {
+    height: auto;
+    min-height: 0;
+  }
+
+  .graph-section {
+    min-height: 0;
+    padding: 22px;
+  }
+
+  #areaCanvas {
+    width: min(100%, 550px);
+    margin: 0 auto;
+  }
+
+  .area_form {
+    height: auto;
+    min-height: 0;
+  }
+
+  #areaForm {
+    min-height: 500px;
+    padding: 30px;
+  }
+
+  .editor-versions-card {
+    width: calc(100% - 48px);
+    margin: 0 24px 24px;
+  }
+}
+
+@media (max-width: 480px) {
+  .editor-workspace {
+    width: calc(100% - 32px);
+    margin: 20px 16px 22px;
+    gap: 18px;
+  }
+
+  .graph-card,
+  .area_form,
+  .editor-versions-card {
+    padding: 6px;
+    border-radius: 17px;
+  }
+
+  .graph-section {
+    padding: 16px;
+    border-radius: 11px;
+  }
+
+  .graph-section h2 {
+    font-size: 21px;
+  }
+
+  #areaForm {
+    min-height: 460px;
+    padding: 22px 18px;
+    gap: 16px;
+    border-radius: 11px;
+  }
+
+  #areaForm h1 {
+    font-size: 22px;
+  }
+
+  .settings-input {
+    min-height: 44px;
+    font-size: 15px;
+  }
+
+  .save-button {
+    min-height: 46px;
+  }
+
+  .editor-versions-card {
+    width: calc(100% - 32px);
+    margin: 0 16px 20px;
+  }
+
+  .table_area {
+    padding: 16px;
+    border-radius: 11px;
+  }
+
+  .history__title {
+    font-size: 21px;
+  }
+
+  .history-pagination {
+    gap: 8px;
+  }
+
+  .history-pagination__button {
+    min-width: 85px;
+  }
+
+  .draft-changed-dialog__content {
+    padding: 22px;
+  }
+
+  .draft-changed-dialog__actions {
+    flex-direction: column-reverse;
+  }
+
+  .draft-changed-dialog__actions button {
+    width: 100%;
+  }
 }
