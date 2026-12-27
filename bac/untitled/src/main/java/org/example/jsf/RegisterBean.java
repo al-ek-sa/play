@@ -10,7 +10,9 @@ import jakarta.validation.constraints.Size;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.example.entity.UserEntity;
 import org.example.service.oldService.AuthService;
+import org.example.service.oldService.SessionService;
 
 import java.io.Serializable;
 import java.util.Objects;
@@ -24,6 +26,12 @@ public class RegisterBean implements Serializable {
 
     @Inject
     private AuthService authService;
+
+    @Inject
+    private SessionService sessionService;
+
+    @Inject
+    private LoginBean loginBean;
 
     @NotBlank(message = "Логин обязателен")
     @Size(min = 3, max = 32, message = "Логин должен содержать от 3 до 32 символов")
@@ -55,7 +63,20 @@ public class RegisterBean implements Serializable {
                     )
             );
 
-            return "/user.xhtml?faces-redirect=true";
+            try {
+                UserEntity user = authService.login(
+                        login.trim(),
+                        password
+                );
+
+                sessionService.openSession(user);
+
+                return getRedirectByRole(user);
+
+            } catch (IllegalArgumentException exception) {
+                addErrorMessage(exception.getMessage());
+                return null;
+            }
 
         } catch (IllegalArgumentException exception) {
             addErrorMessage(exception.getMessage());
@@ -73,5 +94,13 @@ public class RegisterBean implements Serializable {
                         null
                 )
         );
+    }
+
+    private String getRedirectByRole(UserEntity user) {
+        if ("ADMIN".equals(user.getRole().toString())) {
+            return "/auth.xhtml?faces-redirect=true";
+        }
+
+        return "/user.xhtml?faces-redirect=true";
     }
 }
