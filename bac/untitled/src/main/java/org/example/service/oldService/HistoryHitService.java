@@ -142,7 +142,7 @@ public class HistoryHitService {
 
         if (userId == null) {
             throw new IllegalArgumentException(
-                    "User ID must not be null"
+                    "ID обязательно"
             );
         }
 
@@ -177,7 +177,7 @@ public class HistoryHitService {
 
         if (userId == null) {
             throw new IllegalArgumentException(
-                    "User ID must not be null"
+                    "ID  обязательно"
             );
         }
 

@@ -90,7 +90,7 @@ public class AdminService {
 
     private UserEntity findAdmin(UUID userId) {
         if (userId == null) {
-            throw new IllegalArgumentException("User ID is required");
+            throw new IllegalArgumentException("ID обязательно к заполнению");
         }
 
         UserEntity user = userRepository.findById(userId);

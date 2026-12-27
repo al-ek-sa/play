@@ -29,7 +29,7 @@ public class HistoryAreaService {
 
     private UserEntity findAdmin(UUID userId) {
         if (userId == null) {
-            throw new IllegalArgumentException("User ID must not be null");
+            throw new IllegalArgumentException("ID обязательно");
         }
 
         UserEntity user = userRepository.findById(userId);

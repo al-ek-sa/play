@@ -150,3 +150,26 @@ body {
   background: #70102B;
   transform: scale(0.98);
 }
+
+.auth-messages {
+  list-style: none;
+  padding: 0;
+  margin: 10px 0 14px;
+
+  color: #222;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+
+  text-align: left;
+}
+
+.auth-messages li {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.auth-messages li::marker {
+  content: "";
+}

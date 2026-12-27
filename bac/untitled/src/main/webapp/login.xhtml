@@ -33,12 +33,13 @@
                 <f:validateBean/>
             </h:inputSecret>
             <h:message for="password"/>
+            <h:messages globalOnly="true"
+                        layout="list"
+                        styleClass="auth-messages"/>
 
             <h:commandButton id="submit"
                              value="Войти"
                              action="#{loginBean.authenticate}"/>
-
-            <h:messages globalOnly="true"/>
 
             <p>
                 Нет аккаунта?

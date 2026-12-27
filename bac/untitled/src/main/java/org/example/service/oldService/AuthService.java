@@ -33,13 +33,13 @@ public class AuthService {
 
         if (user == null) {
             throw new IllegalArgumentException(
-                    "Invalid username or password"
+                    "Имя пользователя или пароль введен неверно"
             );
         }
 
         if (!hasher.matches(password, user.getPasswordHash()) || !user.isEnabled()) {
             throw new IllegalArgumentException(
-                    "Invalid username or password"
+                    "Имя пользователя или пароль введен неверно"
             );
         }
 
@@ -53,13 +53,13 @@ public class AuthService {
     public UserEntity register(String userName, String password) {
         if (userName == null || userName.isBlank()) {
             throw new IllegalArgumentException(
-                    "Username is required"
+                    "Имя пользователя обязательно к заполнению"
             );
         }
 
         if (password == null || password.isBlank()) {
             throw new IllegalArgumentException(
-                    "Password is required"
+                    "Пароль обязателен к заполнению"
             );
         }
 
@@ -79,7 +79,7 @@ public class AuthService {
 
         if (userRepository.existsByUserName(userName)) {
             throw new IllegalArgumentException(
-                    "Username already exists"
+                    "Пользователь с таким именем уже существует"
             );
         }
 
