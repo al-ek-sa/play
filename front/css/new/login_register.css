@@ -50,13 +50,51 @@ body {
   width: 100%;
   height: 40px;
   padding: 0 12px;
-  border: 1px solid #A0000;
-  border-radius: 5px;
+  border: 1px solid #d5a5b2;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #242424;
   font-size: 14px;
   outline: none;
-  transition: 0.2s;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
 
+#login input[type="text"]:hover,
+#login input[type="password"]:hover,
+#register input[type="text"]:hover,
+#register input[type="password"]:hover {
+  border-color: #a00000;
+}
+
+#login input[type="text"]:focus,
+#login input[type="password"]:focus,
+#register input[type="text"]:focus,
+#register input[type="password"]:focus {
+  border-color: #a00000;
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(160, 0, 0, 0.14);
+}
+
+#login input[type="text"]:-webkit-autofill,
+#login input[type="password"]:-webkit-autofill,
+#register input[type="text"]:-webkit-autofill,
+#register input[type="password"]:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #ffffff inset;
+  -webkit-text-fill-color: #242424;
+  caret-color: #242424;
+  border: 1px solid #d5a5b2;
+  transition: background-color 9999s ease-out;
+}
+
+#login input[type="text"]:-webkit-autofill:focus,
+#login input[type="password"]:-webkit-autofill:focus,
+#register input[type="text"]:-webkit-autofill:focus,
+#register input[type="password"]:-webkit-autofill:focus {
+  -webkit-box-shadow:
+    0 0 0 1000px #ffffff inset,
+    0 0 0 3px rgba(160, 0, 0, 0.14);
+  border-color: #a00000;
+}
 
 #login input[type="submit"],
 #register input[type="submit"] {
@@ -67,11 +105,34 @@ body {
   border: none;
   border-radius: 5px;
   background: #c90000;
-  color: white;
+  color: #ffffff;
   font-size: 15px;
   font-weight: 600;
   cursor: pointer;
-  transition: background 0.2s;
+  outline: none;
+  box-shadow: none;
+  transition: background 0.2s ease, transform 0.2s ease;
+}
+
+#login input[type="submit"]:hover,
+#register input[type="submit"]:hover {
+  background: #a00000;
+}
+
+#login input[type="submit"]:active,
+#register input[type="submit"]:active {
+  background: #70102b;
+  transform: scale(0.98);
+  outline: none;
+  box-shadow: none;
+}
+
+#login input[type="submit"]:focus,
+#register input[type="submit"]:focus,
+#login input[type="submit"]:focus-visible,
+#register input[type="submit"]:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 
 #login p,
@@ -118,49 +179,14 @@ body {
   box-shadow: 0 4px 14px rgba(112, 16, 43, 0.12);
 }
 
-#login input[type="text"],
-#login input[type="password"],
-#register input[type="text"],
-#register input[type="password"] {
-  border: 1px solid #d5a5b2;
-  border-radius: 6px;
-  background: #ffffff;
-  color: #242424;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-#login input[type="text"]:hover,
-#login input[type="password"]:hover,
-#register input[type="text"]:hover,
-#register input[type="password"]:hover {
-  border-color: #A00000;
-}
-
-#login input[type="text"]:focus,
-#login input[type="password"]:focus,
-#register input[type="text"]:focus,
-#register input[type="password"]:focus {
-  border-color: #A00000;
-  outline: none;
-  box-shadow: 0 0 0 3px rgba(160, 0, 0, 0.14);
-}
-
-#login input[type="submit"]:active,
-#register input[type="submit"]:active {
-  background: #70102B;
-  transform: scale(0.98);
-}
-
 .auth-messages {
   list-style: none;
   padding: 0;
   margin: 10px 0 14px;
-
   color: #222;
   font-size: 13px;
   font-weight: 400;
   line-height: 1.4;
-
   text-align: left;
 }
 

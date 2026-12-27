@@ -88,6 +88,7 @@ main {
 .area_form {
   display: flex;
   flex-direction: column;
+  min-width: 0;
 }
 
 #areaForm {
@@ -226,35 +227,44 @@ main {
 
 .history__scroll {
   width: 100%;
-  overflow-x: auto;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
   border-radius: 10px;
-  -webkit-overflow-scrolling: touch;
 }
 
 .history__scroll .table {
   width: 100%;
-  min-width: 650px;
+  min-width: 0;
+  max-width: 100%;
+  table-layout: fixed;
   border-collapse: separate;
   border-spacing: 0;
 }
 
 .history__scroll .table th {
-  padding: 15px 12px;
+  padding: 15px 6px;
   color: #ffffff;
   background: #a00000;
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 700;
   text-align: center;
-  white-space: nowrap;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .history__scroll .table td {
-  padding: 14px 12px;
+  min-width: 0;
+  padding: 14px 6px;
   color: #444444;
   border-bottom: 1px solid #ead5da;
   background: #ffffff;
-  font-size: 14px;
+  font-size: 13px;
   text-align: center;
+  vertical-align: middle;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .history__scroll .table tbody tr:nth-child(even) td {
@@ -269,6 +279,20 @@ main {
   padding: 22px !important;
   color: #888888 !important;
   text-align: center;
+}
+
+.history__scroll .table td a,
+.history__scroll .table td button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  max-width: 100%;
+  min-width: 0;
+  padding: 6px 5px;
+  font-size: 11px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  word-break: break-word;
 }
 
 .history-pagination {
@@ -310,12 +334,15 @@ main {
   color: #70102b;
   font-size: 14px;
   font-weight: 600;
+  text-align: center;
 }
 
 .draft-changed-dialog {
   width: min(480px, calc(100% - 32px));
   max-width: 480px;
+  max-height: calc(100% - 32px);
   padding: 0;
+  overflow: auto;
   border: 0;
   border-radius: 18px;
   background: #ffffff;
@@ -530,14 +557,29 @@ main {
     font-size: 21px;
   }
 
+  .history__scroll {
+    width: 100%;
+    overflow: hidden;
+  }
+
   .history__scroll .table {
-    min-width: 650px;
+    width: 100%;
+    min-width: 0;
+    table-layout: fixed;
   }
 
   .history__scroll .table th,
   .history__scroll .table td {
-    padding: 12px 9px;
-    font-size: 13px;
+    padding: 9px 3px;
+    font-size: 10px;
+  }
+
+  .history__scroll .table td a,
+  .history__scroll .table td button {
+    width: 100%;
+    min-width: 0;
+    padding: 5px 2px;
+    font-size: 9px;
   }
 
   .history-pagination {
@@ -603,6 +645,17 @@ main {
 
   .history__title {
     font-size: 19px;
+  }
+
+  .history__scroll .table th,
+  .history__scroll .table td {
+    padding: 7px 2px;
+    font-size: 9px;
+  }
+
+  .history__scroll .table td a,
+  .history__scroll .table td button {
+    font-size: 8px;
   }
 
   .history-pagination {
