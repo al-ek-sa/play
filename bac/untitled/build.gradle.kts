@@ -22,6 +22,8 @@ java {
 }
 
 dependencies {
+    implementation("org.springframework.security:spring-security-web:7.0.2")
+    implementation("org.springframework.security:spring-security-config:7.0.2")
     implementation(platform("org.springframework.data:spring-data-bom:2025.1.9"))
     implementation("org.springframework.data:spring-data-jpa")
     compileOnly("jakarta.platform:jakarta.jakartaee-api:11.0.0")

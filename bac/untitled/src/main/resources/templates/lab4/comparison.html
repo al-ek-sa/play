@@ -70,9 +70,13 @@
 
                     <div class="nav-dropdown__divider"></div>
 
-                    <form th:action="@{/logout}"
+                    <form th:action="@{/lab4/reports/logout}"
                           method="post"
                           class="nav-dropdown__logout">
+
+                        <input type="hidden"
+                               name="_csrf"
+                               th:value="${csrfToken}"/>
 
                         <button type="submit"
                                 class="nav-dropdown__link nav-dropdown__logout-button">
@@ -81,7 +85,6 @@
                                  class="nav-dropdown__icon"/>
                             <span>Выйти</span>
                         </button>
-
                     </form>
 
                 </div>

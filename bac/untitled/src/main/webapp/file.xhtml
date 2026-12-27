@@ -78,6 +78,12 @@
                                 <span>Отчёты сравнений</span>
                             </h:outputLink>
 
+                            <h:form id="logoutForm">
+
+                            <input type="hidden"
+                                   name="_csrf"
+                                   value="#{requestScope.csrfToken}"/>
+
                             <h:commandLink
                                     id="logout"
                                     action="#{loginBean.logout}"
@@ -91,6 +97,7 @@
                                         styleClass="nav-dropdown__icon"/>
                                 <span>Выйти</span>
                             </h:commandLink>
+                            </h:form>
 
                         </div>
                     </details>
