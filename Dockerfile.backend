@@ -33,6 +33,8 @@ RUN /opt/jboss/wildfly/bin/jboss-cli.sh \
 COPY --from=build /app/build/libs/lab3.war \
     /opt/jboss/wildfly/standalone/deployments/ROOT.war
 
-EXPOSE 8080
+EXPOSE 8080 8787
 
-CMD ["/opt/jboss/wildfly/bin/standalone.sh", "-b", "0.0.0.0", "-Dapp.websocket.allowed-origins=http://localhost:8080,http://127.0.0.1:8080"]
+EXPOSE 8080 8787
+
+CMD ["/opt/jboss/wildfly/bin/standalone.sh", "-b", "0.0.0.0", "--debug", "*:8787", "-Dapp.websocket.allowed-origins=http://localhost:8080,http://127.0.0.1:8080"]
