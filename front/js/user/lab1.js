@@ -309,14 +309,14 @@ export function lab1() {
 
     const x = clamp(
       Math.round(coordinates.x * 100) / 100,
-      -100,
-      100
+      -2,
+      2
     );
 
     const y = clamp(
       Math.round(coordinates.y * 100) / 100,
-      -100,
-      100
+      -3,
+      5
     );
 
     const xInput = getInput("x");

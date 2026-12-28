@@ -197,59 +197,40 @@ function setupVersionsCarousel() {
 
 function clearSelectedGraphPoints() {
   document.querySelectorAll(
-    "#comparisonSvg [data-point-index].is-selected, " +
-    "#areaOneSvg [data-point-index].is-selected, " +
-    "#areaTwoSvg [data-point-index].is-selected"
-  ).forEach(point => {
-    point.classList.remove("is-selected");
-  });
+    "#comparisonSvg .comparison-svg-point.is-selected, " +
+    "#areaOneSvg .comparison-svg-point.is-selected, " +
+    "#areaTwoSvg .comparison-svg-point.is-selected"
+  ).forEach(point => point.classList.remove("is-selected"));
 }
 
 function setupComparisonPointHighlight() {
-  const rows = document.querySelectorAll(
-    ".comparison-point-row[data-point-index]"
-  );
+  const table = document.getElementById("changedPointsTable");
+  if (!table) return;
 
-  if (!rows.length) return;
+  table.addEventListener("click", event => {
+    const row = event.target.closest("tr.comparison-point-row[data-point-index]");
+    if (!row || !table.contains(row)) return;
 
-  rows.forEach(row => {
-    row.addEventListener("click", () => {
-      const index = row.dataset.pointIndex;
+    const index = row.dataset.pointIndex;
 
-      document.querySelectorAll(
-        ".comparison-point-row.is-selected"
-      ).forEach(selected => {
-        selected.classList.remove("is-selected");
-      });
+    table.querySelectorAll(".comparison-point-row.is-selected")
+      .forEach(selected => selected.classList.remove("is-selected"));
 
-      clearSelectedGraphPoints();
+    clearSelectedGraphPoints();
+    row.classList.add("is-selected");
 
-      row.classList.add("is-selected");
+    const graphPoints = [
+      ...document.querySelectorAll(
+        "#comparisonSvg .comparison-svg-point, " +
+        "#areaOneSvg .comparison-svg-point, " +
+        "#areaTwoSvg .comparison-svg-point"
+      )
+    ];
 
-      const selectors = [
-        "#comparisonSvg",
-        "#areaOneSvg",
-        "#areaTwoSvg"
-      ];
-
-      let firstSelectedPoint = null;
-
-      selectors.forEach(selector => {
-        const graphPoint = document.querySelector(
-          `${selector} [data-point-index="${CSS.escape(index)}"]`
-        );
-
-        if (graphPoint) {
-          graphPoint.classList.add("is-selected");
-          firstSelectedPoint ??= graphPoint;
-        }
-      });
-
-      firstSelectedPoint?.scrollIntoView({
-        behavior: "smooth",
-        block: "nearest",
-        inline: "nearest"
-      });
+    graphPoints.forEach(point => {
+      if (point.dataset.pointIndex === index) {
+        point.classList.add("is-selected");
+      }
     });
   });
 }

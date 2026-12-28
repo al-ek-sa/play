@@ -15,6 +15,9 @@ import org.example.repository.newRepository.UserRepository;
 import org.example.service.newService.ComparisonPointService;
 import org.example.service.newService.ComparisonReportsService;
 import org.example.service.newService.ComparisonSvgService;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -22,8 +25,10 @@ import org.springframework.web.bind.annotation.ModelAttribute;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import java.util.List;
+import java.util.Map;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -81,6 +86,46 @@ public class ComparisonController {
             model.addAttribute("errorMessage", exception.getMessage());
 
             return "lab4/comparison";
+        }
+    }
+
+    @PostMapping(
+            value = "/ajax",
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
+    @ResponseBody
+    public ResponseEntity<Map<String, String>> compareAjax(
+            @ModelAttribute("comparisonPointRequestDTO")
+            ComparisonPointRequestDTO form,
+            HttpServletRequest request
+    ) {
+        UserEntity user = getEnabledUser(request);
+
+        if (user == null) {
+            return ResponseEntity
+                    .status(HttpStatus.UNAUTHORIZED)
+                    .body(Map.of(
+                            "message",
+                            "Сессия завершена. Войдите в систему заново."
+                    ));
+        }
+
+        try {
+            UUID reportId = comparisonReportsService.compare(form, user);
+
+            return ResponseEntity.ok(
+                    Map.of("reportId", reportId.toString())
+            );
+
+        } catch (IllegalArgumentException | IllegalStateException exception) {
+            return ResponseEntity
+                    .badRequest()
+                    .body(Map.of(
+                            "message",
+                            exception.getMessage() != null
+                                    ? exception.getMessage()
+                                    : "Не удалось выполнить сравнение."
+                    ));
         }
     }
 

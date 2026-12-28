@@ -99,24 +99,24 @@
 
                             <h:form id="logoutForm">
 
-                            <input type="hidden"
-                                   name="_csrf"
-                                   value="#{requestScope.csrfToken}"/>
+                                <input type="hidden"
+                                       name="_csrf"
+                                       value="#{requestScope.csrfToken}"/>
 
-                            <h:commandLink
-                                    id="logout"
-                                    action="#{loginBean.logout}"
-                                    styleClass="nav-dropdown__link nav-dropdown__logout"
-                                    title="Выйти"
-                                    aria-label="Выйти">
+                                <h:commandLink
+                                        id="logout"
+                                        action="#{loginBean.logout}"
+                                        styleClass="nav-dropdown__link nav-dropdown__logout"
+                                        title="Выйти"
+                                        aria-label="Выйти">
 
-                                <h:graphicImage
-                                        value="/img/img_9.png"
-                                        alt=""
-                                        styleClass="nav-dropdown__icon"/>
+                                    <h:graphicImage
+                                            value="/img/img_9.png"
+                                            alt=""
+                                            styleClass="nav-dropdown__icon"/>
 
-                                <span>Выйти</span>
-                            </h:commandLink>
+                                    <span>Выйти</span>
+                                </h:commandLink>
                             </h:form>
 
                         </div>
@@ -279,6 +279,21 @@
                                 id="pointMessages"
                                 globalOnly="true"
                                 styleClass="point-messages"/>
+
+                        <h:panelGroup id="pointResultValues"
+                                      layout="block"
+                                      style="display:none">
+                            <h:outputText id="lastHitValue"
+                                          value="#{userBean.lastHit}"/>
+                            <h:outputText id="lastOffsetXValue"
+                                          value="#{userBean.lastOffsetX}"/>
+                            <h:outputText id="lastOffsetYValue"
+                                          value="#{userBean.lastOffsetY}"/>
+                            <h:outputText id="lastRotationValue"
+                                          value="#{userBean.lastRotation}"/>
+                            <h:outputText id="lastAreaVersionValue"
+                                          value="#{userBean.lastAreaVersion}"/>
+                        </h:panelGroup>
 
                     </h:form>
 
