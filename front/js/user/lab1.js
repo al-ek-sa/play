@@ -5,6 +5,7 @@ import {
 } from "../canvas/canvas.js";
 
 import { history } from "../history/history.js";
+import { HistoryWebSocket } from "../history/history-websocket.js";
 import { userDraft } from "./draft.js";
 
 export function lab1() {
@@ -12,6 +13,15 @@ export function lab1() {
   if (!form || !document.getElementById("canvas")) return;
 
   const historyController = history();
+
+  HistoryWebSocket.setHistoryRefreshHandler(() => {
+    void historyController.refresh().catch(error => {
+      console.error("Не удалось обновить историю по WebSocket:", error);
+    });
+  });
+
+  HistoryWebSocket.connect();
+
   const drawCanvas = canvas("canvas");
   const canvasElement = document.getElementById("canvas");
 
@@ -74,12 +84,15 @@ export function lab1() {
     const value = Number(raw);
 
     if (!Number.isFinite(value)) return "Введите число";
+
     if (minExclusive && value <= min) {
       return `Значение должно быть больше ${min}`;
     }
+
     if (!minExclusive && value < min) {
       return `Значение должно быть не меньше ${min}`;
     }
+
     if (value > max) {
       return `Значение должно быть не больше ${max}`;
     }
@@ -96,7 +109,10 @@ export function lab1() {
 
     for (const [field, error] of Object.entries(errors)) {
       const label = getLabel(field);
-      if (label) label.textContent = error || field.toUpperCase();
+
+      if (label) {
+        label.textContent = error || field.toUpperCase();
+      }
     }
 
     return Object.values(errors).every(error => !error);
@@ -367,21 +383,31 @@ export function lab1() {
 
 export function historyLv() {
   const table = document.getElementById("history");
+
   if (!table || table.dataset.listener === "true") return;
 
   table.dataset.listener = "true";
 
   table.addEventListener("click", event => {
     const row = event.target.closest("tr");
+
     if (!row || !table.contains(row)) return;
 
     const {
-      x, y, r, ans, offsetX, offsetY, rotation, version
+      x,
+      y,
+      r,
+      ans,
+      offsetX,
+      offsetY,
+      rotation,
+      version
     } = row.dataset;
 
     if (x === undefined || y === undefined || r === undefined) return;
 
     const drawCanvas = canvas("canvas");
+
     if (!drawCanvas) return;
 
     drawCanvas(
